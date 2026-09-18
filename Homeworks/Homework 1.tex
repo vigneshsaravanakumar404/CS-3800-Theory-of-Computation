@@ -1,0 +1,253 @@
+\documentclass[12pt]{amsart}
+
+%Below are some necessary packages for your course.
+\usepackage{amsfonts,latexsym,amsthm,amssymb,amsmath,amscd,euscript}
+\usepackage{framed}
+\usepackage{fullpage}
+\usepackage{enumitem}
+\usepackage{hyperref}
+    \hypersetup{colorlinks=true,citecolor=blue,urlcolor =black,linkbordercolor={1 0 0}}
+
+\newenvironment{statement}[1]{\smallskip\noindent\color[rgb]{0.00,0.00,0.00} {\bf #1.}}{}
+\allowdisplaybreaks[1]
+
+%Below are the theorem, definition, example, lemma, etc. body types.
+\newtheorem{theorem}{Theorem}
+\newtheorem*{proposition}{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{postulate}[theorem]{Postulate}
+\theoremstyle{definition}
+\newtheorem{defn}[theorem]{Definition}
+
+\newtheorem{problem}{Problem}
+\newtheorem{example}[theorem]{Example}
+
+\newtheorem{optionalproblem}[problem]{Optional Problem}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newtheorem*{notation}{Notation}
+\newtheorem*{note}{Note}
+
+% Solution environment. Renders an italic "Solution." header with a filled
+% square at the end of the block, matching the amsthm proof style.
+\newtheorem*{solution}{Solution}
+
+% Shorthand for labeling the directions of an iff proof or a double inclusion.
+\newcommand{\direction}[1]{\medskip\noindent\textit{#1}\quad}
+
+% You can define new commands to make your life easier.
+\newcommand{\BR}{\mathbb R}
+\newcommand{\BC}{\mathbb C}
+\newcommand{\BF}{\mathbb F}
+\newcommand{\BQ}{\mathbb Q}
+\newcommand{\BZ}{\mathbb Z}
+\newcommand{\BN}{\mathbb N}
+
+% We can even define a new command for \newcommand!
+\newcommand{\nc}{\newcommand}
+
+% If you want a new function, use operatorname to define that function (don't use \text)
+\nc{\on}{\operatorname}
+\nc{\Spec}{\on{Spec}}
+
+\title{CS 3800: Theory of Computation, Homework 1} % IMPORTANT: Change the problemset number as needed.
+\author{Vignesh Saravanakumar}
+%\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\vspace*{-0.25in}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{problem}
+Prove that the sum of two integers is even if and only if both are even or both are odd.  (\emph{Hint: An integer $n$ is even if and only if it can be written as $n=2k$ for some other integer $k$.  An integer $n$ is odd if and only if it can be written as $n=2k+1$ for some other integer $k$.  })
+\end{problem}
+
+\begin{proof}
+Let $a, b \in \mathbb{Z}$. Every integer is either even or odd, so the parities
+of $a$ and $b$ give four cases. The two in which $a$ and $b$ have different
+parity differ only by which of the two is the even one, so without loss of
+generality we combine them into a single case.
+
+\direction{($\Longleftarrow$)}
+Suppose $a$ and $b$ are both even or both odd.
+
+\textbf{Case 1.} Suppose $a$ and $b$ are both even, so $a = 2n$ and $b = 2m$
+for some $n, m \in \mathbb{Z}$. Then
+\[
+  a + b = 2n + 2m = 2(n + m),
+\]
+and $n + m \in \mathbb{Z}$, so the sum is even.
+
+\textbf{Case 2.} Suppose $a$ and $b$ are both odd, so $a = 2n + 1$ and
+$b = 2m + 1$ for some $n, m \in \mathbb{Z}$. Then
+\[
+  a + b = (2n + 1) + (2m + 1) = 2(n + m + 1),
+\]
+and $n + m + 1 \in \mathbb{Z}$, so the sum is even.
+
+\direction{($\Longrightarrow$)}
+By contraposition, it is enough to show that if $a$ and $b$ do not share a
+parity then $a + b$ is not even.
+
+\textbf{Case 3.} Suppose $a$ and $b$ have different parity. Without loss of
+generality take $a = 2n$ and $b = 2m + 1$ for some $n, m \in \mathbb{Z}$,
+since addition is commutative and the reverse assignment yields the same sum.
+Then
+\[
+  a + b = 2n + (2m + 1) = 2(n + m) + 1,
+\]
+and $n + m \in \mathbb{Z}$, so the sum is odd.
+
+The first two cases show that if $a$ and $b$ share a parity then $a + b$ is
+even. The third shows that if $a$ and $b$ differ in parity then $a + b$ is
+odd, so an even sum forces a shared parity. Therefore $a + b$ is even if and
+only if $a$ and $b$ are both even or both odd.
+\end{proof}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{problem}
+Let $A,B,C$ be sets.  Show $A\cap(B\cup C) = (A \cap B) \cup (A \cap C)$ by direct proof.  (That is, show $x\in$LHS $\implies$ $x\in$RHS and $x\in$RHS $\implies$ $x\in$LHS.)
+\end{problem}
+
+\begin{proof}
+\direction{($\subseteq$)}
+Suppose $x \in A \cap (B \cup C)$. Then $x \in A$ and $x \in B \cup C$, so
+$x \in A$ and either $x \in B$ or $x \in C$. If $x \in B$, then $x \in A$ and
+$x \in B$, so $x \in A \cap B$. If instead $x \in C$, then $x \in A$ and
+$x \in C$, so $x \in A \cap C$. In either case $x$ belongs to $A \cap B$ or to
+$A \cap C$, hence $x \in (A \cap B) \cup (A \cap C)$.
+
+\direction{($\supseteq$)}
+Suppose $x \in (A \cap B) \cup (A \cap C)$. Then $x \in A \cap B$ or
+$x \in A \cap C$. If $x \in A \cap B$, then $x \in A$ and $x \in B$, so
+$x \in B \cup C$. If instead $x \in A \cap C$, then $x \in A$ and $x \in C$,
+so again $x \in B \cup C$. In either case $x \in A$ and $x \in B \cup C$,
+hence $x \in A \cap (B \cup C)$.
+
+Each set is contained in the other, so
+$A \cap (B \cup C) = (A \cap B) \cup (A \cap C)$.
+\end{proof}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{problem}
+Prove that the composition of one-to-one functions is one-to-one. That is, if $f \colon A \to B$ and $g \colon B \to C$ are one-to-one then $g \circ f \colon A \to C$ is one-to-one.  Give a counterexample to the converse.
+\end{problem}
+
+\begin{proof}
+Let $f \colon A \to B$ and $g \colon B \to C$ be one-to-one. Let
+$x_1, x_2 \in A$ and suppose $(g \circ f)(x_1) = (g \circ f)(x_2)$, that is, $g(f(x_1)) = g(f(x_2))$. Since $f(x_1), f(x_2) \in B$ and $g$ is
+one-to-one, this forces $f(x_1) = f(x_2)$. Since $f$ is one-to-one, this in
+turn forces $x_1 = x_2$. Hence any two elements of $A$ with the same image
+under $g \circ f$ are equal, so $g \circ f$ is one-to-one.
+\end{proof}
+
+\begin{solution}[Counterexample to the converse]
+The converse states that if $g \circ f$ is one-to-one, then $f$ and $g$ are
+both one-to-one. Refuting this conjunction only requires making one of its two
+conjuncts fail, so it is enough to show $f$ and $g$ with $g \circ f$
+one-to-one but $g$ not one-to-one. Take
+\[
+  A = \{1,2\}, \qquad B = \{1,2,3\}, \qquad C = \{1,2\},
+\]
+with $f(1) = 1$, $f(2) = 2$, and $g(1) = 1$, $g(2) = g(3) = 2$. Then
+\[
+  (g \circ f)(1) = g(1) = 1
+  \qquad\text{and}\qquad
+  (g \circ f)(2) = g(2) = 2,
+\]
+so $g \circ f$ sends the two elements of $A$ to different elements of $C$ and
+is therefore one-to-one. But $g$ is not one-to-one, since $g(2) = g(3)$ while
+$2 \neq 3$.
+\end{solution}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{problem}
+Recall that $w^R$ is the string $w$ reversed.  Let  $\Sigma = \{A,B,\ldots,Z\}$.
+\begin{align*}
+ S_1 &= \{ w \in \Sigma^3 : \text{$w$ is 3 letter amino acid abbreviation} \} \\
+ S_2 &= \{ w \in \Sigma^* : \text{AS is a substring of $w$} \} \\
+ S_3 &= \{ w \in \Sigma^* : w = yy^R , y \in \{ A,S \}^*, |w| \leq 4 \}
+\end{align*}
+List the elements of $(S_1 \cup S_3) \setminus S_2$. \\
+(\emph{Note: In class, I used $|$ in the set builder notation. The colon $:$ is equivalent.})
+\end{problem}
+
+\begin{solution}
+Here ``3 letter amino acid abbreviation'' means one of the standard three-letter
+codes for the $20$ proteinogenic amino acids. The set $S_2$ is infinite and represents all strings containing AS as a substring.
+\begin{align*}
+ S_1 &= \{\text{ALA}, \text{ARG}, \text{ASN}, \text{ASP}, \text{CYS},
+          \text{GLN}, \text{GLU}, \text{GLY}, \text{HIS}, \text{ILE},
+          \text{LEU}, \text{LYS}, \\
+     &\qquad \text{MET}, \text{PHE}, \text{PRO}, \text{SER}, \text{THR},
+          \text{TRP}, \text{TYR}, \text{VAL}\} \\[2pt]
+ S_3 &= \{\varepsilon, \text{AA}, \text{SS}, \text{AAAA}, \text{ASSA},
+          \text{SAAS}, \text{SSSS}\} \\[6pt]
+ (S_1 \cup S_3) \setminus S_2 &= \{\varepsilon, \text{AA}, \text{SS},
+   \text{AAAA}, \text{SSSS}, \text{ALA}, \text{ARG}, \text{CYS},
+   \text{GLN}, \text{GLU}, \text{GLY}, \\
+   &\qquad \text{HIS}, \text{ILE}, \text{LEU}, \text{LYS}, \text{MET},
+   \text{PHE}, \text{PRO}, \text{SER}, \text{THR}, \text{TRP},
+   \text{TYR}, \text{VAL}\}
+\end{align*}
+\end{solution}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{problem}
+Let $\Sigma = \{ A,B,C \}$. List the elements of the set.
+\begin{align*}
+ S_1&= \{ w \in \Sigma^* : w \leq_{str} CB \text{ and }  AB \leq_{lex} w   \} \\
+ S_2 &= \{ w \in \Sigma^* : \text{AB is a substring of $w$} \}
+\end{align*}
+List the elements of $S_1 \cap S_2$.
+\end{problem}
+
+\begin{solution}
+The set $S_2$ is infinite and represents all strings containing AB as a substring.
+\begin{align*}
+ S_1 &= \{\text{B}, \text{C}, \text{AB}, \text{AC}, \text{BA},
+          \text{BB}, \text{BC}, \text{CA}, \text{CB}\} \\[6pt]
+ S_1 \cap S_2 &= \{\text{AB}\}
+\end{align*}
+\end{solution}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{problem}  Count the strings.
+
+\begin{enumerate}
+    \item How many strings of length 5 in alphabet $\{0,1\}$ contain the substring $01$ but not the substring $11$.
+    \item How many strings of length 5 in alphabet $\{0,1\}$ contain the substring $11$ but not the substring $01$.
+    \item How many strings of length 5 in alphabet $\{0,1\}$ contain the substring $11$ but not the substring $00$.
+\end{enumerate}
+
+\end{problem}
+
+\begin{solution}
+\leavevmode
+\vspace{2pt}
+
+Three patterns make this easier. A string avoids $11$ exactly when no two
+of its $1$s are adjacent, it avoids $00$ exactly when no two of its $0$s are
+adjacent, and it avoids $01$ exactly when every $1$ precedes every $0$.
+
+\begin{enumerate}
+    \item     $\{00001, 00010, 00100, 00101, 01000, 01001, 01010, 10001,
+          10010, 10100, 10101\}$, so $11$ strings.
+
+    \item     $\{11000, 11100, 11110, 11111\}$, so $4$ strings.
+
+    \item Among the strings with no two adjacent $0$s, the only ones avoiding
+    $11$ are the alternating $01010$ and $10101$, so all the rest contain $11$:
+    $\{01011, 01101, 01110, 01111, 10110, 10111, 11010, 11011,
+          11101, 11110, 11111\}$, so $11$ strings.
+\end{enumerate}
+\end{solution}
+
+\end{document}
