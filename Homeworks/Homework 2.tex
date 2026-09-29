@@ -1,0 +1,211 @@
+\documentclass[12pt]{amsart}
+
+%Below are some necessary packages for your course.
+\usepackage{amsfonts,latexsym,amsthm,amssymb,amsmath,amscd,euscript}
+\usepackage{framed}
+\usepackage{fullpage}
+\usepackage{hyperref}
+    \hypersetup{colorlinks=true,citecolor=blue,urlcolor =black,linkbordercolor={1 0 0}}
+
+    
+\usepackage{tikz}
+\usetikzlibrary{automata,positioning}
+
+\newenvironment{statement}[1]{\smallskip\noindent\color[rgb]{0.00,0.00,0.00} {\bf #1.}}{}
+\allowdisplaybreaks[1]
+
+%Below are the theorem, definition, example, lemma, etc. body types.
+\newtheorem{theorem}{Theorem}
+\newtheorem*{proposition}{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{postulate}[theorem]{Postulate}
+\theoremstyle{definition}
+\newtheorem{defn}[theorem]{Definition}
+
+\newtheorem{problem}{Problem}
+\newtheorem{example}[theorem]{Example}
+
+\newtheorem{optionalproblem}[problem]{Optional Problem}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newtheorem*{notation}{Notation}
+\newtheorem*{note}{Note}
+
+% You can define new commands to make your life easier.
+\newcommand{\BR}{\mathbb R}
+\newcommand{\BC}{\mathbb C}
+\newcommand{\BF}{\mathbb F}
+\newcommand{\BQ}{\mathbb Q}
+\newcommand{\BZ}{\mathbb Z}
+\newcommand{\BN}{\mathbb N}
+
+% We can even define a new command for \newcommand!
+\newcommand{\nc}{\newcommand}
+
+% If you want a new function, use operatorname to define that function (don't use \text)
+\nc{\on}{\operatorname}
+\nc{\Spec}{\on{Spec}}
+
+\title{CS 3800: Theory of Computation, Homework 2} % IMPORTANT: Change the problemset number as needed.
+%\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\vspace*{-0.25in}
+
+\begin{problem}
+Describe $L(M)$ where $M$ is described by the diagram below:
+\[
+\begin{tikzpicture}[shorten >=1pt,node distance=2cm,on grid]
+  \node[state,initial]   (q_0) {$q_0$};
+  \node[state,accepting] (q_1) [right=of q_0] {$q_1$};
+  \node[state](q_2) [right=of q_1] {$q_2$};
+
+  \path[->] (q_0) edge              node [above]  {1} (q_1)
+                  edge [loop above] node          {0} ()
+            (q_1) edge [loop above] node          {1} ()
+                  edge [bend left]  node [above]  {0} (q_2)
+            (q_2) edge [bend left]  node [below]  {0} (q_1)
+                  edge [loop above] node          {1}  ();
+\end{tikzpicture}
+\]
+You do not need to give a formal proof, but justify your answer by explaining the meaning of each state.
+\end{problem}
+
+\noindent\textbf{Answer.}
+\[
+    L(M) = \{ w \in \{0,1\}^* \mid w \text{ contains at least one } 1 \text{ and the number of 0s after the first } 1 \text{ is even} \}.
+\]
+The states have the following meanings.
+\begin{itemize}
+    \item $q_0$ represents that no $1$ has been read yet. Any $0$s read here are leading zeros, so the machine loops on $0$ and ignores them. Since $q_0$ is not accepting, strings containing no $1$ are rejected.
+    \item $q_1$ represents that at least one $1$ has been read and an even number of $0$s have appeared since the first $1$. Reading a $1$ does not change the count, so the machine stays in $q_1$, while reading a $0$ makes the count odd and moves the machine to $q_2$.
+    \item $q_2$ represents that at least one $1$ has been read and an odd number of $0$s have appeared since the first $1$. Reading a $1$ keeps the machine in $q_2$, while reading a $0$ makes the count even again and returns the machine to $q_1$.
+\end{itemize}
+Since $q_1$ is the only accepting state, $M$ accepts exactly when the input contains a $1$ and the number of non-leading $0$s is even.
+
+\bigskip
+
+\begin{problem}  
+Let $\Sigma = \{0,1,2,3\}$. Give a DFA $M$ such that 
+\[ 
+    L(M) = \{ w \in \Sigma^* : \text{ the sum of the digits in $w$ is divisible by 4 } \}
+\]
+\end{problem}
+
+\noindent\textbf{Answer.}
+
+\bigskip
+
+\begin{problem}  
+Let $\Sigma = \{0,1\}$. Give a DFA $M$ such that 
+\[ 
+    L(M) = \{ w \in \Sigma^* : \text{ either $w$ starts with a 1 and has even length or starts with 0 and has odd length } \}
+\]
+\end{problem}
+
+\bigskip
+
+\begin{problem}  
+Prove that the intersection of two regular languages is regular.  That is, given $L_1 = L(M_1)$ and $L_2 = L(M_2)$ construct $M$ such that $L(M) = L_1 \cap L_2$.
+\end{problem}
+
+\noindent\textbf{Answer.}
+Let $L_1 = L(M_1)$ and $L_2 = L(M_2)$, where
+\[
+    M_1 = (Q_1, \Sigma, \delta_1, q_1, F_1) \quad \text{and} \quad M_2 = (Q_2, \Sigma, \delta_2, q_2, F_2)
+\]
+are DFAs. We construct a DFA $M = (Q, \Sigma, \delta, q_0, F)$ with $L(M) = L_1 \cap L_2$ as follows.
+\begin{itemize}
+    \item $Q = Q_1 \times Q_2$.
+    \item $\Sigma$ is the common alphabet of $M_1$ and $M_2$.
+    \item $\delta((r_1, r_2), a) = (\delta_1(r_1, a), \delta_2(r_2, a))$ for all $(r_1, r_2) \in Q$ and $a \in \Sigma$.
+    \item $q_0 = (q_1, q_2)$.
+    \item $F = F_1 \times F_2 = \{ (r_1, r_2) \mid r_1 \in F_1 \text{ and } r_2 \in F_2 \}$.
+\end{itemize}
+The machine $M$ runs $M_1$ and $M_2$ in parallel. It starts in $(q_1, q_2)$, and on each symbol $a$ the first component moves according to $\delta_1$ and the second according to $\delta_2$. So after reading $w$, $M$ is in state $(r_1, r_2)$, where $r_1$ is the state $M_1$ reaches on $w$ and $r_2$ is the state $M_2$ reaches on $w$. Since $F = F_1 \times F_2$, $M$ accepts $w$ exactly when $r_1 \in F_1$ and $r_2 \in F_2$, that is, when $w \in L_1$ and $w \in L_2$. Therefore $L(M) = L_1 \cap L_2$, and since $M$ is a DFA, $L_1 \cap L_2$ is regular.. 
+
+\bigskip
+
+\begin{problem}  
+Let $\Sigma = \{0,1\}$. Give a DFA $M$ such that 
+\[ 
+    L(M) = \{ w \in \Sigma^* : \text{ $w$ has an even number of 0s and exactly 1 or 2 1s } \}
+\]
+\end{problem}
+
+\noindent\textbf{Answer.}
+
+\bigskip
+
+\begin{problem}
+Let
+\[ \Sigma = \left  \{ 
+\left[ \begin{array}{c} 0 \\ 0 \end{array} \right],
+\left[ \begin{array}{c} 0 \\ 1 \end{array} \right],
+\left[ \begin{array}{c} 1 \\ 0 \end{array} \right],
+\left[ \begin{array}{c} 1 \\ 1 \end{array} \right]
+\right\}
+\]
+When given a string $w \in \Sigma^*$ consider the top row as a number written in
+binary and consider the bottom row a second number written in binary. 
+So for example the string 
+\[ 
+w = \left[ \begin{array}{c} 1 \\ 0 \end{array} \right]\left[ \begin{array}{c} 0 \\ 1 \end{array} \right] \left[ \begin{array}{c}
+1 \\ 0 \end{array} \right]
+\]
+represents the number 5 on top and 2 on the bottom. Set 
+\[
+    L = \{w \mid w \in \Sigma^* \mbox{ and the top binary number in } w \mbox{ is
+greater than the bottom number in } w \} 
+\]
+Give a DFA $M$ such that $L(M) = L$.
+\end{problem}
+
+\noindent\textbf{Answer.}
+
+\bigskip
+
+\begin{problem}
+    For a string $w = w_1w_2 \ldots w_n$, the string written bitwise doubled, denoted
+$w^{B2}$, is the string $w_1w_1w_2w_2 \ldots w_nw_n$. Eg, $w = 0101$, $w^{B2} =
+00110011$.
+Give an NFA for language
+\[
+    L = \{x \mid x = (w_1)^{B2}01(w_2)^{B2}, w_1,w_2 \in \{0,1\}^* \}
+\]
+\end{problem}
+
+\noindent\textbf{Answer.}
+
+\bigskip
+
+\begin{problem}
+Let $\Sigma = \{ 0 \}$. Describe $L(N)$ where $N$ is the NFA described by the diagram below:
+\[
+\begin{tikzpicture}[shorten >=1pt,node distance=2cm,on grid]
+  \node[state,initial,accepting]   (q_0) {$q_0$};
+  \node[state] (q_1) [above right=of q_0] {$q_1$};
+  \node[state](q_2) [below right=of q_0] {$q_2$};
+  \node[state](q_3) [above right=of q_2] {$q_3$};
+
+  \path[->] (q_0) edge [bend left]             node [above]  {0} (q_1)
+                  edge             node [below]  {0} (q_2)
+            (q_1) edge              node [below]          {0} (q_0)
+            (q_2) edge              node [below]  {0} (q_3)
+            (q_3) edge   node [above] {0} (q_0);
+\end{tikzpicture}
+\]
+\end{problem}
+
+\noindent\textbf{Answer.}
+The language of the NFA is all strings of $0$s except the string $0$, that is $L(N) = \{ 0^n \mid n \neq 1 \}$. The machine can return to the accepting state $q_0$ through $q_1$ (a loop of length $2$) or through $q_2$ and $q_3$ (a loop of length $3$), any number of times and in any order. So it accepts every length of the form $2a + 3b$ with $a, b \geq 0$, which is every length except $1$.
+
+\bigskip
+
+\end{document}
