@@ -3,6 +3,8 @@
 %Below are some necessary packages for your course.
 \usepackage{amsfonts,latexsym,amsthm,amssymb,amsmath,amscd,euscript}
 \usepackage{framed}
+\usepackage{graphicx}
+    \graphicspath{{images/}}
 \usepackage{fullpage}
 \usepackage{hyperref}
     \hypersetup{colorlinks=true,citecolor=blue,urlcolor =black,linkbordercolor={1 0 0}}
@@ -99,6 +101,9 @@ Let $\Sigma = \{0,1,2,3\}$. Give a DFA $M$ such that
 \end{problem}
 
 \noindent\textbf{Answer.}
+\begin{center}
+    \includegraphics[width=0.85\textwidth]{problem2.png}
+\end{center}
 
 \bigskip
 
@@ -108,6 +113,11 @@ Let $\Sigma = \{0,1\}$. Give a DFA $M$ such that
     L(M) = \{ w \in \Sigma^* : \text{ either $w$ starts with a 1 and has even length or starts with 0 and has odd length } \}
 \]
 \end{problem}
+
+\noindent\textbf{Answer.}
+\begin{center}
+    \includegraphics[width=0.7\textwidth]{problem3.png}
+\end{center}
 
 \bigskip
 
@@ -128,7 +138,7 @@ are DFAs. We construct a DFA $M = (Q, \Sigma, \delta, q_0, F)$ with $L(M) = L_1 
     \item $q_0 = (q_1, q_2)$.
     \item $F = F_1 \times F_2 = \{ (r_1, r_2) \mid r_1 \in F_1 \text{ and } r_2 \in F_2 \}$.
 \end{itemize}
-The machine $M$ runs $M_1$ and $M_2$ in parallel. It starts in $(q_1, q_2)$, and on each symbol $a$ the first component moves according to $\delta_1$ and the second according to $\delta_2$. So after reading $w$, $M$ is in state $(r_1, r_2)$, where $r_1$ is the state $M_1$ reaches on $w$ and $r_2$ is the state $M_2$ reaches on $w$. Since $F = F_1 \times F_2$, $M$ accepts $w$ exactly when $r_1 \in F_1$ and $r_2 \in F_2$, that is, when $w \in L_1$ and $w \in L_2$. Therefore $L(M) = L_1 \cap L_2$, and since $M$ is a DFA, $L_1 \cap L_2$ is regular.. 
+The machine $M$ runs $M_1$ and $M_2$ in parallel. It starts in $(q_1, q_2)$, and on each symbol $a$ the first component moves according to $\delta_1$ and the second according to $\delta_2$. So after reading $w$, $M$ is in state $(r_1, r_2)$, where $r_1$ is the state $M_1$ reaches on $w$ and $r_2$ is the state $M_2$ reaches on $w$. Since $F = F_1 \times F_2$, $M$ accepts $w$ exactly when $r_1 \in F_1$ and $r_2 \in F_2$, that is, when $w \in L_1$ and $w \in L_2$. Therefore $L(M) = L_1 \cap L_2$, and since $M$ is a DFA, $L_1 \cap L_2$ is regular.
 
 \bigskip
 
@@ -182,6 +192,9 @@ Give an NFA for language
 \end{problem}
 
 \noindent\textbf{Answer.}
+\begin{center}
+    \includegraphics[width=\textwidth]{problem7.png}
+\end{center}
 
 \bigskip
 
