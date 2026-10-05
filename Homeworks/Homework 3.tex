@@ -4,6 +4,8 @@
 \usepackage{amsfonts,latexsym,amsthm,amssymb,amsmath,amscd,euscript}
 \usepackage{framed}
 \usepackage{fullpage}
+\usepackage{graphicx}
+    \graphicspath{{images/}}
 \usepackage{hyperref}
     \hypersetup{colorlinks=true,citecolor=blue,urlcolor =black,linkbordercolor={1 0 0}}
 
@@ -69,18 +71,45 @@ Given an NFA $N$, define an NFA $N'$ with the same set of states but without $\e
 Find an NFA for $L = \{ w \in \{ 0,1 \}^* : |w|\text{ is not divisible by 30} \}$ which has 12 or fewer states.  (\emph{Hint: Factor 30 into prime factors and rephrase the condition in terms of divisibility by primes.})
 \end{problem}
 
+\noindent\begin{minipage}{\textwidth}
+\textbf{Answer.}
+\begin{center}
+    \includegraphics[width=0.85\textwidth]{hw3_problem2.png}
+\end{center}
+\end{minipage}
+
+\bigskip
+
 \begin{problem}
 Find an NFA for 
 \[
-L = \{ w \in \{a,b,c,d\}^* : w\text{ contains the substring ``cab'' or ``dad'' and later the substring ``abba'' }\}. \] 
+L = \{ w \in \{a,b,c,d\}^* : w\text{ contains the substring ``cab'' or ``dad'' and later the substring ``abba'' }\}. \]
 \end{problem}
+
+\noindent\begin{minipage}{\textwidth}
+\textbf{Answer.}
+\begin{center}
+    \includegraphics[width=\textwidth]{hw3_problem3.png}
+\end{center}
+\end{minipage}
+
+\bigskip
 
 
 \begin{problem}
 Find an NFA for 
 \[
-L = \{ w \in \{0,1\}^* : w\text{ contains at least two occurrences of 00 separated by an even number of symbols }\}. \] 
+L = \{ w \in \{0,1\}^* : w\text{ contains at least two occurrences of 00 separated by an even number of symbols }\}. \]
 \end{problem}
+
+\noindent\begin{minipage}{\textwidth}
+\textbf{Answer.}
+\begin{center}
+    \includegraphics[width=0.7\textwidth]{hw3_problem4.png}
+\end{center}
+\end{minipage}
+
+\bigskip
 
 % \begin{problem}
 % Find an NFA for 
@@ -115,6 +144,15 @@ Convert the following NFA to a DFA. Let $\Sigma = \{a,b,c\}$.
 \]
 \end{problem}
 
+\noindent\begin{minipage}{\textwidth}
+\textbf{Answer.}
+\begin{center}
+    \includegraphics[width=0.5\textwidth]{hw3_problem6.png}
+\end{center}
+\end{minipage}
+
+\bigskip
+
 
 \begin{problem}
 Convert the following NFA to a DFA. Let $\Sigma = \{0,1\}$.
@@ -132,6 +170,15 @@ Convert the following NFA to a DFA. Let $\Sigma = \{0,1\}$.
 \end{tikzpicture}
 \]
 \end{problem}
+
+\noindent\begin{minipage}{\textwidth}
+\textbf{Answer.}
+\begin{center}
+    \includegraphics[width=0.5\textwidth]{hw3_problem7.png}
+\end{center}
+\end{minipage}
+
+\bigskip
 
 \begin{problem}
     For a language $L$ recall $L^* = \{w_1 \ldots w_k : k \geq 0, w_i \in L \}$.  Note $\epsilon \in L^*$.  Prove that if $L$ is regular than $L^*$ is as well.  (\emph{Hint: Assume a DFA for $L$ and use it to define an NFA for $L^*$}.)  
