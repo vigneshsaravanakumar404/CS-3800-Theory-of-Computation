@@ -65,6 +65,18 @@
 Given an NFA $N$, define an NFA $N'$ with the same set of states but without $\epsilon$ transitions such that $L(N') = L(N)$.  (Hint: In class we used the convention that we take $\epsilon$ moves after using the arrow labeled with an element of $\Sigma$.  For this problem, it is easier to take the reverse convention and always use $\epsilon$ first.)
 \end{problem}
 
+\textbf{Idea.} An $\epsilon$-arrow lets $N$ move from one state to another without reading any input. To remove these arrows without changing the language, we make two changes. First, whenever a state $A$ can reach a state $B$ by following $\epsilon$-arrows, we copy every transition out of $B$ labeled with a symbol of $\Sigma$ onto $A$. That is, if $B$ moves to $C$ on input $a \in \Sigma$, then $A$ also moves to $C$ on input $a$. We do this for every state $A$ and every such $B$, and then delete all $\epsilon$-arrows. Next, we adjust the accepting states. If $A$ can reach an accepting state $B$ by following $\epsilon$-arrows, then $A$ becomes accepting as well, since in $N$ the machine could have taken those $\epsilon$-arrows to $B$ and accepted.
+
+\textbf{Construction.} Let $N = (Q, \Sigma, \delta, q_0, F)$. For each $q \in Q$, let $E(q)$ denote the set of states reachable from $q$ by following zero or more $\epsilon$-arrows, so that $q \in E(q)$. Define $N' = (Q, \Sigma, \delta', q_0, F')$, where for every $q \in Q$ and $a \in \Sigma$
+\[
+  \delta'(q, a) = \bigcup_{p \in E(q)} \delta(p, a),
+\]
+and
+\[
+  F' = \{\, q \in Q \mid E(q) \cap F \neq \emptyset \,\}.
+\]
+Since $\delta'$ is defined only on symbols in $\Sigma$, $N'$ has no $\epsilon$-transitions, and it has the same set of states as $N$.
+
 
 
 \begin{problem}
@@ -127,6 +139,30 @@ We prove all finite languages $|L| < \infty$ are regular in two steps.
 \end{enumerate}
 \end{problem}
 
+\textbf{(a)} \textbf{Idea.} $M_w$ is a chain of states that checks the symbols of $w$ in order. State $q_i$ means exactly the first $i$ symbols of $w$ have been read. Any incorrect symbol, or any symbol after all of $w$ has been read, sends the machine to a sink state $s$ that it never leaves. Only $q_k$ is accepting.
+
+\textbf{Construction.} Let $M_w = (Q, \Sigma, \delta, q_0, F)$, where $Q = \{q_0, q_1, \ldots, q_k, s\}$, $F = \{q_k\}$, and for every $q \in Q$ and $a \in \Sigma$
+\[
+  \delta(q, a) =
+  \begin{cases}
+    q_i & \text{if } q = q_{i-1} \text{ and } a = w_i \text{ for some } 1 \le i \le k, \\
+    s & \text{otherwise.}
+  \end{cases}
+\]
+After reading a string $x$, $M_w$ is in state $q_i$ if $x = w_1 \cdots w_i$, and in state $s$ otherwise. So $M_w$ ends in $q_k$ if and only if $x = w$. Hence $L(M_w) = L_w$, and $L_w$ is regular.
+
+\textbf{(b)} We prove by induction on $n$ that every language $L$ with $|L| = n$ is regular.
+
+\textbf{Base case.} If $n = 0$ then $L = \emptyset$, which is recognized by a DFA with no accepting states. So $L$ is regular.
+
+\textbf{Inductive step.} Suppose every language with $n$ strings is regular, and let $|L| = n + 1$. Choose any $w \in L$ and write
+\[
+  L = (L \setminus \{w\}) \cup \{w\}.
+\]
+$L \setminus \{w\}$ has $n$ strings, so it is regular by the inductive hypothesis, and $\{w\} = L_w$ is regular by part (a). Since the union of regular languages is regular, $L$ is regular.
+
+By induction, every finite language is regular.
+
 
 
 \begin{problem}
@@ -185,6 +221,25 @@ Convert the following NFA to a DFA. Let $\Sigma = \{0,1\}$.
 \end{problem}
 
 
+\textbf{Idea.} A string is in $L^*$ if it can be cut into pieces that are each in $L$. We build an NFA that runs the DFA for $L$ on one piece at a time. Whenever it reaches an accepting state, it may take an $\epsilon$-arrow back to the start to begin checking the next piece. A new accepting start state handles $\epsilon$.
+
+\textbf{Construction.} Let $M = (Q, \Sigma, \delta, q_0, F)$ be a DFA with $L(M) = L$. Let $q_s \notin Q$ be a new state, and define the NFA $N = (Q \cup \{q_s\}, \Sigma, \delta', q_s, F \cup \{q_s\})$, where
+\[
+  \delta'(q, a) =
+  \begin{cases}
+    \{\delta(q, a)\} & \text{if } q \in Q \text{ and } a \in \Sigma, \\
+    \{q_0\} & \text{if } a = \epsilon \text{ and } q \in F \cup \{q_s\}, \\
+    \emptyset & \text{otherwise.}
+  \end{cases}
+\]
+
+\textbf{Proof.} We show $L(N) = L^*$.
+
+First, let $w \in L^*$, so $w = w_1 \cdots w_k$ with each $w_i \in L$. If $k = 0$ then $w = \epsilon$, which $N$ accepts since $q_s$ is accepting. Otherwise $N$ takes the $\epsilon$-arrow from $q_s$ to $q_0$, then follows $M$ on $w_1$ to a state in $F$. It then takes the $\epsilon$-arrow back to $q_0$ and follows $M$ on $w_2$, and so on. After reading $w_k$ it is in a state of $F$, so $N$ accepts $w$.
+
+Conversely, let $w \in L(N)$. If the accepting run never leaves $q_s$, then $w = \epsilon \in L^*$. Otherwise, cut the run at each $\epsilon$-arrow into $q_0$. Each segment starts at $q_0$, follows only transitions of $M$, and ends in a state of $F$, either because the next $\epsilon$-arrow leaves from $F$ or because the run ends there and $q_s$ cannot be re-entered. So the string read in each segment is in $L$, and $w$ is the concatenation of these strings. Hence $w \in L^*$.
+
+Therefore $L(N) = L^*$, and since $L^*$ is recognized by an NFA, it is regular.
 
 
 \end{document}
