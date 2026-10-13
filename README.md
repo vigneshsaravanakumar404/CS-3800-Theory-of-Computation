@@ -17,7 +17,7 @@
 | :-------------------------- | :---------- |
 | **Semester**                | Fall 2026 |
 | **Grade Earned**            | In Progress |
-| **Programming Language**    | LaTeX |
+| **Programming Language**    | LaTeX (proof write-ups) |
 | **Development Environment** | Overleaf |
 
 ## 🏛️ Repository Structure
