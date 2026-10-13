@@ -72,16 +72,10 @@ L = \{ ww^R : w \in \{a,b\}^* \}.
 
 \textbf{Proof.} This is almost like proving that palindromes are not regular. First, every string in $L$ is a palindrome, since $(ww^R)^R = (w^R)^R w^R = ww^R$. So if a string is not a palindrome, it is not in $L$.
 
-We prove $L$ is not regular by contradiction. Assume $L$ is regular, and let $p$ be its pumping length. Consider the string
-\[
-  s = a^p\,bb\,a^p.
-\]
-Taking $w = a^pb$ gives $w^R = ba^p$ and $ww^R = s$, so $s \in L$, and $|s| = 2p + 2 \geq p$. So by the pumping lemma, $s$ can be split as $s = xyz$ with $|y| \geq 1$ and $|xy| \leq p$ such that $xy^iz \in L$ for every $i \geq 0$.
+We prove $L$ is not regular by contradiction. Assume $L$ is regular, and let $p$ be its pumping length. Consider the string $s = a^p\,bb\,a^p$. Taking $w = a^pb$ gives $w^R = ba^p$ and $ww^R = s$, so $s \in L$, and $|s| = 2p + 2 \geq p$. So by the pumping lemma, $s$ can be split as $s = xyz$ with $|y| \geq 1$ and $|xy| \leq p$ such that $xy^iz \in L$ for every $i \geq 0$.
 
-Since $|xy| \leq p$, both $x$ and $y$ sit inside the first $p$ characters of $s$, which are all $a$'s. So $y$ is all $a$'s, that is $y = a^m$ for some $m \geq 1$. This holds for every possible split, and it is what lets us break pumping. If we pump with $i = 2$, we add $m$ more $a$'s, but only to the left of the $bb$:
-\[
-  xy^2z = a^{p+m}\,bb\,a^p.
-\]
+Since $|xy| \leq p$, both $x$ and $y$ sit inside the first $p$ characters of $s$, which are all $a$'s. So $y$ is all $a$'s, that is $y = a^m$ for some $m \geq 1$. This holds for every possible split, and it is what lets us break pumping. If we pump with $i = 2$, we add $m$ more $a$'s, but only to the left of the $bb$, which gives $xy^2z = a^{p+m}\,bb\,a^p$.
+
 This string has $p + m$ $a$'s before the $bb$ and only $p$ $a$'s after it. Since $m \geq 1$, its reverse $a^p\,bb\,a^{p+m}$ is a different string, so it is not a palindrome, and therefore $xy^2z \notin L$. This contradicts the pumping lemma, so $L$ is not regular.
 
 
@@ -92,16 +86,10 @@ L = \{ 0^i1^j : i < j \}.
 \]
 \end{problem}
 
-\textbf{Proof.} We prove $L$ is not regular by contradiction. Assume $L$ is regular, and let $p$ be its pumping length. Consider the string
-\[
-  s = 0^p\,1^{p+1}.
-\]
-Since $p < p + 1$, $s \in L$, and $|s| = 2p + 1 \geq p$. So by the pumping lemma, $s$ can be split as $s = xyz$ with $|y| \geq 1$ and $|xy| \leq p$ such that $xy^iz \in L$ for every $i \geq 0$.
+\textbf{Proof.} We prove $L$ is not regular by contradiction. Assume $L$ is regular, and let $p$ be its pumping length. Consider the string $s = 0^p\,1^{p+1}$. Since $p < p + 1$, $s \in L$, and $|s| = 2p + 1 \geq p$. So by the pumping lemma, $s$ can be split as $s = xyz$ with $|y| \geq 1$ and $|xy| \leq p$ such that $xy^iz \in L$ for every $i \geq 0$.
 
-Since $|xy| \leq p$, both $x$ and $y$ sit inside the first $p$ characters of $s$, which are all $0$'s. So $y$ is all $0$'s, that is $y = 0^m$ for some $m \geq 1$. If we pump with $i = 2$, we add $m$ more $0$'s and no $1$'s:
-\[
-  xy^2z = 0^{p+m}\,1^{p+1}.
-\]
+Since $|xy| \leq p$, both $x$ and $y$ sit inside the first $p$ characters of $s$, which are all $0$'s. So $y$ is all $0$'s, that is $y = 0^m$ for some $m \geq 1$. If we pump with $i = 2$, we add $m$ more $0$'s and no $1$'s, which gives $xy^2z = 0^{p+m}\,1^{p+1}$.
+
 Since $m \geq 1$, this string has $p + m \geq p + 1$ $0$'s, which is at least as many as its $p + 1$ $1$'s. So the number of $0$'s is not less than the number of $1$'s, and therefore $xy^2z \notin L$. This contradicts the pumping lemma, so $L$ is not regular.
 
 
@@ -112,16 +100,10 @@ L = \{ 0^i1^j2^k : i + j = k\}.
 \]
 \end{problem}
 
-\textbf{Proof.} We prove $L$ is not regular by contradiction. Assume $L$ is regular, and let $p$ be its pumping length. Consider the string
-\[
-  s = 0^p\,1\,2^{p+1}.
-\]
-Here $s$ has $p$ $0$'s, one $1$, and $p + 1$ $2$'s, and $p + 1 = p + 1$, so $s \in L$, and $|s| = 2p + 2 \geq p$. So by the pumping lemma, $s$ can be split as $s = xyz$ with $|y| \geq 1$ and $|xy| \leq p$ such that $xy^iz \in L$ for every $i \geq 0$.
+\textbf{Proof.} We prove $L$ is not regular by contradiction. Assume $L$ is regular, and let $p$ be its pumping length. Consider the string $s = 0^p\,1\,2^{p+1}$. Here $s$ has $p$ $0$'s, one $1$, and $p + 1$ $2$'s, and $p + 1 = p + 1$, so $s \in L$, and $|s| = 2p + 2 \geq p$. So by the pumping lemma, $s$ can be split as $s = xyz$ with $|y| \geq 1$ and $|xy| \leq p$ such that $xy^iz \in L$ for every $i \geq 0$.
 
-Since $|xy| \leq p$, both $x$ and $y$ sit inside the first $p$ characters of $s$, which are all $0$'s. So $y$ is all $0$'s, that is $y = 0^m$ for some $m \geq 1$. If we pump with $i = 2$, we add $m$ more $0$'s, but no $1$'s or $2$'s:
-\[
-  xy^2z = 0^{p+m}\,1\,2^{p+1}.
-\]
+Since $|xy| \leq p$, both $x$ and $y$ sit inside the first $p$ characters of $s$, which are all $0$'s. So $y$ is all $0$'s, that is $y = 0^m$ for some $m \geq 1$. If we pump with $i = 2$, we add $m$ more $0$'s, but no $1$'s or $2$'s, which gives $xy^2z = 0^{p+m}\,1\,2^{p+1}$.
+
 This string is still $0$'s, then $1$'s, then $2$'s, but the number of $0$'s plus the number of $1$'s is $p + m + 1$, while the number of $2$'s is only $p + 1$. Since $m \geq 1$, these are not equal, and therefore $xy^2z \notin L$. This contradicts the pumping lemma, so $L$ is not regular.
 
 
@@ -133,26 +115,18 @@ Assume $L$ is a regular language and $L=L(M)$ for a DFA $M$ with $p$ states.  Pr
 
 Write $w = w_1 w_2 \cdots w_n$ with $n \geq p$, and let $r_0, r_1, \ldots, r_n$ be the states $M$ goes through while reading $w$. So $r_0 = q_0$, $r_t = \delta(r_{t-1}, w_t)$ for $1 \le t \le n$, and $r_n \in F$ since $w \in L$. This list has $n + 1 > p$ entries, so by the pigeonhole principle some state must repeat, because if it didn't, then we would run out of states. So there are $i < j$ with $r_i = r_j$. That is, we reach this state the first time after reading $w_1 \cdots w_i$, and then we reach the same state again after reading $w_1 \cdots w_j$.
 
-We partition $w$ into three portions around this repeat:
-\[
-  x = w_1 \cdots w_i, \qquad y = w_{i+1} \cdots w_j, \qquad z = w_{j+1} \cdots w_n,
-\]
-so that $w = xyz$. Here $y$ is the exact subportion of the string that caused the repeat, taking $M$ from $r_i$ all the way back to $r_i$. Since $i < j$, $y$ is not empty, so $|y| \geq 1$.
+We partition $w$ into three portions around this repeat, $x = w_1 \cdots w_i$, $y = w_{i+1} \cdots w_j$, and $z = w_{j+1} \cdots w_n$, so that $w = xyz$. Here $y$ is the exact subportion of the string that caused the repeat, taking $M$ from $r_i$ all the way back to $r_i$. Since $i < j$, $y$ is not empty, so $|y| \geq 1$.
 
 Now we consider a string the exact same as $w$, except the portion $y$ is repeated, that is $xy^kz$ for $k \geq 1$. Reading $x$ takes $M$ from $q_0$ to $r_i$. Each copy of $y$ takes $M$ from $r_i$ back to $r_i$, so after reading $y^k$ the machine is still at $r_i$. Then, since $r_i = r_j$, reading $z$ takes $M$ from $r_i$ to $r_n \in F$. So $M$ accepts $xy^kz$, which means $xy^kz \in L$ for every $k \geq 1$. So not only is $w = xyz$ in $L$, but so is $xy^2z$ with that portion repeated twice, and $xy^3z$ with it repeated thrice, and four times, and so on.
 
-Finally, these strings are all different, since
-\[
-  |xy^kz| = |w| + (k-1)|y|
-\]
-and $|y| \geq 1$, so each extra copy of $y$ makes the string strictly longer. So $L$ contains infinitely many distinct strings, and therefore $L$ is infinite.
+Finally, these strings are all different, since $|xy^kz| = |w| + (k-1)|y|$ and $|y| \geq 1$, so each extra copy of $y$ makes the string strictly longer. So $L$ contains infinitely many distinct strings, and therefore $L$ is infinite.
 
 
 \begin{problem}
 Consider $\Sigma = \{0,1\}$ and $L_k = \{w \in \Sigma^* : |w| = k\}$.  First prove that $L_k$ is regular.  Then use the pumping lemma to prove that any DFA $M$ such that $L(M) = L_k$ has at least $k$ states.
 \end{problem}
 
-\textbf{(a) $L_k$ is regular.} This is an existence proof, so we show $L_k$ is regular by showing the existence of a DFA that accepts it. The idea is that we have a start state, and then $k$ more states that we go through one by one, where any character just leads strictly to the next state. The $k$th of these states is the accepting state. Once we reach it, if there are any more characters, we go to a sink, and once we go to the sink we're dead and can never accept.
+\textbf{(a) $L_k$ is regular.} We prove this by showing there exists some DFA that accepts $L_k$. The idea is that we have a start state, and then $k$ more states that we go through one by one, where any character just leads strictly to the next state. The $k$th of these states is the accepting state. Once we reach it, if there are any more characters, we go to a sink, and once we go to the sink we die and can never accept.
 
 Formally, let $M_k = (Q, \Sigma, \delta, q_0, F)$, where $Q = \{q_0, q_1, \ldots, q_k, s\}$, $F = \{q_k\}$, and for every $q \in Q$ and $a \in \Sigma$
 \[
@@ -166,13 +140,9 @@ After reading a string $w$, $M_k$ is in state $q_{|w|}$ if $|w| \le k$, and in t
 
 \textbf{(b) Any DFA for $L_k$ has at least $k$ states.} Intuitively, a DFA for $L_k$ needs enough states to keep track of the number of characters it has seen so far, since without keeping track of how many it has seen, it cannot know whether the length is exactly $k$. We make this formal with the pumping lemma, by contradiction.
 
-Suppose there exists a machine $M$ that is a DFA with $p$ states and accepts the language $L_k$, that is $L(M) = L_k$, and suppose $p < k$. The proof of the pumping lemma uses the number of states of a DFA for the language as the pumping length, so for $L(M)$ we can take the pumping length to be $p$. (This is the same pigeonhole argument as in Problem 4: reading a string of length at least $p$ visits more than $p$ states, so some state repeats.)
+Suppose there exists a machine $M$ that is a DFA with $p$ states and accepts the language $L_k$, that is $L(M) = L_k$, and suppose $p < k$. The proof of the pumping lemma uses the number of states of a DFA for the language as the pumping length, so for $L(M)$ we can take the pumping length to be $p$. We use a similar argument as Problem 4: reading a string of length at least $p$ visits more than $p$ states, so some state repeats.
 
-Now we take some string of length $k$, say $w = 0^k \in L_k$. Since $|w| = k \geq p$, the pumping lemma gives us a split $w = xyz$ with $|y| \geq 1$ such that $xy^iz \in L(M)$ for every $i \geq 0$. Suppose we repeat $y$ once more, taking $i = 2$. Then $xy^2z \in L(M) = L_k$, but
-\[
-  |xy^2z| = |w| + |y| = k + |y| > k,
-\]
-so $xy^2z \notin L_k$. This contradicts our assumption that $L(M) = L_k$, since $L_k$ contains only strings of length exactly $k$. Therefore no DFA with fewer than $k$ states accepts $L_k$, so any DFA $M$ such that $L(M) = L_k$ has at least $k$ states.
+Now we take some string of length $k$, say $w = 0^k \in L_k$. Since $|w| = k \geq p$, the pumping lemma gives us a split $w = xyz$ with $|y| \geq 1$ such that $xy^iz \in L(M)$ for every $i \geq 0$. Suppose we repeat $y$ once more, taking $i = 2$. Then $xy^2z \in L(M) = L_k$, but $|xy^2z| = |w| + |y| = k + |y| > k$, so $xy^2z \notin L_k$. This contradicts our assumption that $L(M) = L_k$, since $L_k$ contains only strings of length exactly $k$. Therefore no DFA with fewer than $k$ states accepts $L_k$, so any DFA $M$ such that $L(M) = L_k$ has at least $k$ states.
 
 % The problems below will be deferred to the next homework:
 
