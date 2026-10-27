@@ -1,0 +1,267 @@
+\documentclass[12pt]{amsart}
+
+%Below are some necessary packages for your course.
+\usepackage{amsfonts,latexsym,amsthm,amssymb,amsmath,amscd,euscript}
+\usepackage{framed}
+\usepackage{fullpage}
+\usepackage{hyperref}
+    \hypersetup{colorlinks=true,citecolor=blue,urlcolor =black,linkbordercolor={1 0 0}}
+
+
+\usepackage{tikz}
+\usetikzlibrary{automata,positioning}
+
+\newenvironment{statement}[1]{\smallskip\noindent\color[rgb]{0.00,0.00,0.00} {\bf #1.}}{}
+\allowdisplaybreaks[1]
+
+%Below are the theorem, definition, example, lemma, etc. body types.
+\newtheorem{theorem}{Theorem}
+\newtheorem*{proposition}{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{postulate}[theorem]{Postulate}
+\theoremstyle{definition}
+\newtheorem{defn}[theorem]{Definition}
+
+\newtheorem{problem}{Problem}
+\newtheorem{example}[theorem]{Example}
+
+\newtheorem{optionalproblem}[problem]{Optional Problem}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newtheorem*{notation}{Notation}
+\newtheorem*{note}{Note}
+
+% You can define new commands to make your life easier.
+\newcommand{\BR}{\mathbb R}
+\newcommand{\BC}{\mathbb C}
+\newcommand{\BF}{\mathbb F}
+\newcommand{\BQ}{\mathbb Q}
+\newcommand{\BZ}{\mathbb Z}
+\newcommand{\BN}{\mathbb N}
+
+% We can even define a new command for \newcommand!
+\newcommand{\nc}{\newcommand}
+
+% If you want a new function, use operatorname to define that function (don't use \text)
+\nc{\on}{\operatorname}
+\nc{\Spec}{\on{Spec}}
+
+\nc{\blank}{\sqcup}
+\nc{\acc}{q_{\text{accept}}}
+\nc{\rej}{q_{\text{reject}}}
+
+\title{CS 3800: Theory of Computation, Homework 5} % IMPORTANT: Change the problemset number as needed.
+%\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\vspace*{-0.25in}
+
+
+\begin{problem}
+Write a Turing machine (high level pseudo code, i.e. informal description) to decide the following language:
+$$L = \{w\#w^R  \mid  w \in \{0,1\}^* \}$$
+\end{problem}
+
+\textbf{Answer.} The idea is to match the first symbol of $w$ with the last symbol of the string, the second symbol with the second to last, and so on, crossing off symbols as we check them.
+
+$M_1 = $ ``On input string $s$:
+\begin{enumerate}
+    \item Scan the input from left to right. If it does not contain exactly one $\#$, \emph{reject}.
+    \item Zig-zag across the tape. Cross off the leftmost symbol to the left of the $\#$ that is not crossed off, then cross off the rightmost symbol to the right of the $\#$ that is not crossed off. If these two symbols are different, or there is no symbol left to the right of the $\#$, \emph{reject}.
+    \item When all symbols to the left of the $\#$ have been crossed off, check for any remaining symbols to the right of the $\#$. If any symbols remain, \emph{reject}; otherwise, \emph{accept}.''
+\end{enumerate}
+Each pass of stage 2 crosses off two symbols, so $M_1$ always halts and it decides $L$.
+
+
+\begin{problem}
+Write a Turing machine (low level, all states, transitions, etc, i.e. formal description) to decide the following language:
+$$L = \{w\#w^R  \mid  w \in \{0,1\}^* \}$$
+
+\end{problem}
+
+\textbf{Answer.} This follows $M_1$ from Problem 1, where we cross off a symbol by writing $x$ over it. Let $M_2 = (Q, \Sigma, \Gamma, \delta, q_1, \acc, \rej)$, where
+\begin{itemize}
+    \item $Q = \{q_1, \ldots, q_9, \acc, \rej\}$,
+    \item $\Sigma = \{0, 1, \#\}$ and $\Gamma = \{0, 1, \#, x, \blank\}$,
+    \item $q_1$ is the start state, and $\delta$ is given by the state diagram below.
+\end{itemize}
+As in Sipser, $0 \rightarrow x, R$ means read $0$, write $x$, and move right, $0, 1 \rightarrow R$ means read $0$ or $1$ and move right without changing the tape, and every transition not shown goes to $\rej$.
+
+\begin{center}
+\begin{tikzpicture}[->, >=stealth, shorten >=1pt, auto, semithick, every state/.style={minimum size=0.9cm}, every node/.style={font=\small}]
+    \node[state, initial] (q1) at (0,0) {$q_1$};
+    \node[state] (q2) at (3.5,2.5) {$q_2$};
+    \node[state] (q4) at (7,2.5) {$q_4$};
+    \node[state] (q6) at (10.5,2.5) {$q_6$};
+    \node[state] (q3) at (3.5,-2.5) {$q_3$};
+    \node[state] (q5) at (7,-2.5) {$q_5$};
+    \node[state] (q7) at (10.5,-2.5) {$q_7$};
+    \node[state] (q8) at (10.5,0) {$q_8$};
+    \node[state] (q9) at (0,-5.5) {$q_9$};
+    \node[state] (qa) at (3.5,-5.5) {$\acc$};
+
+    \path
+    (q1) edge node {$0 \rightarrow x, R$} (q2)
+         edge node[swap] {$1 \rightarrow x, R$} (q3)
+         edge node[swap] {$\# \rightarrow R$} (q9)
+    (q2) edge[loop above] node {$0, 1 \rightarrow R$} (q2)
+         edge node {$\# \rightarrow R$} (q4)
+    (q3) edge[loop below] node {$0, 1 \rightarrow R$} (q3)
+         edge node[swap] {$\# \rightarrow R$} (q5)
+    (q4) edge[loop above] node {$0, 1 \rightarrow R$} (q4)
+         edge node {$x, \blank \rightarrow L$} (q6)
+    (q5) edge[loop below] node {$0, 1 \rightarrow R$} (q5)
+         edge node[swap] {$x, \blank \rightarrow L$} (q7)
+    (q6) edge node {$0 \rightarrow x, L$} (q8)
+    (q7) edge node[swap] {$1 \rightarrow x, L$} (q8)
+    (q8) edge[loop right] node {$0, 1, \# \rightarrow L$} (q8)
+         edge node[swap] {$x \rightarrow R$} (q1)
+    (q9) edge[loop left] node {$x \rightarrow R$} (q9)
+         edge node {$\blank \rightarrow R$} (qa);
+\end{tikzpicture}
+\end{center}
+
+In $q_1$ the head is on the leftmost symbol of $w$ that is not crossed off. If it is a $0$ we cross it off and go to $q_2$, which remembers the $0$, and $q_3$ does the same for a $1$. $q_2$ moves right to the $\#$, then $q_4$ moves right to the first $x$ or blank, which is just past the rightmost symbol not crossed off, and steps back onto it. $q_6$ checks that this symbol is a $0$ and crosses it off. If it is a $1$ or the $\#$, the symbols do not match or the right side ran out first, so we reject. $q_8$ then moves left back to the last $x$ on the left side and steps right into $q_1$ again. Once $q_1$ reads the $\#$, everything on the left has been matched, so $q_9$ accepts only if everything on the right is crossed off too. We never check for exactly one $\#$ separately: if there were a second $\#$, $q_4$ or $q_5$ would read it on the first pass and reject, and if there is no $\#$, $q_2$, $q_3$, or $q_1$ reads a blank and rejects.
+
+
+\begin{problem}
+Write a Turing machine (high level pseudo code, i.e. informal description) to decide the following language:
+\[
+L = \{ 0^i1^j : i < j \}.
+\]
+\end{problem}
+
+\textbf{Answer.} The idea is to cross off a $0$ and a $1$ together until we run out of $0$'s, and then check that some $1$ is left over.
+
+$M_3 = $ ``On input string $s$:
+\begin{enumerate}
+    \item Scan the input from left to right to check that it is a member of $0^*1^*$, and \emph{reject} if it isn't.
+    \item Return the head to the left end of the tape. Cross off the leftmost $0$ that is not crossed off. If there is no such $0$, go to stage 4.
+    \item Scan right and cross off the leftmost $1$ that is not crossed off. If there is no such $1$, \emph{reject}. Otherwise, go to stage 2.
+    \item Scan the tape for a $1$ that is not crossed off. If there is one, \emph{accept}; otherwise, \emph{reject}.''
+\end{enumerate}
+Each $0$ is paired with a different $1$, so we reject in stage 3 if $i > j$. Otherwise, after $i$ passes all $0$'s are crossed off along with $i$ of the $1$'s, so stage 4 accepts exactly when $j > i$.
+
+
+\begin{problem}
+Write a Turing machine, high level pseudo code, i.e. informal description) to decide the following language.  (You may use a variant with any number of tapes.)
+$$L = \{w\#w^R\#w \mid   w \in \{0,1\}^* \}$$
+\end{problem}
+
+\textbf{Answer.} We use a $2$-tape Turing machine. The idea is to copy $w$ onto tape $2$, then read tape $2$ backwards to check the middle part and forwards to check the last part. We put a $\$$ at the start of tape $2$ so we know when we have reached the left end.
+
+$M_4 = $ ``On input string $s$:
+\begin{enumerate}
+    \item Scan tape $1$ to check that $s$ is of the form $u\#v\#y$ with $u, v, y \in \{0,1\}^*$, and \emph{reject} if it isn't. Return the head to the left end.
+    \item Write $\$$ on tape $2$, then copy $u$ from tape $1$ onto tape $2$ after it, until tape $1$ reaches the first $\#$.
+    \item Move the tape $1$ head right onto the start of $v$ and the tape $2$ head left onto the last symbol of $u$. Move tape $1$ right and tape $2$ left at the same time, comparing symbols, until tape $1$ reads $\#$ or tape $2$ reads $\$$. If two symbols differ, or tape $1$ does not read $\#$ at the same time tape $2$ reads $\$$, \emph{reject}.
+    \item Move both heads right one cell, onto the start of $y$ and the start of $u$. Move both heads right at the same time, comparing symbols, until either one reads a blank. If two symbols differ, or the heads do not read a blank at the same time, \emph{reject}; otherwise, \emph{accept}.''
+\end{enumerate}
+Stage 3 checks $v = u^R$ and stage 4 checks $y = u$, so $M_4$ accepts exactly when $s = u\#u^R\#u$. Every head only moves across the input a fixed number of times, so $M_4$ always halts.
+
+
+\begin{problem}
+Write a Turing machine (low level, all states, transitions, etc) to decide the following language. (You may use a variant with any number of tapes.)
+\[
+S = \left\{ w \in \{a, b, c\}^*  \middle|\; \substack{
+i \mbox{ is the number of } a\mbox{'s in the string,} j \mbox{ is the number of } b\mbox{'s in the string}\\
+ k \mbox{ is the number of } c\mbox{'s in the string and } k > i+j
+} \right\}
+\]
+
+\end{problem}
+
+\textbf{Answer.} We use a $3$-tape Turing machine. The order of the symbols does not matter, only how many there are, so we make one pass over the input and count in unary. Every time we see an $a$ or a $b$ we write a $1$ on tape $2$, and every time we see a $c$ we write a $1$ on tape $3$. Then we move the heads of tapes $2$ and $3$ left together, and tape $3$ has more $1$'s exactly when $k > i + j$. We start tapes $2$ and $3$ with a $\$$ so we know when a count runs out.
+
+Let $M_5 = (Q, \Sigma, \Gamma, \delta, q_0, \acc, \rej)$, where $Q = \{q_0, q_1, q_2, \acc, \rej\}$, $\Sigma = \{a, b, c\}$, $\Gamma = \{a, b, c, 1, \$, \blank\}$, and
+\[
+\delta : Q \times \Gamma^3 \rightarrow Q \times \Gamma^3 \times \{L, R, S\}^3
+\]
+is given below, where $\sigma$ is any symbol in $\{a, b, c, \blank\}$.
+\begin{align*}
+    \delta(q_0, \sigma, \blank, \blank) &= (q_1, \sigma, \$, \$, S, R, R) && \text{mark the start of tapes $2$ and $3$} \\
+    \delta(q_1, a, \blank, \blank) &= (q_1, a, 1, \blank, R, R, S) && \text{count an $a$ on tape $2$} \\
+    \delta(q_1, b, \blank, \blank) &= (q_1, b, 1, \blank, R, R, S) && \text{count a $b$ on tape $2$} \\
+    \delta(q_1, c, \blank, \blank) &= (q_1, c, \blank, 1, R, S, R) && \text{count a $c$ on tape $3$} \\
+    \delta(q_1, \blank, \blank, \blank) &= (q_2, \blank, \blank, \blank, S, L, L) && \text{end of input} \\
+    \delta(q_2, \blank, 1, 1) &= (q_2, \blank, 1, 1, S, L, L) && \text{cancel one $1$ from each count} \\
+    \delta(q_2, \blank, \$, 1) &= (\acc, \blank, \$, 1, S, S, S) && k > i + j \\
+    \delta(q_2, \blank, 1, \$) &= (\rej, \blank, 1, \$, S, S, S) && k < i + j \\
+    \delta(q_2, \blank, \$, \$) &= (\rej, \blank, \$, \$, S, S, S) && k = i + j
+\end{align*}
+Every other transition goes to $\rej$, but these are never used. After $q_1$, tape $2$ holds $\$1^{i+j}$ and tape $3$ holds $\$1^k$, and each step of $q_2$ moves both heads left one $1$. So the first time a head reads $\$$, we have $k > i + j$ exactly when tape $2$ reaches $\$$ first. $M_5$ always halts since $q_1$ reads the input once and $q_2$ runs at most $i + j + 1$ times.
+
+
+\begin{problem}
+Consider a new Turing machine that instead moving left one cell we can only move left 4 cells, similarly instead of moving right one cell we can only move right 4 cells. So now  $\delta$ is defined,
+\[
+\delta : Q \times \Gamma \rightarrow Q \times \Gamma \times \{L4, R4 \}
+\]
+where $L4$ moves 4 cells to the left and $R4$ moves to the right 4 cells.
+
+Prove that this is not equivalent to the standard Turing machine.
+\end{problem}
+
+\textbf{Proof.} Number the tape cells $0, 1, 2, \ldots$. The head starts on cell $0$, and each move changes its position by $4$, or leaves it at $0$ if it tries to move left off the tape. So by induction the head is only ever on cells $0, 4, 8, \ldots$, and the machine never reads or writes cells $1, 2, 3$.
+
+Now let $L = \{01\}$. A standard Turing machine decides $L$, since it can just check the first two symbols and that the third is a blank. Suppose some $L4/R4$ machine $M$ has $L(M) = L$, and run $M$ on $01$ and on $00$. These inputs only differ in cell $1$, which $M$ never reads. So by induction on the number of steps, $M$ is in the same state with its head on the same cell at every step of both runs, and the tapes agree on every cell other than cell $1$. So $M$ accepts $01$ if and only if it accepts $00$. But $01 \in L$ and $00 \notin L$, which is a contradiction. So no $L4/R4$ machine recognizes $L$, and this model is not equivalent to the standard Turing machine.
+
+
+\begin{problem}
+A \textbf{Turing machine with doubly infinite tape} is similar to an ordinary Turing machine, but its tape is infinite to the left as well as to the right. The tape is initially filled with blanks except for the portion that contains the input. Computation is defined as usual except that the head never encounters an end to the tape as it moves leftward. Show that any language a standard turning machine recognizes, this type of Turing machine recognizes as well.  That is, show a standard TM can be simulated by doubly infinite tape TM.
+\end{problem}
+
+\textbf{Proof.} The only difference is the left end. When a standard TM $M$ tries to move left from the first cell it stays put, but a doubly infinite TM would move onto a new cell. So we mark the cell just left of the input and bounce off of it.
+
+Let $M = (Q, \Sigma, \Gamma, \delta, q_0, \acc, \rej)$ be a standard TM. We build a doubly infinite TM $D$ with tape alphabet $\Gamma \cup \{\triangleright\}$, where $\triangleright \notin \Gamma$. $D$ = ``On input $w$:
+\begin{enumerate}
+    \item Move left one cell, write $\triangleright$, and move right one cell, back onto the first symbol of $w$.
+    \item Run $M$ on $w$, using $\delta$. Whenever the head reads $\triangleright$, move right one cell without changing the state.
+    \item If $M$ accepts, \emph{accept}. If $M$ rejects, \emph{reject}.''
+\end{enumerate}
+The head only reads $\triangleright$ right after $M$ tried to move left off the first cell, and moving back right puts it on the first cell in the same state, which is exactly what $M$ does when it stays put. Every other step of $D$ is a step of $M$. So $D$ accepts, rejects, or loops on $w$ exactly when $M$ does, and $L(D) = L(M)$.
+
+
+\begin{optionalproblem}
+Show that a TM with doubly infinite tape is equivalent to a standard TM.  The problem above shows one direction, now also show that any doubly infinite tape TM can be simulated by a standard TM.
+\end{optionalproblem}
+
+\textbf{Proof.} The idea is to fold the doubly infinite tape in half at the start of the input, so the right half is on an upper track and the left half is on a lower track of a standard tape.
+
+Let $D = (Q, \Sigma, \Gamma, \delta, q_0, \acc, \rej)$ be a doubly infinite TM, and number its cells by the integers, with the input starting at cell $0$. We build a standard TM $M$ whose tape symbols are pairs $(a, b)$ with $a, b \in \Gamma$, along with a marked copy $\widehat{(a, b)}$ of each pair for the first cell. Cell $n$ of $M$ holds cell $n$ of $D$ on the upper track and cell $-(n+1)$ of $D$ on the lower track. $M$ = ``On input $w$:
+\begin{enumerate}
+    \item Replace each symbol $\sigma$ of $w$ with $(\sigma, \blank)$, and mark the first cell. Treat any blank later read as $(\blank, \blank)$. Return to the first cell.
+    \item Simulate $D$, remembering in the state which track the head of $D$ is on. On the upper track, read and write the upper symbol and move as $D$ does. On the lower track, read and write the lower symbol and move in the opposite direction, since cell $-(n+1)$ is to the left of cell $-n$.
+    \item If $D$ moves left from cell $0$ (upper track, marked cell) switch to the lower track, and if $D$ moves right from cell $-1$ (lower track, marked cell) switch to the upper track. In both cases $M$ stays on the first cell.
+    \item If $D$ accepts, \emph{accept}. If $D$ rejects, \emph{reject}.''
+\end{enumerate}
+Each step of $D$ is one step of $M$ and the tracks always hold $D$'s tape, so $L(M) = L(D)$. Together with Problem 7, the two models are equivalent.
+
+
+\begin{optionalproblem}
+Consider a new Turing machine that instead of just moving left and right can also jump to the 5th tape cell in any given transition. So now  $\delta$ is defined,
+\[
+\delta : Q \times \Gamma \rightarrow Q \times \Gamma \times \{L, R, J5 \}
+\]
+where $J5$ moves the head to the 5th tape cell.
+Prove that this is equivalent to the standard Turing machine.
+\end{optionalproblem}
+
+\textbf{Proof.} A standard TM is already a $J5$ machine that never uses $J5$, so the $J5$ machine can do anything a standard TM can. For the other direction, we simulate a $J5$ machine $J$ with a standard TM $M$ by marking the first cell so we can always find our way back to it.
+
+$M$ uses the tape alphabet of $J$ along with a marked copy $\hat{a}$ of each symbol $a$. $M$ = ``On input $w$:
+\begin{enumerate}
+    \item Mark the symbol in the first cell.
+    \item Simulate $J$, treating a marked symbol the same as the unmarked one and keeping the mark when writing over it. On an $L$ or $R$ move, move the same way.
+    \item On a $J5$ move, write the symbol, then move left until reading a marked symbol, then move right $4$ times, which puts the head on the $5$th cell.
+    \item If $J$ accepts, \emph{accept}. If $J$ rejects, \emph{reject}.''
+\end{enumerate}
+Each step of $J$ is a finite number of steps of $M$, and $M$ ends up in the same state, tape, and head position as $J$, so $L(M) = L(J)$. So the two models are equivalent.
+
+\end{document}
