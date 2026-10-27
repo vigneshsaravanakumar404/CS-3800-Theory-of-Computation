@@ -27,7 +27,8 @@
 ├── README.md   # Course information (this file)
 ├── Homeworks/  # Homework Write-Ups
 ├── Notes/      # Lecture Notes
-└── Exams/      # Midterm and Final Prep
+├── Exams/      # Midterm and Final Prep
+└── Textbook/   # Sipser, Introduction to the Theory of Computation (3rd Ed.)
 ```
 
 ---
