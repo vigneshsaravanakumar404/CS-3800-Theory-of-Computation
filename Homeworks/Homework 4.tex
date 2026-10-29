@@ -70,9 +70,7 @@ L = \{ ww^R : w \in \{a,b\}^* \}.
 \]
 \end{problem}
 
-\textbf{Proof.} This is almost like proving that palindromes are not regular. First, every string in $L$ is a palindrome, since $(ww^R)^R = (w^R)^R w^R = ww^R$. So if a string is not a palindrome, it is not in $L$.
-
-We prove $L$ is not regular by contradiction. Assume $L$ is regular, and let $p$ be its pumping length. Consider the string
+\textbf{Proof.} This is almost like proving that palindromes are not regular. First, every string in $L$ is a palindrome, since $(ww^R)^R = (w^R)^R w^R = ww^R$. So if a string is not a palindrome, it is not in $L$. We prove $L$ is not regular by contradiction. Assume $L$ is regular, and let $p$ be its pumping length. Consider the string
 \[
   s = a^p\,bb\,a^p.
 \]
