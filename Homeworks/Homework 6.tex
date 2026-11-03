@@ -1,0 +1,168 @@
+\documentclass[12pt]{amsart}
+
+%Below are some necessary packages for your course.
+\usepackage{amsfonts,latexsym,amsthm,amssymb,amsmath,amscd,euscript}
+\usepackage{framed}
+\usepackage{fullpage}
+\usepackage{hyperref}
+    \hypersetup{colorlinks=true,citecolor=blue,urlcolor =black,linkbordercolor={1 0 0}}
+
+
+\usepackage{tikz}
+\usetikzlibrary{automata,positioning}
+
+\newenvironment{statement}[1]{\smallskip\noindent\color[rgb]{0.00,0.00,0.00} {\bf #1.}}{}
+\allowdisplaybreaks[1]
+
+%Below are the theorem, definition, example, lemma, etc. body types.
+\newtheorem{theorem}{Theorem}
+\newtheorem*{proposition}{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{postulate}[theorem]{Postulate}
+\theoremstyle{definition}
+\newtheorem{defn}[theorem]{Definition}
+
+\newtheorem{problem}{Problem}
+\newtheorem{example}[theorem]{Example}
+
+\newtheorem{optionalproblem}[problem]{Optional Problem}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newtheorem*{notation}{Notation}
+\newtheorem*{note}{Note}
+
+% You can define new commands to make your life easier.
+\newcommand{\BR}{\mathbb R}
+\newcommand{\BC}{\mathbb C}
+\newcommand{\BF}{\mathbb F}
+\newcommand{\BQ}{\mathbb Q}
+\newcommand{\BZ}{\mathbb Z}
+\newcommand{\BN}{\mathbb N}
+
+% We can even define a new command for \newcommand!
+\newcommand{\nc}{\newcommand}
+
+% If you want a new function, use operatorname to define that function (don't use \text)
+\nc{\on}{\operatorname}
+\nc{\Spec}{\on{Spec}}
+
+\nc{\blank}{\sqcup}
+\nc{\acc}{q_{\text{accept}}}
+\nc{\rej}{q_{\text{reject}}}
+
+\title{CS 3800: Theory of Computation, Homework 6} % IMPORTANT: Change the problemset number as needed.
+%\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\vspace*{-0.25in}
+
+
+\begin{problem}
+Prove that if a language L is regular then it is Turing recognizable. That is, prove that DFA can be converted into a TM.
+\end{problem}
+
+\textbf{Proof.} Let $L$ be regular, so some DFA $D = (Q, \Sigma, \delta, q_0, F)$ recognizes $L$. We build a TM $M$ that moves right across the input, changing states just like $D$, and decides when it reaches the first blank.
+
+Let $M = (Q \cup \{\acc, \rej\}, \Sigma, \Sigma \cup \{\blank\}, \delta', q_0, \acc, \rej)$, where for every $q \in Q$ and $a \in \Sigma$,
+\begin{align*}
+    \delta'(q, a) &= (\delta(q, a), a, R), \\
+    \delta'(q, \blank) &= \begin{cases} (\acc, \blank, R) & \text{if } q \in F, \\ (\rej, \blank, R) & \text{if } q \notin F. \end{cases}
+\end{align*}
+On input $w$, after $|w|$ steps $M$ reads the first blank, in the state $D$ ends in on $w$. So $M$ accepts $w$ exactly when $D$ does, and $L(M) = L$. So $L$ is Turing recognizable (in fact, decidable, since $M$ always halts).
+
+
+\begin{problem}
+Let $G = (V,E)$ be a graph. A \emph{path} from $a$ to $b$ where $a,b \in V$ is a list $(v_1, \ldots, v_k)$ where $a = v_1$ and $b = v_k$ and $(v_i, v_{i+1}) \in E$ for $1 \le i \le k-1$. Define an NTM for
+$$L = \{\langle G=(V,E), a, b \rangle : a, b \in V, \text{ and } G \text{ has a path from } a \text{ to } b\}.$$
+\end{problem}
+
+\textbf{Answer.} $N_2 = $ ``On input $\langle G, a, b \rangle$, where $G = (V, E)$:
+\begin{enumerate}
+    \item Nondeterministically choose a number $k$ with $1 \le k \le |V|$ and a list of vertices $v_1, \ldots, v_k$ of $G$.
+    \item If $v_1 = a$, $v_k = b$, and $(v_i, v_{i+1}) \in E$ for each $1 \le i \le k-1$, \emph{accept}. Otherwise, \emph{reject}.''
+\end{enumerate}
+If $G$ has a path from $a$ to $b$, removing any loops from it gives a path with no repeated vertices, so with at most $|V|$ vertices. Some branch chooses this path and accepts. If $G$ has no such path, every branch rejects.
+
+
+\begin{problem}
+Let $G = (V,E)$ be a graph. A \emph{Hamiltonian circuit} is a path $(v_1, \ldots, v_k)$ where $v_1 = v_k$, i.e. (a loop) and where the path contains every vertex in $V$ and which does not repeat before the last vertex. Write an NTM which recognizes if $G$ has a Hamiltonian circuit.
+\end{problem}
+
+\textbf{Answer.} A Hamiltonian circuit visits each of the $n = |V|$ vertices exactly once before coming back, so it has exactly $n + 1$ vertices.
+
+$N_3 = $ ``On input $\langle G \rangle$, where $G = (V, E)$ and $n = |V|$:
+\begin{enumerate}
+    \item Nondeterministically choose a list of vertices $v_1, \ldots, v_{n+1}$ of $G$.
+    \item If $v_1 = v_{n+1}$, the vertices $v_1, \ldots, v_n$ are all different, and $(v_i, v_{i+1}) \in E$ for each $1 \le i \le n$, \emph{accept}. Otherwise, \emph{reject}.''
+\end{enumerate}
+$n$ different vertices of $V$ must be all of $V$, so a branch accepts exactly when its list is a Hamiltonian circuit.
+
+
+\begin{problem}
+Let $G = (V,E)$ be a graph. An \emph{Eulerian circuit} is a path $(v_1, \ldots, v_k)$ where $v_1 = v_k$, i.e. (a loop) and where the path uses every \emph{edge} in $E$ exactly once. Write an NTM which recognizes if $G$ has a Eulerian circuit.
+\end{problem}
+
+\textbf{Answer.} An Eulerian circuit uses each of the $m = |E|$ edges exactly once, so it has exactly $m + 1$ vertices.
+
+$N_4 = $ ``On input $\langle G \rangle$, where $G = (V, E)$ and $m = |E|$:
+\begin{enumerate}
+    \item Nondeterministically choose a list of vertices $v_1, \ldots, v_{m+1}$ of $G$.
+    \item If $v_1 = v_{m+1}$, $(v_i, v_{i+1}) \in E$ for each $1 \le i \le m$, and the edges $(v_1, v_2), \ldots, (v_m, v_{m+1})$ are all different, \emph{accept}. Otherwise, \emph{reject}.''
+\end{enumerate}
+$m$ different edges of $E$ must be all of $E$, so a branch accepts exactly when its list is an Eulerian circuit.
+
+
+\begin{problem}
+Give the low-level description of an NTM for
+$$L = \{!w\#x : w,x \in \{0,1\}^* \text{ and } x \text{ is a substring of } w \}.$$
+\end{problem}
+
+\textbf{Answer.} $x$ is a substring of $w$ exactly when $w = uxv$ for some $u, v$. So the machine nondeterministically guesses $u$ and crosses it off with $X$. Then it checks that $x$ comes next in $w$, comparing one symbol at a time. It crosses off matched symbols of $w$ with $X$ and of $x$ with $Y$.
+
+Let $N_5 = (Q, \Sigma, \Gamma, \delta, q_0, \acc, \rej)$, where $Q = \{q_0, \ldots, q_8, \acc, \rej\}$, $\Sigma = \{!, 0, 1, \#\}$, $\Gamma = \{!, 0, 1, \#, X, Y, \blank\}$, and $\delta : Q \times \Gamma \rightarrow \mathcal{P}(Q \times \Gamma \times \{L, R\})$ is given by the table below. Every blank entry goes to $\rej$.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{c|ccccccc}
+ & $!$ & $0$ & $1$ & $\#$ & $X$ & $Y$ & $\blank$ \\
+\hline
+$q_0$ & $q_1, !, R$ & & & & & & \\
+$q_1$ & & \begin{tabular}{@{}c@{}}$q_1, X, R$ \\ $q_3, X, R$\end{tabular} & \begin{tabular}{@{}c@{}}$q_1, X, R$ \\ $q_4, X, R$\end{tabular} & $q_8, \#, R$ & & & \\
+$q_2$ & & $q_3, X, R$ & $q_4, X, R$ & $q_8, \#, R$ & $q_2, X, R$ & & \\
+$q_3$ & & $q_3, 0, R$ & $q_3, 1, R$ & $q_5, \#, R$ & & & \\
+$q_4$ & & $q_4, 0, R$ & $q_4, 1, R$ & $q_6, \#, R$ & & & \\
+$q_5$ & & $q_7, Y, L$ & & & & $q_5, Y, R$ & $\acc$ \\
+$q_6$ & & & $q_7, Y, L$ & & & $q_6, Y, R$ & $\acc$ \\
+$q_7$ & & $q_7, 0, L$ & $q_7, 1, L$ & $q_7, \#, L$ & $q_2, X, R$ & $q_7, Y, L$ & \\
+$q_8$ & & & & & & $q_8, Y, R$ & $\acc$
+\end{tabular}
+\end{center}
+
+In $q_1$, each $0$ or $1$ is either crossed off as part of $u$, or taken as the first symbol of $x$'s match. $q_2$ finds the next symbol of $w$ to match and crosses it off, and $q_3$ and $q_4$ remember whether it was a $0$ or a $1$. $q_5$ and $q_6$ check it against the first uncrossed symbol of $x$, and $q_7$ goes back to the last $X$. Once all of $x$ is crossed off, $q_5$, $q_6$, or $q_8$ reads a blank and accepts. A mismatch, or running out of $w$ before $x$ is crossed off, rejects. So some branch accepts exactly when $w = uxv$. Inputs that are not of the form $!w\#x$ are rejected.
+
+
+\begin{problem}
+Give a high-level description of an NTM for
+\begin{align*}
+L = \{x_1\#x_2\#\ldots\#x_k\#\#t : {} & x_1, \ldots, x_k, t \in \{0,1\}^* \text{ and } x_1, \ldots, x_k, t \text{ are binary} \\
+& \text{encodings of positive integers such that the sum} \\
+& \text{of \emph{some subset} of the } x_i \text{ sum to } t\}.
+\end{align*}
+For example, $1\#4\#2\#\#3 \in L$ since $\{1, 2\} \subset \{1, 4, 2\}$ and $1 + 2 = 3$.
+\end{problem}
+
+\textbf{Answer.} $N_6 = $ ``On input $s$:
+\begin{enumerate}
+    \item If $s$ is not of the form $x_1\#\cdots\#x_k\#\#t$ with each $x_i$ and $t$ a binary encoding of a positive integer, \emph{reject}.
+    \item For each $i$, nondeterministically choose to either keep $x_i$ or cross it off.
+    \item Add up the kept $x_i$ in binary and compare the sum to $t$. If they are equal, \emph{accept}. Otherwise, \emph{reject}.''
+\end{enumerate}
+Each branch tries one subset of the $x_i$, so some branch accepts exactly when some subset sums to $t$. Every branch halts.
+
+\end{document}
