@@ -70,9 +70,7 @@ L = \{ ww^R : w \in \{a,b\}^* \}.
 \]
 \end{problem}
 
-\textbf{Proof.} This is almost like proving that palindromes are not regular. First, every string in $L$ is a palindrome, since $(ww^R)^R = (w^R)^R w^R = ww^R$. So if a string is not a palindrome, it is not in $L$.
-
-We prove $L$ is not regular by contradiction. Assume $L$ is regular, and let $p$ be its pumping length. Consider the string $s = a^p\,bb\,a^p$. Taking $w = a^pb$ gives $w^R = ba^p$ and $ww^R = s$, so $s \in L$, and $|s| = 2p + 2 \geq p$. So by the pumping lemma, $s$ can be split as $s = xyz$ with $|y| \geq 1$ and $|xy| \leq p$ such that $xy^iz \in L$ for every $i \geq 0$.
+\textbf{Proof.} This is almost like proving that palindromes are not regular. First, every string in $L$ is a palindrome, since $(ww^R)^R = (w^R)^R w^R = ww^R$. So if a string is not a palindrome, it is not in $L$. We prove $L$ is not regular by contradiction. Assume $L$ is regular, and let $p$ be its pumping length. Consider the string $s = a^p\,bb\,a^p$. Taking $w = a^pb$ gives $w^R = ba^p$ and $ww^R = s$, so $s \in L$, and $|s| = 2p + 2 \geq p$. So by the pumping lemma, $s$ can be split as $s = xyz$ with $|y| \geq 1$ and $|xy| \leq p$ such that $xy^iz \in L$ for every $i \geq 0$.
 
 Since $|xy| \leq p$, both $x$ and $y$ sit inside the first $p$ characters of $s$, which are all $a$'s. So $y$ is all $a$'s, that is $y = a^m$ for some $m \geq 1$. This holds for every possible split, and it is what lets us break pumping. If we pump with $i = 2$, we add $m$ more $a$'s, but only to the left of the $bb$, which gives $xy^2z = a^{p+m}\,bb\,a^p$.
 
