@@ -1,0 +1,116 @@
+\documentclass[12pt]{amsart}
+
+%Below are some necessary packages for your course.
+\usepackage{amsfonts,latexsym,amsthm,amssymb,amsmath,amscd,euscript}
+\usepackage{framed}
+\usepackage{fullpage}
+\usepackage{hyperref}
+    \hypersetup{colorlinks=true,citecolor=blue,urlcolor =black,linkbordercolor={1 0 0}}
+
+
+\usepackage{tikz}
+\usetikzlibrary{automata,positioning}
+
+\newenvironment{statement}[1]{\smallskip\noindent\color[rgb]{0.00,0.00,0.00} {\bf #1.}}{}
+\allowdisplaybreaks[1]
+
+%Below are the theorem, definition, example, lemma, etc. body types.
+\newtheorem{theorem}{Theorem}
+\newtheorem*{proposition}{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{postulate}[theorem]{Postulate}
+\theoremstyle{definition}
+\newtheorem{defn}[theorem]{Definition}
+
+\newtheorem{problem}{Problem}
+\newtheorem{example}[theorem]{Example}
+
+\newtheorem{optionalproblem}[problem]{Optional Problem}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newtheorem*{notation}{Notation}
+\newtheorem*{note}{Note}
+
+% You can define new commands to make your life easier.
+\newcommand{\BR}{\mathbb R}
+\newcommand{\BC}{\mathbb C}
+\newcommand{\BF}{\mathbb F}
+\newcommand{\BQ}{\mathbb Q}
+\newcommand{\BZ}{\mathbb Z}
+\newcommand{\BN}{\mathbb N}
+\newcommand{\blank}{\textvisiblespace}
+
+% We can even define a new command for \newcommand!
+\newcommand{\nc}{\newcommand}
+
+% If you want a new function, use operatorname to define that function (don't use \text)
+\nc{\on}{\operatorname}
+\nc{\Spec}{\on{Spec}}
+
+\nc{\pair}[1]{\langle #1 \rangle}
+\nc{\ATM}{A_{\mathsf{TM}}}
+
+\title{CS 3800: Theory of Computation, Homework 7} % IMPORTANT: Change the problemset number as needed.
+%\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\vspace*{-0.25in}
+
+\begin{problem}
+Write an enumerator for $\{ 0^n1^n : n \geq 0 \}$.  (Take care the language is not regular; the states cannot count to $n$ for arbitrary $n$.)
+\end{problem}
+
+\textbf{Answer.} The states cannot count to $n$, so we keep the count on the work tape: the tape always holds the last string printed, $0^n1^n$. To get from $0^n1^n$ to $0^{n+1}1^{n+1}$, we turn the first $1$ into a $0$ and then write two more $1$s at the end, since $0^{n+1}1^{n-1}11 = 0^{n+1}1^{n+1}$. $E = $ ``Ignore the input. 1. Print the empty string $\varepsilon$ (the work tape is blank, so it holds $0^01^0$). 2. Write $01$ on the work tape and print it. 3. Repeat the following forever. Move the head to the left end, then move right to the first $1$ and write $0$ over it. Move right to the first blank and write $11$. Print the string on the work tape.'' Each pass of stage 3 changes $0^n1^n$ into $0^{n+1}1^{n+1}$, so $E$ prints $\varepsilon, 01, 0011, 000111, \ldots$, which is every string of the form $0^n1^n$ and nothing else.
+
+
+\begin{problem}
+We proved in class a language is recognizable if and only if it can be recursively enumerated.
+Prove that a language is decidable \emph{if and only if} it can enumerated in string order.
+\end{problem}
+
+\textbf{Proof.} Let $s_1, s_2, s_3, \ldots$ be all the strings in $\Sigma^*$ in string order (shorter strings first, and strings of the same length in lexicographic order). ($\Rightarrow$) Suppose $M$ decides $L$. Let $E = $ ``Ignore the input. For $i = 1, 2, 3, \ldots$, run $M$ on $s_i$. If it accepts, print $s_i$.'' Since $M$ halts on every input, $E$ never gets stuck on one $s_i$, so it gets to every string. It prints $s_i$ exactly when $s_i \in L$, and it prints them in the order $s_1, s_2, \ldots$, which is string order. ($\Leftarrow$) Suppose $E$ enumerates $L$ in string order. If $L$ is finite, then $L$ is regular, so it is decidable. If $L$ is infinite, let $M = $ ``On input $w$, run $E$. Every time $E$ prints a string $x$, compare $x$ with $w$. If $x = w$, \emph{accept}. If $x$ comes after $w$ in string order, \emph{reject}.'' If $w \in L$, then $E$ eventually prints $w$ and $M$ accepts. Since $E$ prints in string order, once it prints a string after $w$ it can never print $w$ later, so if $M$ rejects then $w \notin L$. And $M$ always halts: only finitely many strings come before $w$ in string order, and $E$ prints infinitely many different strings, so $E$ eventually prints $w$ or some string after $w$. So $M$ decides $L$. (We need the finite case separately, since if $L$ is finite, $E$ may stop printing and run forever, and then $M$ would loop on any $w$ after the last string of $L$.)
+
+
+\begin{problem}
+Let $L_1$ and $L_2$ be decidable languages and define $L_3$ as the set difference of the two.
+$L_3 = L_1 \setminus L_2$. Prove that $L_3$ is decidable. Does this change if $L_1$ is recognizable, and not decidable? What if $L_2$ is recognizable, and not decidable?
+\end{problem}
+
+\textbf{Proof.} Let $M_1$ and $M_2$ decide $L_1$ and $L_2$. A string is in $L_3$ when it is in $L_1$ and not in $L_2$. Let $M_3 = $ ``On input $w$, run $M_1$ on $w$ and then run $M_2$ on $w$. If $M_1$ accepts and $M_2$ rejects, \emph{accept}. Otherwise, \emph{reject}.'' Both machines always halt, so $M_3$ always halts, and it accepts exactly when $w \in L_1$ and $w \notin L_2$. So $M_3$ decides $L_3$.
+
+\textbf{If $L_1$ is only recognizable.} Then $L_3$ is still recognizable, but it does not have to be decidable. Let $R_1$ recognize $L_1$. The same machine, with $R_1$ in place of $M_1$, recognizes $L_3$: if $w \in L_3$, then $R_1$ accepts $w$, $M_2$ rejects $w$, and we accept, and if $w \notin L_3$ we either reject or loop in $R_1$. But it can fail to be decidable. Take $L_1 = \ATM$, which is recognizable but not decidable (Sipser Theorem 4.11), and $L_2 = \emptyset$, which is decidable. Then $L_3 = \ATM$, which is not decidable.
+
+\textbf{If $L_2$ is only recognizable.} Then $L_3$ does not even have to be recognizable. Take $L_1 = \Sigma^*$, which is decidable, and $L_2 = \ATM$. Then $L_3 = \Sigma^* \setminus \ATM = \overline{\ATM}$, which is not recognizable (Sipser Corollary 4.23). The problem is that the recognizer for $L_2$ might loop on a string that is not in $L_2$, so we can never be sure the string is not in $L_2$.
+
+
+\begin{problem}
+Denote the compliment $\overline{L} = \Sigma^* \setminus L$.
+Prove that if $L_1$ and $L_2$ are decidable then $L_1 \circ \overline{L_2} $ is decidable.
+\end{problem}
+
+\textbf{Proof.} Let $M_1$ and $M_2$ decide $L_1$ and $L_2$. A string $w$ is in $L_1 \circ \overline{L_2}$ when we can split it as $w = xy$ with $x \in L_1$ and $y \notin L_2$. Let $M = $ ``On input $w = w_1 w_2 \cdots w_n$, for each $i = 0, 1, \ldots, n$, let $x = w_1 \cdots w_i$ and $y = w_{i+1} \cdots w_n$. Run $M_1$ on $x$ and $M_2$ on $y$. If $M_1$ accepts and $M_2$ rejects, \emph{accept}. If no $i$ works, \emph{reject}.'' There are only $n + 1$ ways to split $w$, and $M_1$ and $M_2$ always halt, so $M$ always halts. It accepts exactly when some split has $x \in L_1$ and $y \in \overline{L_2}$, so $M$ decides $L_1 \circ \overline{L_2}$.
+
+
+\begin{problem}
+
+Let $M_2$ be the machine that decides the language $L_2$. Further, let $R_1$, and $R_3$ be the machines that recognize languages $L_1$, and $L_3$ respectively. Prove that $(L_1 \setminus L_2) \cup L_3$ is recognizable.
+\end{problem}
+
+\textbf{Proof.} We cannot run $R_1$ first and then $R_3$, since $R_1$ might loop on a string that is in $L_3$. So we run them in parallel, one step at a time. Let $R = $ ``On input $w$, run $R_1$ and $R_3$ on $w$ in parallel, alternating one step of each. If $R_3$ accepts, \emph{accept}. If $R_1$ accepts, pause and run $M_2$ on $w$. If $M_2$ rejects, \emph{accept}. If $M_2$ accepts, keep running $R_3$ on $w$ alone, and \emph{accept} if it accepts. If $R_1$ and $R_3$ both reject, \emph{reject}.'' Since $M_2$ is a decider, running it never makes $R$ loop. If $w \in L_3$, then $R_3$ accepts $w$ after some finite number of steps, and $R$ keeps running $R_3$ until then no matter what $R_1$ does, so $R$ accepts. If $w \in L_1 \setminus L_2$, then $R_1$ accepts $w$ after some finite number of steps, and then $M_2$ halts and rejects, so $R$ accepts (if it has not already accepted). Conversely, $R$ only accepts when $R_3$ accepts $w$, or when $R_1$ accepts $w$ and $M_2$ rejects $w$, that is, when $w \in L_3$ or $w \in L_1 \setminus L_2$. So $L(R) = (L_1 \setminus L_2) \cup L_3$, and the language is recognizable.
+
+
+\begin{problem}
+Define
+$L_1 = \{\pair{M, w} \mid M  \mbox{ rejects } w \mbox{ but accepts } w^R\}$. Show that $L_1$ is recognizable.
+\end{problem}
+
+\textbf{Proof.} Let $R = $ ``On input $\pair{M, w}$, where $M$ is a TM and $w$ is a string: 1. Simulate $M$ on $w$. If $M$ accepts, \emph{reject}. 2. If $M$ rejects, simulate $M$ on $w^R$. If $M$ accepts, \emph{accept}. If $M$ rejects, \emph{reject}.'' (If the input is not a valid encoding $\pair{M, w}$, $R$ rejects.) If $\pair{M, w} \in L_1$, then $M$ halts and rejects $w$, so $R$ gets to stage 2, and $M$ halts and accepts $w^R$, so $R$ accepts. If $\pair{M, w} \notin L_1$, then either $M$ does not reject $w$ or $M$ does not accept $w^R$. If $M$ accepts $w$, $R$ rejects in stage 1. If $M$ loops on $w$ or on $w^R$, then $R$ loops, and if $M$ rejects $w^R$, $R$ rejects. In every case $R$ does not accept. So $L(R) = L_1$, and $L_1$ is recognizable. (Note that $R$ is not a decider, since $M$ can loop. That is fine, since a recognizer only has to accept the strings in $L_1$.)
+
+
+\end{document}
