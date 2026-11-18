@@ -1,0 +1,127 @@
+\documentclass[12pt]{amsart}
+
+%Below are some necessary packages for your course.
+\usepackage{amsfonts,latexsym,amsthm,amssymb,amsmath,amscd,euscript}
+\usepackage{framed}
+\usepackage{fullpage}
+\usepackage{hyperref}
+    \hypersetup{colorlinks=true,citecolor=blue,urlcolor =black,linkbordercolor={1 0 0}}
+
+
+\usepackage{tikz}
+\usetikzlibrary{automata,positioning}
+
+\newenvironment{statement}[1]{\smallskip\noindent\color[rgb]{0.00,0.00,0.00} {\bf #1.}}{}
+\allowdisplaybreaks[1]
+
+%Below are the theorem, definition, example, lemma, etc. body types.
+\newtheorem{theorem}{Theorem}
+\newtheorem*{proposition}{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{postulate}[theorem]{Postulate}
+\theoremstyle{definition}
+\newtheorem{defn}[theorem]{Definition}
+
+\newtheorem{problem}{Problem}
+\newtheorem{example}[theorem]{Example}
+
+\newtheorem{optionalproblem}[problem]{Optional Problem}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newtheorem*{notation}{Notation}
+\newtheorem*{note}{Note}
+
+% You can define new commands to make your life easier.
+\newcommand{\BR}{\mathbb R}
+\newcommand{\BC}{\mathbb C}
+\newcommand{\BF}{\mathbb F}
+\newcommand{\BQ}{\mathbb Q}
+\newcommand{\BZ}{\mathbb Z}
+\newcommand{\BN}{\mathbb N}
+\newcommand{\blank}{\textvisiblespace}
+
+% We can even define a new command for \newcommand!
+\newcommand{\nc}{\newcommand}
+
+% If you want a new function, use operatorname to define that function (don't use \text)
+\nc{\on}{\operatorname}
+\nc{\Spec}{\on{Spec}}
+
+\nc{\pair}[1]{\langle #1 \rangle}
+\nc{\ATM}{A_{\mathsf{TM}}}
+\nc{\ETM}{E_{\mathsf{TM}}}
+
+\title{CS 3800: Theory of Computation, Homework 8} % IMPORTANT: Change the problemset number as needed.
+%\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\vspace*{-0.25in}
+
+\begin{problem}
+Prove that
+\[
+L = \{\pair{M, w, t} \mid M \mbox{ is a valid Turing machine that accepts input } w \mbox{ within } t \mbox{ steps.} \}
+\]
+is decidable.
+\end{problem}
+
+\textbf{Proof.} We cannot just run $M$ on $w$, since $M$ might loop. But we only care about the first $t$ steps, so we stop the simulation after $t$ steps. Let $D = $ ``On input $\pair{M, w, t}$: 1. If the input is not a valid encoding of a TM $M$, a string $w$, and a number $t$, \emph{reject}. 2. Simulate $M$ on $w$ for at most $t$ steps, keeping a counter of how many steps have been simulated. 3. If $M$ enters its accept state within these $t$ steps, \emph{accept}. If $M$ rejects within these $t$ steps, or the counter reaches $t$ and $M$ has not accepted, \emph{reject}.'' Checking the encoding in stage 1 takes finitely many steps, and stage 2 simulates at most $t$ steps of $M$, each of which takes finitely many steps of $D$. So $D$ always halts. $D$ accepts exactly when $M$ is a valid TM that accepts $w$ within $t$ steps, so $D$ decides $L$.
+
+
+\begin{problem}
+Prove that $L = \{\pair{M, w} \mid M  \mbox{ accepts } w \mbox{ but rejects } w^R\}$ is undecidable
+\end{problem}
+
+\textbf{Proof.} We reduce $\ATM = \{\pair{M, w} \mid M \mbox{ accepts } w\}$ to $L$. Suppose for contradiction that some TM $R$ decides $L$. Given $\pair{M, w}$, we build a new machine $M'$ that accepts the string $01$ exactly when $M$ accepts $w$, and always rejects the reverse string $10$. Let $M' = $ ``On input $x$: 1. If $x = 10$, \emph{reject}. 2. If $x = 01$, simulate $M$ on $w$. If $M$ accepts, \emph{accept}. If $M$ rejects, \emph{reject}. 3. Otherwise, \emph{reject}.'' Now let $S = $ ``On input $\pair{M, w}$, where $M$ is a TM and $w$ is a string: 1. Construct $M'$ from $M$ and $w$ as above. 2. Run $R$ on $\pair{M', 01}$. If $R$ accepts, \emph{accept}. If $R$ rejects, \emph{reject}.'' Since $(01)^R = 10$ and $M'$ always rejects $10$, we have $\pair{M', 01} \in L$ exactly when $M'$ accepts $01$, which happens exactly when $M$ accepts $w$. (If $M$ rejects or loops on $w$, then $M'$ rejects or loops on $01$, so it does not accept $01$.) So $S$ accepts $\pair{M, w}$ exactly when $\pair{M, w} \in \ATM$. Constructing $M'$ takes finitely many steps and $R$ always halts, so $S$ always halts, and $S$ decides $\ATM$. But $\ATM$ is undecidable (Sipser Theorem 4.11), a contradiction. So $L$ is undecidable.
+
+
+\begin{problem}
+Prove that
+$L = \{\pair{M} \mid M \mbox{ accepts some input } w \mbox{ that begins with } 0 \}$
+is recognizable.
+\end{problem}
+
+\textbf{Proof.} We cannot run $M$ on each string that begins with $0$ one after another, since $M$ might loop on the first one and never get to a string it accepts. So we run $M$ on more and more strings for more and more steps. Let $s_1, s_2, s_3, \ldots$ be the strings over $M$'s input alphabet $\Sigma$ (which contains $0$) that begin with $0$, in string order. Let $R = $ ``On input $\pair{M}$, where $M$ is a TM: For $i = 1, 2, 3, \ldots$, run $M$ for $i$ steps on each of $s_1, s_2, \ldots, s_i$. If $M$ accepts any of them, \emph{accept}.'' (If the input is not a valid encoding of a TM, $R$ rejects.) If $\pair{M} \in L$, then $M$ accepts some $s_j$, say within $k$ steps. Once $i \geq \max(j, k)$, $R$ runs $M$ on $s_j$ for at least $k$ steps and sees it accept, so $R$ accepts. If $\pair{M} \notin L$, then $M$ does not accept any string that begins with $0$, so $R$ never sees an acceptance and never accepts. So $L(R) = L$, and $L$ is recognizable. ($R$ is not a decider: it loops when $\pair{M} \notin L$, which is fine for a recognizer.)
+
+
+\begin{problem}
+Prove that
+$L = \{\pair{M} \mid M \mbox{ accepts some input } w \mbox{ that begins with } 0 \}$
+is undecidable.
+\end{problem}
+
+\textbf{Proof.} We reduce $\ATM$ to $L$. Suppose for contradiction that some TM $R$ decides $L$. Given $\pair{M, w}$, let $M' = $ ``On input $x$: Simulate $M$ on $w$. If $M$ accepts, \emph{accept}. If $M$ rejects, \emph{reject}.'' Notice that $M'$ ignores its own input $x$. If $M$ accepts $w$, then $M'$ accepts every string, so in particular it accepts $0$, which begins with $0$, and $\pair{M'} \in L$. If $M$ does not accept $w$, then $M'$ does not accept any string, so $\pair{M'} \notin L$. Now let $S = $ ``On input $\pair{M, w}$, where $M$ is a TM and $w$ is a string: 1. Construct $M'$ from $M$ and $w$ as above. 2. Run $R$ on $\pair{M'}$. If $R$ accepts, \emph{accept}. If $R$ rejects, \emph{reject}.'' By what we just showed, $S$ accepts $\pair{M, w}$ exactly when $M$ accepts $w$, and $S$ always halts since $R$ does. So $S$ decides $\ATM$, which contradicts Sipser Theorem 4.11. So $L$ is undecidable.
+
+
+\begin{problem}
+Prove that
+\[
+L = \{\pair{M, w, s} \mid M \mbox{ is a valid Turing machine that accepts input } w \mbox{ and uses fewer than } s \mbox{ tape cells.} \}
+\]
+is decidable.
+\end{problem}
+
+\textbf{Proof.} We say $M$ uses a tape cell if its head ever visits that cell during the computation on $w$. So $M$ uses fewer than $s$ cells exactly when its head never leaves the first $s - 1$ cells. The problem is again that $M$ might loop, but now a looping computation that stays inside the first $s - 1$ cells can only be in finitely many configurations. Let $M$ have state set $Q$ and tape alphabet $\Gamma$. While the head stays inside the first $s - 1$ cells, the cells after them are never changed, so a configuration is determined by the state ($|Q|$ choices), the head position ($s - 1$ choices), and the contents of the first $s - 1$ cells ($|\Gamma|^{s-1}$ choices). So there are at most $N = |Q| \cdot (s-1) \cdot |\Gamma|^{s-1}$ such configurations. If $M$ runs for $N$ steps without halting and without leaving the first $s - 1$ cells, then it has gone through $N + 1$ configurations, so by the pigeonhole principle some configuration repeated. Since $M$ is deterministic, it then repeats the same steps between those two configurations forever, so it loops and never accepts.
+
+Let $D = $ ``On input $\pair{M, w, s}$: 1. If the input is not a valid encoding of a TM $M$, a string $w$, and a number $s$, \emph{reject}. If $s \leq 1$, \emph{reject} (the head always visits the first cell). 2. Compute $N = |Q| \cdot (s-1) \cdot |\Gamma|^{s-1}$. 3. Simulate $M$ on $w$ for at most $N$ steps. If the head ever moves to cell $s$, \emph{reject}. If $M$ accepts, \emph{accept}. If $M$ rejects, \emph{reject}. 4. If $M$ has run $N$ steps without any of these happening, \emph{reject}.'' ($D$ reads $|Q|$ and $|\Gamma|$ off the encoding $\pair{M}$. If a single step both enters the accept state and moves the head to cell $s$, $D$ rejects, since $M$ has then visited $s$ cells.) $D$ simulates at most $N$ steps, so it always halts. If $\pair{M, w, s} \in L$, then $M$ accepts $w$ without ever moving the head to cell $s$, and by the argument above it must do so within $N$ steps (otherwise it would loop), so $D$ accepts. If $D$ accepts, then $M$ accepted $w$ while its head stayed inside the first $s - 1$ cells, so $\pair{M, w, s} \in L$. So $D$ decides $L$.
+
+
+\begin{problem}
+    Prove that
+$E_{TM} = \{\pair{M} \mid L(M) =  \emptyset \}$
+is undecidable and unrecognizable. Hint to show unrecognizable you can show that it is undecidable and that its complement is recognizable.
+\end{problem}
+
+\textbf{Undecidable.} We reduce $\ATM$ to $\ETM$ (this is Sipser Theorem 5.2). Suppose for contradiction that some TM $R$ decides $\ETM$. Given $\pair{M, w}$, let $M_1 = $ ``On input $x$: 1. If $x \neq w$, \emph{reject}. 2. If $x = w$, simulate $M$ on $w$. If $M$ accepts, \emph{accept}. If $M$ rejects, \emph{reject}.'' The only string $M_1$ can accept is $w$, and it accepts $w$ exactly when $M$ does. So $L(M_1) = \{w\}$ if $M$ accepts $w$, and $L(M_1) = \emptyset$ otherwise. Let $S = $ ``On input $\pair{M, w}$, where $M$ is a TM and $w$ is a string: 1. Construct $M_1$ from $M$ and $w$ as above. 2. Run $R$ on $\pair{M_1}$. If $R$ accepts, \emph{reject}. If $R$ rejects, \emph{accept}.'' $R$ rejects $\pair{M_1}$ exactly when $L(M_1) \neq \emptyset$, which is exactly when $M$ accepts $w$. So $S$ decides $\ATM$, which contradicts Sipser Theorem 4.11. So $\ETM$ is undecidable.
+
+\textbf{Complement is recognizable.} The complement is $\overline{\ETM} = \{\pair{M} \mid L(M) \neq \emptyset\} \cup \{x \mid x \mbox{ is not a valid encoding of a TM}\}$. We use the same idea as in Problem 3. Let $s_1, s_2, s_3, \ldots$ be all strings in $\Sigma^*$ in string order, where $\Sigma$ is $M$'s input alphabet. Let $R' = $ ``On input $x$: 1. If $x$ is not a valid encoding of a TM, \emph{accept}. 2. Otherwise $x = \pair{M}$. For $i = 1, 2, 3, \ldots$, run $M$ for $i$ steps on each of $s_1, \ldots, s_i$. If $M$ accepts any of them, \emph{accept}.'' If $L(M) \neq \emptyset$, then $M$ accepts some $s_j$ within some $k$ steps, and $R'$ accepts once $i \geq \max(j, k)$. If $L(M) = \emptyset$, $R'$ never accepts. Invalid encodings are accepted in stage 1. So $R'$ recognizes $\overline{\ETM}$.
+
+\textbf{Unrecognizable.} A language is decidable exactly when both it and its complement are recognizable (Sipser Theorem 4.22). If $\ETM$ were recognizable, then since $\overline{\ETM}$ is recognizable, $\ETM$ would be decidable. But we showed $\ETM$ is undecidable. So $\ETM$ is not recognizable.
+
+\end{document}
