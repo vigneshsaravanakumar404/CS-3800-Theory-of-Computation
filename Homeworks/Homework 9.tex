@@ -1,0 +1,163 @@
+\documentclass[12pt]{amsart}
+
+%Below are some necessary packages for your course.
+\usepackage{amsfonts,latexsym,amsthm,amssymb,amsmath,amscd,euscript}
+\usepackage{framed}
+\usepackage{fullpage}
+\usepackage{hyperref}
+    \hypersetup{colorlinks=true,citecolor=blue,urlcolor =black,linkbordercolor={1 0 0}}
+
+
+\usepackage{tikz}
+\usetikzlibrary{automata,positioning}
+
+\newenvironment{statement}[1]{\smallskip\noindent\color[rgb]{0.00,0.00,0.00} {\bf #1.}}{}
+\allowdisplaybreaks[1]
+
+%Below are the theorem, definition, example, lemma, etc. body types.
+\newtheorem{theorem}{Theorem}
+\newtheorem*{proposition}{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{postulate}[theorem]{Postulate}
+\theoremstyle{definition}
+\newtheorem{defn}[theorem]{Definition}
+
+\newtheorem{problem}{Problem}
+\newtheorem{example}[theorem]{Example}
+
+\newtheorem{optionalproblem}[problem]{Optional Problem}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newtheorem*{notation}{Notation}
+\newtheorem*{note}{Note}
+
+% You can define new commands to make your life easier.
+\newcommand{\BR}{\mathbb R}
+\newcommand{\BC}{\mathbb C}
+\newcommand{\BF}{\mathbb F}
+\newcommand{\BQ}{\mathbb Q}
+\newcommand{\BZ}{\mathbb Z}
+\newcommand{\BN}{\mathbb N}
+\newcommand{\blank}{\textvisiblespace}
+\newcommand{\pair}[1]{\ensuremath{\mathopen{\langle}#1\mathclose{\rangle}}}
+
+% We can even define a new command for \newcommand!
+\newcommand{\nc}{\newcommand}
+
+% If you want a new function, use operatorname to define that function (don't use \text)
+\nc{\on}{\operatorname}
+\nc{\Spec}{\on{Spec}}
+
+\nc{\C}[1]{\overline{#1}}
+\nc{\ATM}{A_{\mathsf{TM}}}
+\nc{\HALT}{HALT_{\mathsf{TM}}}
+\nc{\REG}{REGULAR_{\mathsf{TM}}}
+
+\title{CS 3800: Theory of Computation, Homework 9} % IMPORTANT: Change the problemset number as needed.
+%\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\vspace*{-0.25in}
+
+Throughout, $A \leq_m B$ means there is a computable function $f$ such that for every string $x$, $x \in A$ if and only if $f(x) \in B$ (Sipser Definition 5.20). We fix an input alphabet $\Sigma$ for the machines we build. $\Sigma$ is nonempty, so $\Sigma^*$ is infinite.
+
+
+\begin{problem}
+Consider language
+\[
+L = \{\pair{M} \mid M  \mbox{ loops on at least } 2 \mbox{ inputs }\}.
+\]
+Prove $\overline{HALT_{TM}} \leq_m L$.
+\end{problem}
+
+\textbf{Proof.} Here $\HALT = \{\pair{M, w} \mid M \mbox{ halts on } w\}$, so $\C{\HALT}$ contains the pairs $\pair{M, w}$ where $M$ loops on $w$, together with every string that is not a valid encoding of a pair $\pair{M, w}$. The idea is to build a machine that ignores its input and just runs $M$ on $w$. Then it loops on every input if $M$ loops on $w$, and halts on every input otherwise. Let $M_{\mathrm{loop}}$ be a fixed TM that loops on every input (for example, one that moves its head right forever). Let $F = $ ``On input $y$: 1. If $y$ is not a valid encoding $\pair{M, w}$ of a TM and a string, output $\pair{M_{\mathrm{loop}}}$. 2. Otherwise $y = \pair{M, w}$. Construct and output $\pair{M'}$, where $M' = $ `On input $x$: Simulate $M$ on $w$. If $M$ halts (accepts or rejects), \emph{accept}.' '' $F$ only writes down the description of a machine, so it always halts and $f$ is computable.
+
+Now we check that $y \in \C{\HALT}$ if and only if $f(y) \in L$. If $y$ is not a valid encoding, then $y \in \C{\HALT}$, and $f(y) = \pair{M_{\mathrm{loop}}}$ loops on all of the infinitely many strings in $\Sigma^*$, so $f(y) \in L$. If $y = \pair{M, w}$ and $M$ loops on $w$, then $y \in \C{\HALT}$, and $M'$ gets stuck simulating $M$ on $w$ no matter what $x$ is, so $M'$ loops on every input. That is at least $2$ inputs, so $f(y) = \pair{M'} \in L$. If $y = \pair{M, w}$ and $M$ halts on $w$, then $y \notin \C{\HALT}$, and $M'$ accepts every input, so it loops on no inputs and $f(y) = \pair{M'} \notin L$. So $f$ is a mapping reduction and $\C{\HALT} \leq_m L$.
+
+
+\begin{problem}
+Consider language $L = \{\pair{M} \mid |L(M)| \geq 3 \}$. Prove $A_{TM} \leq_m L$.
+\end{problem}
+
+\textbf{Proof.} Recall $\ATM = \{\pair{M, w} \mid M \mbox{ accepts } w\}$. We use the same trick: build a machine that ignores its input, so it accepts everything if $M$ accepts $w$ and nothing otherwise. Let $M_{\mathrm{rej}}$ be a fixed TM that rejects every input, so $L(M_{\mathrm{rej}}) = \emptyset$. Let $F = $ ``On input $y$: 1. If $y$ is not a valid encoding $\pair{M, w}$ of a TM and a string, output $\pair{M_{\mathrm{rej}}}$. 2. Otherwise $y = \pair{M, w}$. Construct and output $\pair{M'}$, where $M' = $ `On input $x$: Simulate $M$ on $w$. If $M$ accepts, \emph{accept}. If $M$ rejects, \emph{reject}.' '' $F$ always halts since it only writes down a machine description, so $f$ is computable.
+
+If $y$ is not a valid encoding, then $y \notin \ATM$ and $|L(M_{\mathrm{rej}})| = 0 < 3$, so $f(y) \notin L$. If $y = \pair{M, w}$ and $M$ accepts $w$, then $M'$ accepts every $x$, so $L(M') = \Sigma^*$, which is infinite. So $|L(M')| \geq 3$ and $f(y) \in L$. If $y = \pair{M, w}$ and $M$ does not accept $w$ (it rejects or loops), then $M'$ does not accept any $x$, so $L(M') = \emptyset$ and $f(y) \notin L$. So $y \in \ATM$ if and only if $f(y) \in L$, and $\ATM \leq_m L$.
+
+
+\begin{problem}
+Consider language $L = \{\pair{M} \mid |L(M)| \geq 3 \}.$  Prove ${L}  \leq_m A_{TM}$.
+\end{problem}
+
+\textbf{Proof.} The idea is that $L$ is recognizable, and $\ATM$ asks exactly ``does this machine accept this string?'' So if $R$ is a recognizer for $L$, then we can map $x$ to $\pair{R, x}$.
+
+\emph{Step 1: $L$ is recognizable.} We use the same idea as in Homework 8, Problem 3: run $M$ on more and more strings for more and more steps, so that one looping input does not block us. Let $s_1, s_2, s_3, \ldots$ be the strings of $\Sigma^*$ in string order. Let $R = $ ``On input $x$: 1. If $x$ is not a valid encoding $\pair{M}$ of a TM, \emph{reject}. 2. For $i = 1, 2, 3, \ldots$: run $M$ for $i$ steps on each of $s_1, \ldots, s_i$. If at least $3$ different strings among them have been accepted, \emph{accept}.'' If $\pair{M} \in L$, then $M$ accepts three different strings $s_a, s_b, s_c$, within $k_a, k_b, k_c$ steps. Once $i \geq \max(a, b, c, k_a, k_b, k_c)$, $R$ sees all three accept, so $R$ accepts. If $|L(M)| < 3$, then $M$ accepts at most $2$ strings, so $R$ never sees $3$ accepted strings and never accepts. So $L(R) = L$.
+
+\emph{Step 2: the reduction.} Let $F = $ ``On input $x$: Output $\pair{R, x}$.'' $F$ just writes down the fixed machine $R$ next to $x$, so $f$ is computable. For every string $x$, $x \in L$ if and only if $R$ accepts $x$ (since $L(R) = L$), which is true if and only if $\pair{R, x} \in \ATM$. So $x \in L$ if and only if $f(x) \in \ATM$, and $L \leq_m \ATM$.
+
+
+\begin{problem}
+Prove that
+
+\vspace{4mm}
+
+$L = \{\pair{M} \mid L(M) =  \{ \mbox{ `X' }\}  \mbox{ } \}$
+
+\vspace{4mm}
+
+is unrecognizable and its complement is unrecognizable. Hint: Do two reductions.
+\end{problem}
+
+Let $X$ be the fixed string `X', and assume $X \in \Sigma^*$. We use two facts. First, $\C{\ATM}$ is unrecognizable (Sipser Corollary 4.23). Second, if $A \leq_m B$ and $B$ is recognizable, then $A$ is recognizable (Sipser Theorem 5.28). So if $\C{\ATM} \leq_m B$, then $B$ is unrecognizable, since otherwise $\C{\ATM}$ would be recognizable. Also, if $f$ is a mapping reduction from $A$ to $B$, then the same $f$ is a mapping reduction from $\C{A}$ to $\C{B}$, since $x \in A \iff f(x) \in B$ is the same as $x \notin A \iff f(x) \notin B$.
+
+\textbf{$L$ is unrecognizable.} We show $\C{\ATM} \leq_m L$. We build a machine that always accepts $X$, and accepts everything else only if $M$ accepts $w$. Then its language is exactly $\{X\}$ when $M$ does not accept $w$. Let $M_X$ be a fixed TM that accepts $X$ and rejects everything else, so $L(M_X) = \{X\}$. Let $F_1 = $ ``On input $y$: 1. If $y$ is not a valid encoding $\pair{M, w}$, output $\pair{M_X}$. 2. Otherwise $y = \pair{M, w}$. Construct and output $\pair{M_1}$, where $M_1 = $ `On input $x$: 1. If $x = X$, \emph{accept}. 2. Otherwise, simulate $M$ on $w$. If $M$ accepts, \emph{accept}. If $M$ rejects, \emph{reject}.' '' $F_1$ always halts, so $f_1$ is computable.
+
+If $y$ is not a valid encoding, then $y \in \C{\ATM}$ and $f_1(y) = \pair{M_X} \in L$. If $y = \pair{M, w}$ and $M$ accepts $w$, then $y \notin \C{\ATM}$, and $M_1$ accepts every string, so $L(M_1) = \Sigma^* \neq \{X\}$ (since $\Sigma^*$ is infinite), and $f_1(y) \notin L$. If $y = \pair{M, w}$ and $M$ does not accept $w$, then $y \in \C{\ATM}$, and $M_1$ accepts $X$ in stage 1 but does not accept any other string, so $L(M_1) = \{X\}$ and $f_1(y) \in L$. So $y \in \C{\ATM}$ if and only if $f_1(y) \in L$. So $\C{\ATM} \leq_m L$, and $L$ is unrecognizable.
+
+\textbf{$\C{L}$ is unrecognizable.} We show $\ATM \leq_m L$. By the remark above, the same function then shows $\C{\ATM} \leq_m \C{L}$, so $\C{L}$ is unrecognizable. This time we build a machine that can only ever accept $X$, and accepts it exactly when $M$ accepts $w$. Let $M_{\mathrm{rej}}$ be a fixed TM that rejects every input. Let $F_2 = $ ``On input $y$: 1. If $y$ is not a valid encoding $\pair{M, w}$, output $\pair{M_{\mathrm{rej}}}$. 2. Otherwise $y = \pair{M, w}$. Construct and output $\pair{M_2}$, where $M_2 = $ `On input $x$: 1. If $x \neq X$, \emph{reject}. 2. If $x = X$, simulate $M$ on $w$. If $M$ accepts, \emph{accept}. If $M$ rejects, \emph{reject}.' '' $F_2$ always halts, so $f_2$ is computable.
+
+If $y$ is not a valid encoding, then $y \notin \ATM$ and $L(M_{\mathrm{rej}}) = \emptyset \neq \{X\}$, so $f_2(y) \notin L$. If $y = \pair{M, w}$ and $M$ accepts $w$, then $M_2$ accepts $X$ and rejects everything else, so $L(M_2) = \{X\}$ and $f_2(y) \in L$. If $y = \pair{M, w}$ and $M$ does not accept $w$, then $M_2$ accepts nothing, so $L(M_2) = \emptyset$ and $f_2(y) \notin L$. So $y \in \ATM$ if and only if $f_2(y) \in L$. So $\ATM \leq_m L$, hence $\C{\ATM} \leq_m \C{L}$, and $\C{L}$ is unrecognizable.
+
+
+\begin{problem}
+    Show $\C{A_{TM}} \leq_m \C{REGULAR_{TM}}$, where
+\[
+REGULAR_{TM} = \{ \pair{M} \mid L(M) \text{ is regular} \}.
+\]
+Conclude $\C{REGULAR_{TM}}$ is undecidable.
+\end{problem}
+
+\textbf{Proof.} We use the machine from Sipser Theorem 5.3. Assume $0, 1 \in \Sigma$. We build a machine whose language is the nonregular language $\{0^n 1^n \mid n \geq 0\}$ (Sipser Example 1.73) when $M$ does not accept $w$, and is the regular language $\Sigma^*$ when $M$ accepts $w$. Let $M_{01}$ be a fixed TM that decides $\{0^n 1^n \mid n \geq 0\}$, so $L(M_{01})$ is not regular. Let $F = $ ``On input $y$: 1. If $y$ is not a valid encoding $\pair{M, w}$, output $\pair{M_{01}}$. 2. Otherwise $y = \pair{M, w}$. Construct and output $\pair{M_2}$, where $M_2 = $ `On input $x$: 1. If $x$ has the form $0^n 1^n$, \emph{accept}. 2. Otherwise, simulate $M$ on $w$. If $M$ accepts, \emph{accept}. If $M$ rejects, \emph{reject}.' '' $F$ always halts, so $f$ is computable.
+
+If $y$ is not a valid encoding, then $y \in \C{\ATM}$, and $L(M_{01})$ is not regular, so $f(y) \in \C{\REG}$. If $y = \pair{M, w}$ and $M$ accepts $w$, then $y \notin \C{\ATM}$, and $M_2$ accepts every string (strings of the form $0^n 1^n$ in stage 1, all others in stage 2), so $L(M_2) = \Sigma^*$, which is regular, and $f(y) \notin \C{\REG}$. If $y = \pair{M, w}$ and $M$ does not accept $w$, then $y \in \C{\ATM}$, and $M_2$ accepts only the strings of the form $0^n 1^n$, so $L(M_2) = \{0^n 1^n \mid n \geq 0\}$, which is not regular, and $f(y) \in \C{\REG}$. So $y \in \C{\ATM}$ if and only if $f(y) \in \C{\REG}$, and $\C{\ATM} \leq_m \C{\REG}$.
+
+\textbf{Conclusion.} $\ATM$ is undecidable (Sipser Theorem 4.11). Decidable languages are closed under complement (swap the accept and reject states of a decider), so $\C{\ATM}$ is also undecidable: otherwise $\ATM = \C{\C{\ATM}}$ would be decidable. If $A \leq_m B$ and $B$ is decidable, then $A$ is decidable (Sipser Theorem 5.22): to decide $A$ on input $x$, compute $f(x)$ and run the decider for $B$ on it. So if $\C{\REG}$ were decidable, then $\C{\ATM}$ would be decidable, which is false. So $\C{\REG}$ is undecidable (and so is $\REG$, by closure under complement again).
+
+
+\begin{problem}
+    Let $A$ and $B$ be two decidable languages.  Is it always the case that $A \leq_m B$?  If yes, prove it.  If not, give all counterexamples.
+\end{problem}
+
+\textbf{Answer.} No. Say $A \subseteq \Sigma_A^*$ and $B \subseteq \Sigma_B^*$, and $f : \Sigma_A^* \to \Sigma_B^*$. The counterexamples are exactly the following two cases:
+\begin{enumerate}
+\item $B = \emptyset$ and $A \neq \emptyset$.
+\item $B = \Sigma_B^*$ and $A \neq \Sigma_A^*$.
+\end{enumerate}
+In every other case, $A \leq_m B$.
+
+\textbf{These are counterexamples.} In case 1, pick some $x \in A$. A reduction would need $f(x) \in B = \emptyset$, which is impossible. So no $f$ works. In case 2, pick some $x \notin A$. A reduction would need $f(x) \notin B = \Sigma_B^*$, which is impossible since $f(x) \in \Sigma_B^*$. So no $f$ works. (For example, $A = \{0\}$ and $B = \emptyset$, or $A = \emptyset$ and $B = \Sigma_B^*$.)
+
+\textbf{Every other case works.} Suppose $A$ and $B$ are decidable and we are not in case 1 or case 2. There are three possibilities.
+\begin{itemize}
+\item $B = \emptyset$ and $A = \emptyset$. Then any computable $f$ works, for example $f(x) = \varepsilon$: no $x$ is in $A$ and no $f(x)$ is in $B$.
+\item $B = \Sigma_B^*$ and $A = \Sigma_A^*$. Then any computable $f$ works, for example $f(x) = \varepsilon$: every $x$ is in $A$ and every $f(x)$ is in $B$.
+\item $B \neq \emptyset$ and $B \neq \Sigma_B^*$. Then there is a string $b_{\mathrm{in}} \in B$ and a string $b_{\mathrm{out}} \notin B$. Let $D_A$ be a decider for $A$. Let $F = $ ``On input $x$: Run $D_A$ on $x$. If it accepts, output $b_{\mathrm{in}}$. If it rejects, output $b_{\mathrm{out}}$.'' $D_A$ always halts, so $F$ always halts and $f$ is computable. ($b_{\mathrm{in}}$ and $b_{\mathrm{out}}$ are fixed strings written into $F$, so $F$ does not have to search for them.) If $x \in A$, then $f(x) = b_{\mathrm{in}} \in B$. If $x \notin A$, then $f(x) = b_{\mathrm{out}} \notin B$. So $x \in A$ if and only if $f(x) \in B$.
+\end{itemize}
+In all three, $A \leq_m B$. (We did not even need $B$ to be decidable here, only $A$.) So $A \leq_m B$ fails exactly in cases 1 and 2.
+
+\end{document}
