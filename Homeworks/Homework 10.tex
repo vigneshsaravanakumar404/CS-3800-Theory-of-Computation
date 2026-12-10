@@ -74,7 +74,7 @@
 
 \end{problem}
 
-\textbf{Proof.} To show a language is in NP, we give a verifier that runs in polynomial time (Sipser Definition 7.18). The certificate is the partition itself, a list $I$ of sets. The verifier checks that $I$ really is a partition of $U$ made out of sets from $S$.
+\textbf{Proof.} The certificate is the partition itself, a list $I$ of sets. The verifier checks that $I$ really is a partition of $U$ made out of sets from $S$.
 
 \emph{The verifier.} Let $V$ be the machine that does the following on input $\pair{\pair{U, S}, I}$.
 \begin{enumerate}
@@ -203,7 +203,7 @@ Each $c_i$ is at most $m$, which is less than $b$, so nothing carries and the di
 
 \end{problem}
 
-\textbf{Proof.} By Problem 2, $\C{INTPARTITION} \in$ NP. $\C{SUBSETSUM}$ is NP-complete (Sipser Theorem 7.56, and see the note on sets at the end of this problem). If $A$ is NP-complete, $B \in$ NP, and $A \pmanyone B$, then $B$ is NP-complete (Sipser Theorem 7.36). So it is enough to show $\C{SUBSETSUM} \pmanyone \C{INTPARTITION}$.
+\textbf{Proof.} By Problem 2, $\C{INTPARTITION} \in$ NP. Since $\C{SUBSETSUM}$ is NP-complete, it is enough to show $\C{SUBSETSUM} \pmanyone \C{INTPARTITION}$.
 
 \emph{The idea.} Given $\pair{S, t}$, let $\sigma$ be the sum of all the numbers in $S$. We add two new large numbers $y = M + t$ and $z = M + \sigma - t$, where $M = \sigma + 1$. The new total is $2M + 2\sigma$, so an equal split puts $M + \sigma$ on each side. The numbers $y$ and $z$ are too big to be on the same side, since $y + z = 2M + \sigma$ is more than $M + \sigma$. So the side with $z$ already has $M + \sigma - t$ from $z$, and it needs exactly $t$ more from $S$. That means some subset of $S$ adds up to $t$.
 
@@ -236,9 +236,6 @@ So in every case, $w \in \C{SUBSETSUM}$ if and only if $f(w) \in \C{INTPARTITION
 
 \emph{Running time.} Computing $\sigma$ adds up at most $n$ numbers with at most $n$ bits each, which takes $O(n^2)$ time, and $\sigma$ has $O(n)$ bits. The rest is a few additions, subtractions and comparisons of $O(n)$-bit numbers, and then writing the output. So $F$ runs in polynomial time and $\C{SUBSETSUM} \pmanyone \C{INTPARTITION}$. Together with $\C{INTPARTITION} \in$ NP, this shows $\C{INTPARTITION}$ is NP-complete.
 
-\emph{A note on sets.} Sipser proves Theorem 7.56 for the version of $\C{SUBSETSUM}$ where the same number may appear more than once. Our $\C{SUBSETSUM}$ uses sets, so here is why it is still NP-complete. It is in NP by the same kind of verifier as in Problem 2, where the certificate is the subset and we check that it adds up to $t$. To show it is NP-hard, we reduce the version with repeats to it. Take numbers $x_1, \ldots, x_m$, possibly with repeats, and a target $t$. First drop every $x_i$ that is $0$, since zeros never change a sum. Let $W = 1 + \sum_i x_i$. If $t \geq W$, no choice of the $x_i$ can reach $t$, so output $\pair{\emptyset, 1}$. Otherwise, for each $i$ make two numbers $a_i = 4^{i-1} W + x_i$ and $b_i = 4^{i-1} W$, and use the target $T = (1 + 4 + \cdots + 4^{m-1}) W + t$. Choosing $a_i$ means we use $x_i$, and choosing $b_i$ means we skip it.
-
-Think of a sum of these numbers as a high part, which is a multiple of $W$, plus a low part. If $s_i$ is how many of $a_i$ and $b_i$ we choose, the high part is $\sum_i s_i 4^{i-1}$ and the low part is the sum of the $x_i$ we used. The low part is always less than $W$, so it never spills into the high part. Each $s_i$ is at most $2$, which is less than $4$, so the $s_i$ are the base-$4$ digits of the high part. So the sum equals $T$ exactly when every $s_i = 1$ and the $x_i$ we used add up to $t$. That is, exactly when some choice of the $x_i$ adds up to $t$. These $2m$ numbers are all different. Numbers for different $i$ have different high parts, and $a_i \neq b_i$ because $x_i \neq 0$. Each number has $O(m + \log W)$ bits, so the reduction runs in polynomial time. So the set version of $\C{SUBSETSUM}$ is NP-complete too.
 
 
 \begin{problem}
@@ -251,7 +248,7 @@ $ |E_1'| = |E_2'| = k \mbox{ and let } S_1 = (V_1', E_1') \mbox{, }S_2 = (V_2', 
 Prove that $\C{CLIQUE} \pmanyone \C{LCS}$
 \end{problem}
 
-\textbf{Proof.} Recall $\C{CLIQUE} = \{\pair{G, k} \mid G \mbox{ is an undirected graph with a } k\mbox{-clique}\}$, where a $k$-clique is a set of $k$ vertices that are all joined to each other by edges. Graphs have no self-loops and no repeated edges. Here $V_i'$ is the set of endpoints of the edges in $E_i'$. Let $K_k$ be the complete graph on $k$ vertices. It has $\binom{k}{2} = k(k-1)/2$ edges.
+\textbf{Proof.} Graphs have no self-loops and no repeated edges. Here $V_i'$ is the set of endpoints of the edges in $E_i'$. Let $K_k$ be the complete graph on $k$ vertices. It has $\binom{k}{2} = k(k-1)/2$ edges.
 
 \emph{The idea.} $G$ has a $k$-clique exactly when $G$ contains a copy of $K_k$. So we ask whether $G$ and $K_k$ share a common subgraph with $\binom{k}{2}$ edges. Since $K_k$ has exactly $\binom{k}{2}$ edges, that common subgraph has to be all of $K_k$. This works when $k \geq 2$. When $k$ is $0$ or $1$, $\binom{k}{2} = 0$, so the question would only be about empty sets of edges, and we answer those cases directly. We also answer directly when $k$ is more than the number of vertices of $G$, since then $K_k$ could be far too big to write down.
 
@@ -278,7 +275,7 @@ For the direct answers we use $H_0$, the graph with one vertex and no edges. $\p
      Let $\C{DOUBLE-SAT} = \{\langle \phi \rangle | \phi \text{ has at least two satisfying assignments}\}$. Show that DOUBLE-SAT is NP-complete.
 \end{problem}
 
-\textbf{Proof.} Here $\phi$ is a Boolean formula, and an assignment gives a value to each variable that appears in $\phi$. We show $\C{DOUBLE-SAT}$ is in NP and that it is NP-hard.
+\textbf{Proof.} We show $\C{DOUBLE-SAT}$ is in NP and that it is NP-hard.
 
 \emph{DOUBLE-SAT is in NP.} The certificate is a pair of assignments $a_1, a_2$. Let $V$ be the machine that does the following on input $\pair{\pair{\phi}, (a_1, a_2)}$.
 \begin{enumerate}
@@ -287,7 +284,7 @@ For the direct answers we use $H_0$, the graph with one vertex and no edges. $\p
 \end{enumerate}
 If $\phi$ has two different satisfying assignments, giving them as the certificate makes $V$ accept. If $V$ accepts for some certificate, then $a_1$ and $a_2$ are two different satisfying assignments of $\phi$. The certificate has one bit per variable for each assignment, so its length is $O(n)$. Checking that $a_1$ and $a_2$ differ takes $O(n)$ time, and evaluating $\phi$ under an assignment takes polynomial time (plug in the values and simplify from the innermost operators outward). So $V$ is a polynomial-time verifier, and $\C{DOUBLE-SAT} \in$ NP.
 
-\emph{DOUBLE-SAT is NP-hard.} $\C{SAT} = \{\pair{\phi} \mid \phi \mbox{ is a satisfiable Boolean formula}\}$ is NP-complete (Cook--Levin, Sipser Theorem 7.37). So by Sipser Theorem 7.36, it is enough to show $\C{SAT} \pmanyone \C{DOUBLE-SAT}$. The idea is to add a new variable $x$ that $\phi$ does not care about. Then $x$ can be true or false, so each satisfying assignment of $\phi$ turns into two.
+\emph{DOUBLE-SAT is NP-hard.} Since $\C{SAT}$ is NP-complete, it is enough to show $\C{SAT} \pmanyone \C{DOUBLE-SAT}$. The idea is to add a new variable $x$ that $\phi$ does not care about. Then $x$ can be true or false, so each satisfying assignment of $\phi$ turns into two.
 
 Let $F$ be the machine that does the following on input $w$.
 \begin{enumerate}
