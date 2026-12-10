@@ -7,7 +7,7 @@
 \usepackage{hyperref}
     \hypersetup{colorlinks=true,citecolor=blue,urlcolor =black,linkbordercolor={1 0 0}}
 
-    
+
 \usepackage{tikz}
 \usetikzlibrary{automata,positioning}
 
@@ -62,6 +62,7 @@
 
 \vspace*{-0.25in}
 
+
 \begin{problem}
     Given a set $U$ and a subset of the power set of $U$, $S \subseteq \mathcal{P}(U)$, we are interested in determining if $S$ contains a partition of $U$, where a partition is a set $I, I \subseteq S$ such that every element of $U$ belongs to \emph{exactly} one set in $I$.
 
@@ -73,11 +74,20 @@
 
 \end{problem}
 
-\textbf{Proof.} The certificate is the partition itself: a list $I$ of sets. Let $V = $ ``On input $\pair{\pair{U, S}, I}$: 1. Check that every set in $S$ is a subset of $U$. If not, \emph{reject}. 2. Check that every set in $I$ is one of the sets in $S$. If not, \emph{reject}. 3. For each $u \in U$, count how many sets in $I$ contain $u$. If some count is not exactly $1$, \emph{reject}. 4. Otherwise, \emph{accept}.''
+\textbf{Proof.} To show a language is in NP, we give a verifier that runs in polynomial time (Sipser Definition 7.18). The certificate is the partition itself, a list $I$ of sets. The verifier checks that $I$ really is a partition of $U$ made out of sets from $S$.
 
-\emph{Correctness.} If $\pair{U, S} \in \C{SETPARTITION}$, then $S \subseteq \mathcal{P}(U)$ and there is a partition $I \subseteq S$. With this $I$ as the certificate, stage 1 passes because $S \subseteq \mathcal{P}(U)$, stage 2 passes because $I \subseteq S$, and stage 3 passes because each $u \in U$ is in exactly one set of $I$. So $V$ accepts. Conversely, if $V$ accepts $\pair{\pair{U, S}, I}$ for some $I$, then stage 1 shows $S \subseteq \mathcal{P}(U)$, stage 2 shows $I \subseteq S$, and stage 3 shows every element of $U$ is in exactly one set of $I$. So $I$ is a partition of $U$ contained in $S$, and $\pair{U, S} \in \C{SETPARTITION}$.
+\emph{The verifier.} Let $V$ be the machine that does the following on input $\pair{\pair{U, S}, I}$.
+\begin{enumerate}
+\item Check that every set in $S$ is a subset of $U$. If not, \emph{reject}.
+\item Check that every set in $I$ is one of the sets in $S$. If not, \emph{reject}.
+\item For each element $u$ of $U$, count how many sets in $I$ contain $u$. If some count is not exactly $1$, \emph{reject}.
+\item Otherwise, \emph{accept}.
+\end{enumerate}
+$V$ also rejects any input that is not a valid encoding. The same goes for every verifier in this homework.
 
-\emph{Running time.} We only need certificates $I$ that list sets of $S$, each at most once, so the certificate is no longer than the encoding of $S$, which is at most $n$. Stage 1 compares each element of each set in $S$ against each element of $U$, which is $O(n^2)$ comparisons. Stage 2 compares each set in $I$ against each set in $S$, which is $O(n^2)$ set comparisons, each taking $O(n^2)$ element comparisons. Stage 3 checks each of the at most $n$ elements of $U$ against each element of each set in $I$, which is $O(n^2)$ comparisons. Each comparison of two elements takes $O(n)$ time. So $V$ runs in polynomial time, and $\C{SETPARTITION} \in$ NP.
+\emph{Why it works.} Suppose $\pair{U, S} \in \C{SETPARTITION}$. Then $S \subseteq \mathcal{P}(U)$ and $S$ contains a partition $I$ of $U$. If we give $V$ this $I$ as the certificate, it passes all three checks, so $V$ accepts. Now suppose $V$ accepts $\pair{\pair{U, S}, I}$ for some $I$. Stage 1 tells us $S \subseteq \mathcal{P}(U)$, stage 2 tells us $I \subseteq S$, and stage 3 tells us every element of $U$ is in exactly one set of $I$. So $I$ is a partition of $U$ inside $S$, and $\pair{U, S} \in \C{SETPARTITION}$.
+
+\emph{Running time.} Let $n$ be the length of $\pair{U, S}$. A useful certificate only lists sets of $S$, each at most once, so it is no longer than $n$. Each stage compares elements and sets from $U$, $S$ and $I$ against each other, and there are at most $n$ of each. So each stage makes at most $O(n^4)$ comparisons of elements, and each comparison takes $O(n)$ time. So $V$ runs in polynomial time, and $\C{SETPARTITION} \in$ NP.
 
 
 \begin{problem}
@@ -94,13 +104,19 @@
 
 \end{problem}
 
-As the sentence after the definition says, the condition means $\sum_{a \in A} a = \sum_{b \in B} b$.
+\textbf{Proof.} As the sentence after the definition says, the condition means $\sum_{a \in A} a = \sum_{b \in B} b$. The certificate is the set $A$. We do not need to include $B$, because $B$ has to be everything in $S$ that is not in $A$.
 
-\textbf{Proof.} The certificate is the set $A$. Then $B$ has to be $S \setminus A$. Let $V = $ ``On input $\pair{\pair{S}, A}$: 1. Check that every element of $A$ is in $S$ and that no element appears twice in $A$. If not, \emph{reject}. 2. Let $B$ be the elements of $S$ that are not in $A$. 3. Compute $\sigma_A = \sum_{a \in A} a$ and $\sigma_B = \sum_{b \in B} b$. 4. If $\sigma_A = \sigma_B$, \emph{accept}. Otherwise, \emph{reject}.''
+\emph{The verifier.} Let $V$ be the machine that does the following on input $\pair{\pair{S}, A}$.
+\begin{enumerate}
+\item Check that every number in $A$ is in $S$, and that no number appears twice in $A$. If not, \emph{reject}.
+\item Let $B$ be the numbers in $S$ that are not in $A$.
+\item Add up the numbers in $A$ and add up the numbers in $B$. If the two sums are equal, \emph{accept}. Otherwise, \emph{reject}.
+\end{enumerate}
+Stage 1 checks for repeats so that no number of $S$ is counted twice in the sum.
 
-\emph{Correctness.} If $\pair{S} \in \C{INTPARTITION}$, take the sets $A$ and $B$ from the definition. Since $A \cap B = \emptyset$ and $A \cup B = S$, we have $B = S \setminus A$, so $V$ computes exactly this $B$ in stage 2. Then $\sigma_A = \sigma_B$, so $V$ accepts $\pair{\pair{S}, A}$. Conversely, if $V$ accepts $\pair{\pair{S}, A}$, then $A$ lists distinct elements of $S$, so it really is a subset $A \subseteq S$ (and $\sigma_A$ counts each element once), and $B = S \setminus A$, so $A \cap B = \emptyset$ and $A \cup B = S$, and the sums are equal. So $\pair{S} \in \C{INTPARTITION}$.
+\emph{Why it works.} Suppose $\pair{S} \in \C{INTPARTITION}$, with sets $A$ and $B$ as in the definition. Since $A$ and $B$ do not overlap and together make up $S$, $B$ is exactly the numbers of $S$ that are not in $A$. So if we give $V$ the certificate $A$, it builds this same $B$ in stage 2, finds equal sums in stage 3, and accepts. Now suppose $V$ accepts $\pair{\pair{S}, A}$. Stage 1 tells us $A \subseteq S$. The set $B$ from stage 2 does not overlap $A$, and $A \cup B = S$. Stage 3 tells us the two sums are equal. So $\pair{S} \in \C{INTPARTITION}$.
 
-\emph{Running time.} We only need certificates $A \subseteq S$, which have length at most $n$. Stages 1 and 2 compare each element of $A$ with each element of $S$ and with each other element of $A$, which is $O(n^2)$ comparisons of numbers with at most $n$ bits each. In stage 3, we add at most $n$ numbers, each with at most $n$ bits. Every partial sum is at most $n \cdot 2^n$, so it has $O(n)$ bits, and each addition takes $O(n)$ time. So stage 3 takes $O(n^2)$ time, and stage 4 compares two $O(n)$-bit numbers. So $V$ runs in polynomial time, and $\C{INTPARTITION} \in$ NP.
+\emph{Running time.} A useful certificate is a subset of $S$, so it is no longer than $n$. Stages 1 and 2 compare pairs of numbers, which is $O(n^2)$ comparisons of numbers with at most $n$ bits each. Stage 3 adds up at most $n$ numbers with at most $n$ bits each. Every partial sum is at most $n \cdot 2^n$, so it has $O(n)$ bits, and each addition takes $O(n)$ time. So $V$ runs in polynomial time, and $\C{INTPARTITION} \in$ NP.
 
 
 \begin{problem}
@@ -114,13 +130,21 @@ As the sentence after the definition says, the condition means $\sum_{a \in A} a
     Prove that $\C{HC}$ is in NP.
 \end{problem}
 
-\textbf{Proof.} Let $G = (V, E)$ with $m = |V|$. We take graphs to be simple (no self-loops, no repeated edges). A Hamiltonian cycle visits the vertices in some order $v_1, v_2, \ldots, v_m$ and then returns to $v_1$. Its edges are $\{v_1, v_2\}, \{v_2, v_3\}, \ldots, \{v_{m-1}, v_m\}, \{v_m, v_1\}$. These $m$ edges have to be different, since repeated edges are not allowed. If $m \leq 2$, this is impossible: $m = 1$ would need a self-loop, and $m = 2$ would use the edge $\{v_1, v_2\}$ twice. So we need $m \geq 3$, and then the $m$ edges are automatically different because the $v_i$ are different. The certificate is the order of the vertices.
+\textbf{Proof.} We assume graphs have no self-loops and no repeated edges. The certificate is the list of vertices in the order the cycle visits them. The verifier checks that the list visits every vertex once and that each step of the list follows an edge.
 
-Let $V_{HC} = $ ``On input $\pair{\pair{G}, c}$, where $c = (v_1, \ldots, v_k)$ is a list of vertices: 1. If $|V| < 3$, \emph{reject}. 2. Check that $k = |V|$, that every $v_i$ is a vertex of $G$, and that no vertex appears twice in the list. If not, \emph{reject}. 3. Check that $\{v_i, v_{i+1}\} \in E$ for every $1 \leq i < k$, and that $\{v_k, v_1\} \in E$. If not, \emph{reject}. 4. Otherwise, \emph{accept}.''
+One detail comes first. A Hamiltonian cycle needs at least $3$ vertices. With $1$ vertex, the cycle would need a self-loop. With $2$ vertices $v_1$ and $v_2$, the only possible cycle is $v_1, v_2, v_1$, which uses the edge $\{v_1, v_2\}$ twice, and that is not allowed. So the verifier rejects graphs with fewer than $3$ vertices.
 
-\emph{Correctness.} If $\pair{G} \in \C{HC}$, list the vertices of a Hamiltonian cycle in the order it visits them, starting anywhere. By the paragraph above $|V| \geq 3$. The list has every vertex exactly once, and consecutive vertices (including the last and the first) are joined by edges of the cycle, so $V_{HC}$ accepts. Conversely, if $V_{HC}$ accepts $\pair{\pair{G}, c}$, then $|V| \geq 3$, the list $v_1, \ldots, v_m$ contains each vertex of $G$ exactly once, and $v_1 v_2 \cdots v_m v_1$ is a walk in $G$. It starts and ends at $v_1$ and visits every other vertex exactly once. Its $m$ edges are all different because $m \geq 3$ and the $v_i$ are different. So it is a Hamiltonian cycle and $\pair{G} \in \C{HC}$.
+\emph{The verifier.} Let $V_{HC}$ be the machine that does the following on input $\pair{\pair{G}, c}$, where $c = (v_1, \ldots, v_k)$ is a list of vertices.
+\begin{enumerate}
+\item If $G$ has fewer than $3$ vertices, \emph{reject}.
+\item Check that every vertex of $G$ appears in the list exactly once, and that nothing else is in the list. If not, \emph{reject}.
+\item Check that each vertex $v_i$ in the list is joined to the next one, $v_{i+1}$, by an edge of $G$, and that the last vertex $v_k$ is joined to the first vertex $v_1$. If not, \emph{reject}.
+\item Otherwise, \emph{accept}.
+\end{enumerate}
 
-\emph{Running time.} The certificate is a list of $|V| \leq n$ vertices, so its length is polynomial in $n$. Stage 2 compares every pair of entries in the list and checks each entry against $V$, which is $O(n^2)$ comparisons. Stage 3 looks up $m \leq n$ edges, and each lookup scans the edge list, which takes $O(n)$ comparisons. Each comparison takes $O(n)$ time. So $V_{HC}$ runs in polynomial time, and $\C{HC} \in$ NP.
+\emph{Why it works.} Suppose $G$ has a Hamiltonian cycle. By the detail above, $G$ has at least $3$ vertices. List the vertices in the order the cycle visits them. Every vertex appears once, and each vertex in the list is joined to the next one (and the last one to the first) by an edge of the cycle. So $V_{HC}$ accepts. Now suppose $V_{HC}$ accepts $\pair{\pair{G}, c}$. Then the walk $v_1, v_2, \ldots, v_k, v_1$ follows edges of $G$, starts and ends at $v_1$, and visits every vertex exactly once. Its edges join the pairs $\{v_1, v_2\}, \{v_2, v_3\}, \ldots, \{v_k, v_1\}$, and since there are $k \geq 3$ different vertices, these pairs are all different. So no edge is used twice, the walk is a Hamiltonian cycle, and $\pair{G} \in \C{HC}$.
+
+\emph{Running time.} The list has at most $n$ vertices. Stage 2 compares pairs of vertex names, which is $O(n^2)$ comparisons. Stage 3 looks up at most $n$ edges, and each lookup scans the edge list, which is $O(n)$ comparisons. Each comparison takes $O(n)$ time. So $V_{HC}$ runs in polynomial time, and $\C{HC} \in$ NP.
 
 
 \begin{problem}
@@ -141,21 +165,36 @@ Let $V_{HC} = $ ``On input $\pair{\pair{G}, c}$, where $c = (v_1, \ldots, v_k)$ 
     (Hint: The idea for the reduction is similar to a bit map, but you won't use base 10 numbers, you will use a large enough base so that each element in $U$ has its own position.)
 \end{problem}
 
-\textbf{Proof.} Write $U = \{u_1, \ldots, u_k\}$ and $S = \{T_1, \ldots, T_m\}$. The idea is to turn each set $T_j$ into a number whose base-$b$ digits are its bit map: digit $i$ is $1$ if $u_i \in T_j$ and $0$ otherwise. The target is the number whose digits are all $1$. We pick the base $b = m + 2$ (so $b \geq 2$ even when $S = \emptyset$). Then adding up any of the numbers never causes a carry, because each digit of the sum is at most $m < b$.
+\textbf{Proof.} Write $U = \{u_1, \ldots, u_k\}$ and $S = \{T_1, \ldots, T_m\}$.
 
-Let $F = $ ``On input $w$: 1. If $w$ is not a valid encoding $\pair{U, S}$ with $S \subseteq \mathcal{P}(U)$, output $\pair{\emptyset, 1}$. 2. Otherwise, write $U = \{u_1, \ldots, u_k\}$ and $S = \{T_1, \ldots, T_m\}$, and let $b = m + 2$. 3. For each $j = 1, \ldots, m$, compute $x_j = \sum_{i \,:\, u_i \in T_j} b^{i-1}$. 4. Compute $t = \sum_{i=1}^{k} b^{i-1}$. 5. Output $\pair{\{x_1, \ldots, x_m\}, t}$.''
+\emph{The idea.} We turn each set $T_j$ into a number $x_j$ written in some base $b$, with one digit for each element of $U$. Digit $i$ of $x_j$ is $1$ if $u_i \in T_j$ and $0$ if not. This is the bit map from the hint. The target $t$ is the number whose $k$ digits are all $1$. When we add up some of the $x_j$, digit $i$ of the sum counts how many of the chosen sets contain $u_i$, as long as no digit carries over into the next one. So the sum equals $t$ exactly when every element of $U$ is in exactly one chosen set, which means the chosen sets form a partition of $U$. To make sure nothing carries, we use the base $b = m + 2$. Each digit of a sum is then at most $m$, which is less than $b$. (We use $m + 2$ instead of $m + 1$ so that $b \geq 2$ even when $S$ is empty.)
 
-\emph{The numbers $x_j$ are all different.} The base-$b$ digits of $x_j$ are $0$ or $1$, and digit $i$ (the coefficient of $b^{i-1}$) is $1$ exactly when $u_i \in T_j$. Base-$b$ representations are unique, so $x_j$ determines $T_j$. The sets $T_j$ are all different (since $S$ is a set), so the $x_j$ are all different. So $\{x_1, \ldots, x_m\}$ has exactly $m$ elements, and choosing a subset of these numbers is the same as choosing a subset of $S$. (If $\emptyset \in S$, its number is $0$. That is fine, since adding $0$ changes nothing on either side.)
+\emph{Example.} Let $U = \{u_1, u_2, u_3\}$ and $S = \{\{u_1, u_2\}, \{u_3\}, \{u_2, u_3\}\}$, so $m = 3$ and $b = 5$. Writing the digit for $u_3$ first, the three sets become $011_5 = 6$, $100_5 = 25$ and $110_5 = 30$, and the target is $111_5 = 31$. The partition $\{\{u_1, u_2\}, \{u_3\}\}$ matches $6 + 25 = 31$.
 
-\emph{No carries.} Let $J \subseteq \{1, \ldots, m\}$ and let $c_i$ be the number of $j \in J$ with $u_i \in T_j$. Then
+\emph{The reduction.} Let $F$ be the machine that does the following on input $w$.
+\begin{enumerate}
+\item If $w$ is not a valid encoding $\pair{U, S}$ with $S \subseteq \mathcal{P}(U)$, output $\pair{\emptyset, 1}$.
+\item Otherwise, write $U = \{u_1, \ldots, u_k\}$ and $S = \{T_1, \ldots, T_m\}$, and let $b = m + 2$.
+\item For each $j = 1, \ldots, m$, compute $x_j = \sum_{u_i \in T_j} b^{i-1}$.
+\item Compute $t = \sum_{i=1}^{k} b^{i-1}$.
+\item Output $\pair{\{x_1, \ldots, x_m\}, t}$.
+\end{enumerate}
+
+\emph{The numbers are all different.} Different sets have different digit patterns, and a number has only one base-$b$ representation, so different sets give different numbers. This matters because $\C{SUBSETSUM}$ uses sets. It means that choosing some of the numbers is the same as choosing some of the sets.
+
+\emph{Adding the numbers.} Take any choice of sets from $S$, and let $c_i$ be how many of the chosen sets contain $u_i$. Adding up their numbers digit by digit gives
 \[
-\sum_{j \in J} x_j = \sum_{j \in J} \sum_{i \,:\, u_i \in T_j} b^{i-1} = \sum_{i=1}^{k} c_i \, b^{i-1}.
+\sum_{\text{chosen } j} x_j = \sum_{i=1}^{k} c_i \, b^{i-1}.
 \]
-Since $0 \leq c_i \leq m < b$, this is the base-$b$ representation of the sum, so its digits are exactly $c_1, \ldots, c_k$. The base-$b$ digits of $t$ are all $1$. By uniqueness of base-$b$ representations, $\sum_{j \in J} x_j = t$ if and only if $c_i = 1$ for every $i$.
+Each $c_i$ is at most $m$, which is less than $b$, so nothing carries and the digits of the sum are exactly $c_1, \ldots, c_k$. Every digit of $t$ is $1$, so the chosen numbers add up to $t$ exactly when every $c_i$ is $1$.
 
-\emph{Correctness.} If $w$ is not a valid encoding (or $S \not\subseteq \mathcal{P}(U)$), then $w \notin \C{SETPARTITION}$, and $\pair{\emptyset, 1} \notin \C{SUBSETSUM}$, because the only subset of $\emptyset$ is $\emptyset$, which sums to $0 \neq 1$. Now let $w = \pair{U, S}$ with $S \subseteq \mathcal{P}(U)$. If $S$ contains a partition $I$ of $U$, let $J = \{j \mid T_j \in I\}$. Every $u_i$ is in exactly one set of $I$, so $c_i = 1$ for every $i$, and $\{x_j \mid j \in J\}$ sums to $t$. So $f(w) \in \C{SUBSETSUM}$. Conversely, if some subset of $\{x_1, \ldots, x_m\}$ sums to $t$, write it as $\{x_j \mid j \in J\}$ and let $I = \{T_j \mid j \in J\} \subseteq S$. By the no-carries argument $c_i = 1$ for every $i$, which says that every $u_i$ is in exactly one set of $I$. So $I$ is a partition of $U$ and $w \in \C{SETPARTITION}$. (This also covers $U = \emptyset$: then $t = 0$, the empty sum, and $I = \emptyset$ is a partition.)
+\emph{Why it works.} If $w$ is not a valid encoding, then $w \notin \C{SETPARTITION}$. Also $\pair{\emptyset, 1} \notin \C{SUBSETSUM}$, since the only subset of $\emptyset$ is $\emptyset$, and it adds up to $0$. Otherwise $w = \pair{U, S}$ with $S \subseteq \mathcal{P}(U)$, and we check both directions.
+\begin{itemize}
+\item Suppose $S$ contains a partition $I$ of $U$. Choose the numbers of the sets in $I$. Every element of $U$ is in exactly one set of $I$, so every $c_i = 1$, and these numbers add up to $t$. So $f(w) \in \C{SUBSETSUM}$.
+\item Suppose some of the numbers add up to $t$, and take the sets they came from. Then every $c_i = 1$, so every element of $U$ is in exactly one of these sets. So these sets form a partition of $U$ inside $S$, and $w \in \C{SETPARTITION}$.
+\end{itemize}
 
-\emph{Running time.} We have $k, m \leq n$. Each $x_j$ and $t$ are less than $b^k$, so in binary they have at most $k \log_2(m+2) + 1 = O(n \log n)$ bits. We can compute the powers $b^0, b^1, \ldots, b^{k-1}$ by repeated multiplication by $b$, and each $x_j$ and $t$ is a sum of at most $k$ of these powers. That is $O(n^2)$ additions and multiplications of $O(n \log n)$-bit numbers, each of which takes polynomial time. Checking whether $u_i \in T_j$ takes $O(n^2)$ time for each pair $(i, j)$. So $F$ runs in polynomial time, and $\C{SETPARTITION} \pmanyone \C{SUBSETSUM}$.
+\emph{Running time.} We have $k \leq n$ and $m \leq n$. Every number we build is less than $b^k$, so in binary it has at most $k \log_2(m+2) + 1 = O(n \log n)$ bits. $F$ computes the powers $b^0, b^1, \ldots, b^{k-1}$ by multiplying by $b$ again and again, and each $x_j$ and $t$ is a sum of at most $k$ of these powers. That is $O(n^2)$ additions and multiplications of $O(n \log n)$-bit numbers. Checking whether $u_i \in T_j$ takes polynomial time for each pair. So $F$ runs in polynomial time, and $\C{SETPARTITION} \pmanyone \C{SUBSETSUM}$.
 
 
 \begin{problem}
@@ -164,35 +203,42 @@ Since $0 \leq c_i \leq m < b$, this is the base-$b$ representation of the sum, s
 
 \end{problem}
 
-\textbf{Proof.} By Problem 2, $\C{INTPARTITION} \in$ NP. $\C{SUBSETSUM}$ is NP-complete; see the remark below. So by Theorem 7.36, it is enough to show $\C{SUBSETSUM} \pmanyone \C{INTPARTITION}$.
+\textbf{Proof.} By Problem 2, $\C{INTPARTITION} \in$ NP. $\C{SUBSETSUM}$ is NP-complete (Sipser Theorem 7.56, and see the note on sets at the end of this problem). If $A$ is NP-complete, $B \in$ NP, and $A \pmanyone B$, then $B$ is NP-complete (Sipser Theorem 7.36). So it is enough to show $\C{SUBSETSUM} \pmanyone \C{INTPARTITION}$.
 
-\emph{Remark ($\C{SUBSETSUM}$ over sets is NP-complete).} Sipser Theorem 7.56 proves NP-completeness for the version where $S$ is a \emph{collection}, so numbers may repeat. Call that version $\C{SUBSETSUM}_{\mathrm{multi}}$. Our $\C{SUBSETSUM}$ uses sets. It is in NP by the same verifier idea as Problem 2: the certificate is a list of distinct elements of $S$, and we check that they sum to $t$. To see that it is NP-hard, we show $\C{SUBSETSUM}_{\mathrm{multi}} \pmanyone \C{SUBSETSUM}$. Given a collection $x_1, \ldots, x_m$ and a target $t$, first drop every $x_i = 0$, since zeros never change a sum. Let $W = 1 + \sum_i x_i$. If $t \geq W$, output $\pair{\emptyset, 1}$; this is correct because no sub-collection sums to more than $W - 1$. Otherwise, for each $i$ make two numbers $a_i = 4^{i-1} W + x_i$ and $b_i = 4^{i-1} W$, and output the set $\{a_1, b_1, \ldots, a_m, b_m\}$ with target $T = \big(\sum_{i=1}^m 4^{i-1}\big) W + t$.
+\emph{The idea.} Given $\pair{S, t}$, let $\sigma$ be the sum of all the numbers in $S$. We add two new large numbers $y = M + t$ and $z = M + \sigma - t$, where $M = \sigma + 1$. The new total is $2M + 2\sigma$, so an equal split puts $M + \sigma$ on each side. The numbers $y$ and $z$ are too big to be on the same side, since $y + z = 2M + \sigma$ is more than $M + \sigma$. So the side with $z$ already has $M + \sigma - t$ from $z$, and it needs exactly $t$ more from $S$. That means some subset of $S$ adds up to $t$.
 
-These $2m$ numbers are all different. $a_i \neq b_i$ because $x_i \neq 0$. For $i \neq i'$, the numbers for $i$ and for $i'$ have different quotients when divided by $W$ (namely $4^{i-1}$ and $4^{i'-1}$), because the remainders $x_i$ and $0$ are less than $W$. Now take any subset. For each $i$, let $s_i \in \{0, 1, 2\}$ be how many of $a_i, b_i$ it contains, and let $L$ be the sum of the $x_i$ over the chosen $a_i$. Then the subset sums to $\big(\sum_i s_i 4^{i-1}\big) W + L$ with $0 \leq L < W$. So it equals $T$ exactly when $L = t$ and $\sum_i s_i 4^{i-1} = \sum_i 4^{i-1}$. Since $s_i < 4$, uniqueness of base-$4$ digits turns the second condition into $s_i = 1$ for every $i$.
+Two things need care, because the instances are sets. The new numbers $y$ and $z$ must not already be in $S$, and they must be different from each other. When $t \leq \sigma$, both are bigger than $\sigma$, so neither one is in $S$. They are equal exactly when $\sigma = 2t$, so we handle that case on its own. We also handle $t > \sigma$ on its own, since then no subset of $S$ can reach $t$.
 
-So if a sub-collection $\{x_i \mid i \in J\}$ sums to $t$, then choosing $a_i$ for $i \in J$ and $b_i$ for $i \notin J$ gives a sum of $T$. Conversely, a subset summing to $T$ picks exactly one of $a_i, b_i$ for each $i$, and the $x_i$ with $a_i$ chosen form a sub-collection summing to $L = t$. Each number has $O(m + \log W)$ bits, which is polynomial in the input length, so the reduction runs in polynomial time. So $\C{SUBSETSUM}$ is NP-complete.
+\emph{The reduction.} Let $F$ be the machine that does the following on input $w$.
+\begin{enumerate}
+\item If $w$ is not a valid encoding $\pair{S, t}$ of a set of non-negative integers and a non-negative integer, output $\pair{\{1\}}$.
+\item Compute $\sigma = \sum_{s \in S} s$.
+\item If $t > \sigma$, output $\pair{\{1\}}$.
+\item If $\sigma = 2t$, output $\pair{S}$.
+\item Otherwise, let $M = \sigma + 1$, $y = M + t$ and $z = M + \sigma - t$. Output $\pair{S \cup \{y, z\}}$.
+\end{enumerate}
+The set $\{1\}$ is not in $\C{INTPARTITION}$, since any split of it into two parts has sums $1$ and $0$.
 
-\emph{Idea.} Given $\pair{S, t}$, let $\sigma = \sum_{s \in S} s$. We add two new large numbers $y = M + t$ and $z = M + \sigma - t$, where $M = \sigma + 1$. The new total is $2M + 2\sigma$, so each half has to sum to $M + \sigma$. The numbers $y$ and $z$ are too big to be on the same side, so the side with $z$ needs exactly $t$ more from $S$. We have to be careful about two things, since the instances are \emph{sets}: the two new numbers must be different from each other and from the elements of $S$. They are always bigger than every element of $S$. They are equal exactly when $\sigma = 2t$, and we handle that case separately.
-
-Let $F = $ ``On input $w$: 1. If $w$ is not a valid encoding $\pair{S, t}$ of a set of non-negative integers and a non-negative integer, output $\pair{\{1\}}$. 2. Compute $\sigma = \sum_{s \in S} s$. 3. If $t > \sigma$, output $\pair{\{1\}}$. 4. If $\sigma = 2t$, output $\pair{S}$. 5. Otherwise, let $M = \sigma + 1$, $y = M + t$, $z = M + \sigma - t$, and output $\pair{S \cup \{y, z\}}$.''
-
-First, $\pair{\{1\}} \notin \C{INTPARTITION}$: the only ways to split $\{1\}$ into two parts give sums $1$ and $0$. Now we check each case.
+\emph{Why it works.} We go through the stages where $F$ gives an output.
 
 \emph{Stage 1.} If $w$ is not a valid encoding, then $w \notin \C{SUBSETSUM}$ and $f(w) = \pair{\{1\}} \notin \C{INTPARTITION}$.
 
-\emph{Stage 3.} If $t > \sigma$, every subset of $S$ sums to at most $\sigma < t$ (all elements are non-negative), so $w \notin \C{SUBSETSUM}$, and $f(w) = \pair{\{1\}} \notin \C{INTPARTITION}$.
+\emph{Stage 3.} If $t > \sigma$, every subset of $S$ adds up to at most $\sigma$, which is less than $t$. So $w \notin \C{SUBSETSUM}$, and $f(w) = \pair{\{1\}} \notin \C{INTPARTITION}$.
 
-\emph{Stage 4.} If $\sigma = 2t$: if $I \subseteq S$ sums to $t$, then $A = I$ and $B = S \setminus I$ sum to $t$ and $\sigma - t = t$, so $\pair{S} \in \C{INTPARTITION}$. Conversely, if $A, B$ split $S$ with equal sums, each sums to $\sigma / 2 = t$, so $A$ is a subset of $S$ that sums to $t$. So $w \in \C{SUBSETSUM}$ if and only if $f(w) = \pair{S} \in \C{INTPARTITION}$.
+\emph{Stage 4.} If $\sigma = 2t$, then a subset $I$ of $S$ adds up to $t$ exactly when the rest of $S$ adds up to $\sigma - t = t$ too. So a subset adding up to $t$ is the same thing as one side of an equal split of $S$. So $w \in \C{SUBSETSUM}$ if and only if $f(w) = \pair{S} \in \C{INTPARTITION}$.
 
-\emph{Stage 5.} Now $t \leq \sigma$ and $\sigma \neq 2t$. Every element of $S$ is at most $\sigma$, while $y = \sigma + 1 + t \geq \sigma + 1$ and $z = 2\sigma + 1 - t \geq \sigma + 1$ (since $t \leq \sigma$). So neither $y$ nor $z$ is in $S$. Also $y = z$ would mean $t = \sigma - t$, that is $\sigma = 2t$, which is not the case. So $S' = S \cup \{y, z\}$ is a set with $|S| + 2$ elements, and its total is $\sigma + y + z = 2M + 2\sigma$.
+\emph{Stage 5.} Here $t \leq \sigma$ and $\sigma \neq 2t$. Every number in $S$ is at most $\sigma$, while $y = \sigma + 1 + t$ and $z = 2\sigma + 1 - t$ are both at least $\sigma + 1$. So neither one is in $S$. They are different, because $y = z$ would mean $\sigma = 2t$. So $S' = S \cup \{y, z\}$ is $S$ with two new numbers added, and its total is $\sigma + y + z = 2M + 2\sigma$.
+\begin{itemize}
+\item Suppose some $I \subseteq S$ adds up to $t$. Put $I$ and $z$ on one side, and the rest of $S$ and $y$ on the other side. The first side adds up to $t + (M + \sigma - t) = M + \sigma$, and the second adds up to $(\sigma - t) + (M + t) = M + \sigma$. So $f(w) \in \C{INTPARTITION}$.
+\item Suppose $S'$ splits into two sides with equal sums. Then each side adds up to half the total, which is $M + \sigma$. The numbers $y$ and $z$ cannot be on the same side, since $y + z = 2M + \sigma$ is more than $M + \sigma$. So the side with $z$ does not have $y$, and its other numbers come from $S$ and add up to $(M + \sigma) - (M + \sigma - t) = t$. So $w \in \C{SUBSETSUM}$.
+\end{itemize}
+So in every case, $w \in \C{SUBSETSUM}$ if and only if $f(w) \in \C{INTPARTITION}$.
 
-($\Rightarrow$) Suppose $I \subseteq S$ sums to $t$. Let $A = I \cup \{z\}$ and $B = (S \setminus I) \cup \{y\}$. These are disjoint and their union is $S'$. Then $\sum_{a \in A} a = t + (M + \sigma - t) = M + \sigma$ and $\sum_{b \in B} b = (\sigma - t) + (M + t) = M + \sigma$. So $f(w) \in \C{INTPARTITION}$.
+\emph{Running time.} Computing $\sigma$ adds up at most $n$ numbers with at most $n$ bits each, which takes $O(n^2)$ time, and $\sigma$ has $O(n)$ bits. The rest is a few additions, subtractions and comparisons of $O(n)$-bit numbers, and then writing the output. So $F$ runs in polynomial time and $\C{SUBSETSUM} \pmanyone \C{INTPARTITION}$. Together with $\C{INTPARTITION} \in$ NP, this shows $\C{INTPARTITION}$ is NP-complete.
 
-($\Leftarrow$) Suppose $A, B$ split $S'$ with equal sums. Each side sums to half the total, which is $M + \sigma$. If $y$ and $z$ were on the same side, that side would sum to at least $y + z = 2M + \sigma > M + \sigma$ (since $M \geq 1$), which is impossible. So one side, say $A$, contains $z$ and not $y$. Then $A \setminus \{z\} \subseteq S$ and it sums to $(M + \sigma) - (M + \sigma - t) = t$. So $w \in \C{SUBSETSUM}$.
+\emph{A note on sets.} Sipser proves Theorem 7.56 for the version of $\C{SUBSETSUM}$ where the same number may appear more than once. Our $\C{SUBSETSUM}$ uses sets, so here is why it is still NP-complete. It is in NP by the same kind of verifier as in Problem 2, where the certificate is the subset and we check that it adds up to $t$. To show it is NP-hard, we reduce the version with repeats to it. Take numbers $x_1, \ldots, x_m$, possibly with repeats, and a target $t$. First drop every $x_i$ that is $0$, since zeros never change a sum. Let $W = 1 + \sum_i x_i$. If $t \geq W$, no choice of the $x_i$ can reach $t$, so output $\pair{\emptyset, 1}$. Otherwise, for each $i$ make two numbers $a_i = 4^{i-1} W + x_i$ and $b_i = 4^{i-1} W$, and use the target $T = (1 + 4 + \cdots + 4^{m-1}) W + t$. Choosing $a_i$ means we use $x_i$, and choosing $b_i$ means we skip it.
 
-So in every case $w \in \C{SUBSETSUM}$ if and only if $f(w) \in \C{INTPARTITION}$.
-
-\emph{Running time.} Computing $\sigma$ adds at most $n$ numbers of at most $n$ bits, which takes $O(n^2)$ time, and $\sigma$ has $O(n)$ bits. The comparisons $t > \sigma$ and $\sigma = 2t$ and the computation of $M, y, z$ are a constant number of additions, subtractions and comparisons of $O(n)$-bit numbers. Writing the output takes $O(n)$ time. So $F$ runs in polynomial time and $\C{SUBSETSUM} \pmanyone \C{INTPARTITION}$. Together with $\C{INTPARTITION} \in$ NP, this shows $\C{INTPARTITION}$ is NP-complete.
+Think of a sum of these numbers as a high part, which is a multiple of $W$, plus a low part. If $s_i$ is how many of $a_i$ and $b_i$ we choose, the high part is $\sum_i s_i 4^{i-1}$ and the low part is the sum of the $x_i$ we used. The low part is always less than $W$, so it never spills into the high part. Each $s_i$ is at most $2$, which is less than $4$, so the $s_i$ are the base-$4$ digits of the high part. So the sum equals $T$ exactly when every $s_i = 1$ and the $x_i$ we used add up to $t$. That is, exactly when some choice of the $x_i$ adds up to $t$. These $2m$ numbers are all different. Numbers for different $i$ have different high parts, and $a_i \neq b_i$ because $x_i \neq 0$. Each number has $O(m + \log W)$ bits, so the reduction runs in polynomial time. So the set version of $\C{SUBSETSUM}$ is NP-complete too.
 
 
 \begin{problem}
@@ -205,46 +251,57 @@ $ |E_1'| = |E_2'| = k \mbox{ and let } S_1 = (V_1', E_1') \mbox{, }S_2 = (V_2', 
 Prove that $\C{CLIQUE} \pmanyone \C{LCS}$
 \end{problem}
 
-Recall $\C{CLIQUE} = \{\pair{G, k} \mid G \mbox{ is an undirected graph with a } k\mbox{-clique}\}$, where a $k$-clique is a set of $k$ vertices that are all pairwise joined by edges. Graphs are undirected and simple. Here $V_i'$ is the set of endpoints of the edges in $E_i'$. Let $K_k$ be the complete graph on $k$ vertices. It has $\binom{k}{2} = k(k-1)/2$ edges.
+\textbf{Proof.} Recall $\C{CLIQUE} = \{\pair{G, k} \mid G \mbox{ is an undirected graph with a } k\mbox{-clique}\}$, where a $k$-clique is a set of $k$ vertices that are all joined to each other by edges. Graphs have no self-loops and no repeated edges. Here $V_i'$ is the set of endpoints of the edges in $E_i'$. Let $K_k$ be the complete graph on $k$ vertices. It has $\binom{k}{2} = k(k-1)/2$ edges.
 
-\textbf{Proof.} The idea is that $G$ has a $k$-clique exactly when $G$ contains a copy of $K_k$. So we ask whether $G$ and $K_k$ share a common subgraph with $\binom{k}{2}$ edges. Since $K_k$ has exactly $\binom{k}{2}$ edges, that subgraph must be all of $K_k$. This works when $k \geq 2$. For $k \leq 1$ we have $\binom{k}{2} = 0$, so the condition would be about empty edge sets, and we handle these cases directly.
+\emph{The idea.} $G$ has a $k$-clique exactly when $G$ contains a copy of $K_k$. So we ask whether $G$ and $K_k$ share a common subgraph with $\binom{k}{2}$ edges. Since $K_k$ has exactly $\binom{k}{2}$ edges, that common subgraph has to be all of $K_k$. This works when $k \geq 2$. When $k$ is $0$ or $1$, $\binom{k}{2} = 0$, so the question would only be about empty sets of edges, and we answer those cases directly. We also answer directly when $k$ is more than the number of vertices of $G$, since then $K_k$ could be far too big to write down.
 
-Let $H_0$ be the graph with one vertex and no edges. Then $\pair{H_0, H_0, 0} \in \C{LCS}$ (take $E_1' = E_2' = \emptyset$, so $V_1' = V_2' = \emptyset$, and two empty graphs are isomorphic), and $\pair{H_0, H_0, 1} \notin \C{LCS}$ ($H_0$ has no edges, so it has no edge set of size $1$).
+For the direct answers we use $H_0$, the graph with one vertex and no edges. $\pair{H_0, H_0, 0}$ is in $\C{LCS}$, by taking both edge sets empty (two empty graphs are isomorphic). $\pair{H_0, H_0, 1}$ is not in $\C{LCS}$, since $H_0$ has no edges at all.
 
-Let $F = $ ``On input $w$: 1. If $w$ is not a valid encoding $\pair{G, k}$ of an undirected graph $G = (V, E)$ and a non-negative integer $k$, output $\pair{H_0, H_0, 1}$. 2. If $k > |V|$, output $\pair{H_0, H_0, 1}$. 3. If $k = 0$, or $k = 1$ (in which case $|V| \geq 1$ by stage 2), output $\pair{H_0, H_0, 0}$. 4. Otherwise ($2 \leq k \leq |V|$), construct $K_k$ and output $\pair{G, K_k, \binom{k}{2}}$.''
+\emph{The reduction.} Let $F$ be the machine that does the following on input $w$.
+\begin{enumerate}
+\item If $w$ is not a valid encoding $\pair{G, k}$ of an undirected graph $G = (V, E)$ and a non-negative integer $k$, output $\pair{H_0, H_0, 1}$.
+\item If $k > |V|$, output $\pair{H_0, H_0, 1}$.
+\item If $k = 0$ or $k = 1$, output $\pair{H_0, H_0, 0}$.
+\item Otherwise $2 \leq k \leq |V|$. Build $K_k$ and output $\pair{G, K_k, \binom{k}{2}}$.
+\end{enumerate}
 
-\emph{Stages 1--3.} If $w$ is not a valid encoding, $w \notin \C{CLIQUE}$ and $f(w) \notin \C{LCS}$. If $k > |V|$, then $G$ does not have $k$ different vertices, so $w \notin \C{CLIQUE}$, and $f(w) \notin \C{LCS}$. If $k = 0$, the empty set is a $0$-clique. If $k = 1$ and $|V| \geq 1$, any single vertex is a $1$-clique. So in stage 3, $w \in \C{CLIQUE}$ and $f(w) \in \C{LCS}$.
+\emph{Why it works.} If $w$ is not a valid encoding, then $w \notin \C{CLIQUE}$ and $f(w) \notin \C{LCS}$. If $k > |V|$, then $G$ does not even have $k$ vertices, so $w \notin \C{CLIQUE}$ and $f(w) \notin \C{LCS}$. If $k = 0$, the empty set is a $0$-clique, and if $k = 1$, any single vertex is a $1$-clique ($G$ has one by stage 2). So in stage 3, $w \in \C{CLIQUE}$ and $f(w) \in \C{LCS}$. Now look at stage 4, where $2 \leq k \leq |V|$.
+\begin{itemize}
+\item Suppose $C$ is a $k$-clique in $G$. Let $E_1'$ be all the edges between vertices of $C$, and let $E_2'$ be all the edges of $K_k$. Both have $\binom{k}{2}$ edges. Since $k \geq 2$, every vertex of $C$ touches one of these edges, so $S_1$ is a complete graph on the $k$ vertices of $C$, and $S_2$ is $K_k$. Two complete graphs with the same number of vertices are isomorphic, so $f(w) \in \C{LCS}$.
+\item Suppose $f(w) \in \C{LCS}$, with edge sets $E_1' \subseteq E$ and $E_2'$ from $K_k$, each with $\binom{k}{2}$ edges, and $S_1$ isomorphic to $S_2$. $K_k$ has exactly $\binom{k}{2}$ edges, so $E_2'$ is all of them. Since $k \geq 2$, every vertex of $K_k$ touches an edge, so $S_2 = K_k$. Since $S_1$ is isomorphic to $K_k$, it has $k$ vertices and every two of them are joined by an edge of $E_1'$. These edges are in $G$, so the vertices of $S_1$ form a $k$-clique in $G$. So $w \in \C{CLIQUE}$.
+\end{itemize}
 
-\emph{Stage 4.} Now $2 \leq k \leq |V|$. Let $q = \binom{k}{2} \geq 1$.
-
-($\Rightarrow$) Suppose $C \subseteq V$ is a $k$-clique in $G$. Let $E_1'$ be the set of all $q$ edges between vertices of $C$, and let $E_2'$ be all $q$ edges of $K_k$. Since $k \geq 2$, every vertex of $C$ is an endpoint of some edge in $E_1'$, so $V_1' = C$ and $S_1 = (C, E_1')$ is a complete graph on $k$ vertices. In the same way $S_2 = K_k$. Any bijection between $C$ and the vertices of $K_k$ is an isomorphism, since both graphs have all possible edges. So $f(w) \in \C{LCS}$.
-
-($\Leftarrow$) Suppose $E_1' \subseteq E$ and $E_2' \subseteq E(K_k)$ have $q$ edges each and $S_1 \cong S_2$. $K_k$ has exactly $q$ edges, so $E_2'$ is all of $E(K_k)$. Since $k \geq 2$, every vertex of $K_k$ is an endpoint of some edge, so $S_2 = K_k$. An isomorphism $S_1 \to S_2$ is a bijection on vertices that maps edges to edges and non-edges to non-edges. So $S_1$ has exactly $k$ vertices, and every pair of them is joined by an edge of $E_1'$, since every pair of vertices of $K_k$ is joined. Since $E_1' \subseteq E$, the set $V_1'$ is a set of $k$ vertices of $G$ that are all pairwise adjacent in $G$, that is, a $k$-clique. So $w \in \C{CLIQUE}$.
-
-\emph{Running time.} Stage 2 compares $k$ with $|V|$, where $|V| \leq n$. In stage 4 we know $k \leq |V| \leq n$, so $K_k$ has at most $n$ vertices and fewer than $n^2$ edges, and we can write it down in $O(n^2 \log n)$ steps (the $\log n$ is for writing vertex names). The number $q = k(k-1)/2 < n^2$ takes one multiplication of $O(\log n)$-bit numbers. Copying $G$ takes $O(n)$ time. So $F$ runs in polynomial time and $\C{CLIQUE} \pmanyone \C{LCS}$. (Stage 2 matters here: $k$ is written in binary, so without it $K_k$ could have exponential size compared to $n$.)
+\emph{Running time.} Stage 2 compares $k$ with $|V|$, where $|V| \leq n$. In stage 4 we know $k \leq |V| \leq n$, so $K_k$ has at most $n$ vertices and fewer than $n^2$ edges, and writing it down takes $O(n^2 \log n)$ steps (the $\log n$ is for writing vertex names). Computing $\binom{k}{2}$ is one multiplication of small numbers, and copying $G$ takes $O(n)$ time. So $F$ runs in polynomial time and $\C{CLIQUE} \pmanyone \C{LCS}$. Stage 2 matters here. Since $k$ is written in binary, without stage 2 the graph $K_k$ could be exponentially bigger than the input.
 
 
 \begin{problem}
      Let $\C{DOUBLE-SAT} = \{\langle \phi \rangle | \phi \text{ has at least two satisfying assignments}\}$. Show that DOUBLE-SAT is NP-complete.
 \end{problem}
 
-Here $\phi$ is a Boolean formula, and an assignment gives a value to each variable that appears in $\phi$.
+\textbf{Proof.} Here $\phi$ is a Boolean formula, and an assignment gives a value to each variable that appears in $\phi$. We show $\C{DOUBLE-SAT}$ is in NP and that it is NP-hard.
 
-\textbf{DOUBLE-SAT is in NP.} The certificate is a pair of assignments. Let $V = $ ``On input $\pair{\pair{\phi}, (a_1, a_2)}$: 1. Check that $a_1$ and $a_2$ are assignments to the variables of $\phi$ and that they are different. If not, \emph{reject}. 2. Evaluate $\phi$ under $a_1$ and under $a_2$. If both make $\phi$ true, \emph{accept}. Otherwise, \emph{reject}.'' If $\phi$ has two different satisfying assignments, giving them as the certificate makes $V$ accept. If $V$ accepts for some certificate, then $a_1$ and $a_2$ are two different satisfying assignments of $\phi$. The certificate has one bit per variable for each assignment, so its length is $O(n)$. Checking that they differ takes $O(n)$ time, and evaluating $\phi$ under an assignment takes polynomial time (substitute the values and simplify from the innermost operators outward). So $V$ is a polynomial-time verifier, and $\C{DOUBLE-SAT} \in$ NP.
+\emph{DOUBLE-SAT is in NP.} The certificate is a pair of assignments $a_1, a_2$. Let $V$ be the machine that does the following on input $\pair{\pair{\phi}, (a_1, a_2)}$.
+\begin{enumerate}
+\item Check that $a_1$ and $a_2$ are assignments to the variables of $\phi$, and that they are different. If not, \emph{reject}.
+\item Evaluate $\phi$ under $a_1$ and under $a_2$. If both make $\phi$ true, \emph{accept}. Otherwise, \emph{reject}.
+\end{enumerate}
+If $\phi$ has two different satisfying assignments, giving them as the certificate makes $V$ accept. If $V$ accepts for some certificate, then $a_1$ and $a_2$ are two different satisfying assignments of $\phi$. The certificate has one bit per variable for each assignment, so its length is $O(n)$. Checking that $a_1$ and $a_2$ differ takes $O(n)$ time, and evaluating $\phi$ under an assignment takes polynomial time (plug in the values and simplify from the innermost operators outward). So $V$ is a polynomial-time verifier, and $\C{DOUBLE-SAT} \in$ NP.
 
-\textbf{DOUBLE-SAT is NP-hard.} $\C{SAT} = \{\pair{\phi} \mid \phi \mbox{ is a satisfiable Boolean formula}\}$ is NP-complete (Cook--Levin, Sipser Theorem 7.37). So by Theorem 7.36, it is enough to show $\C{SAT} \pmanyone \C{DOUBLE-SAT}$. The idea is to add a new variable that $\phi$ does not care about, so each satisfying assignment of $\phi$ turns into two.
+\emph{DOUBLE-SAT is NP-hard.} $\C{SAT} = \{\pair{\phi} \mid \phi \mbox{ is a satisfiable Boolean formula}\}$ is NP-complete (Cook--Levin, Sipser Theorem 7.37). So by Sipser Theorem 7.36, it is enough to show $\C{SAT} \pmanyone \C{DOUBLE-SAT}$. The idea is to add a new variable $x$ that $\phi$ does not care about. Then $x$ can be true or false, so each satisfying assignment of $\phi$ turns into two.
 
-Let $F = $ ``On input $w$: 1. If $w$ is not a valid encoding $\pair{\phi}$ of a Boolean formula, output $\pair{x \wedge \neg x}$. 2. Otherwise, let $x$ be a variable that does not appear in $\phi$. Output $\pair{\phi'}$, where $\phi' = \phi \wedge (x \vee \neg x)$.''
+Let $F$ be the machine that does the following on input $w$.
+\begin{enumerate}
+\item If $w$ is not a valid encoding $\pair{\phi}$ of a Boolean formula, output $\pair{x \wedge \neg x}$.
+\item Otherwise, pick a variable $x$ that does not appear in $\phi$. Output $\pair{\phi'}$, where $\phi' = \phi \wedge (x \vee \neg x)$.
+\end{enumerate}
 
-$x \wedge \neg x$ has no satisfying assignments, so it is not in $\C{DOUBLE-SAT}$, and an invalid $w$ is not in $\C{SAT}$. Now let $w = \pair{\phi}$. The variables of $\phi'$ are the variables of $\phi$ together with $x$, and $(x \vee \neg x)$ is always true. So an assignment $a$ to the variables of $\phi'$ satisfies $\phi'$ if and only if $a$ restricted to the variables of $\phi$ satisfies $\phi$.
+\emph{Why it works.} If $w$ is not a valid encoding, then $w \notin \C{SAT}$, and $x \wedge \neg x$ has no satisfying assignments, so it is not in $\C{DOUBLE-SAT}$. Otherwise $w = \pair{\phi}$. The part $(x \vee \neg x)$ is always true, so an assignment satisfies $\phi'$ exactly when its values for the variables of $\phi$ satisfy $\phi$.
+\begin{itemize}
+\item If $\phi$ is satisfiable, take a satisfying assignment $a$. Then $a$ with $x$ false and $a$ with $x$ true are two different assignments, and both satisfy $\phi'$. So $\phi' \in \C{DOUBLE-SAT}$.
+\item If $\phi'$ has at least two satisfying assignments, take one of them. Its values for the variables of $\phi$ satisfy $\phi$, so $\phi \in \C{SAT}$.
+\end{itemize}
+So $w \in \C{SAT}$ if and only if $f(w) \in \C{DOUBLE-SAT}$.
 
-($\Rightarrow$) If $\phi$ is satisfiable, take a satisfying assignment $a$. Then $a$ with $x = 0$ and $a$ with $x = 1$ are two different assignments to the variables of $\phi'$, and both satisfy $\phi'$. So $\phi' \in \C{DOUBLE-SAT}$.
-
-($\Leftarrow$) If $\phi'$ has at least two satisfying assignments, take one of them. Its restriction to the variables of $\phi$ satisfies $\phi$, so $\phi \in \C{SAT}$.
-
-So $w \in \C{SAT}$ if and only if $f(w) \in \C{DOUBLE-SAT}$. $F$ finds a new variable name by, for example, appending a symbol to the longest variable name in $\phi$, and then writes $\phi'$, which is only a constant number of symbols longer than $\phi$ plus twice the length of the new name. This takes polynomial time. So $\C{SAT} \pmanyone \C{DOUBLE-SAT}$. Since also $\C{DOUBLE-SAT} \in$ NP, $\C{DOUBLE-SAT}$ is NP-complete.
+\emph{Running time.} $F$ can find a new variable name by adding a symbol to the end of the longest variable name in $\phi$. Then it writes $\phi'$, which is only a few symbols longer than $\phi$. This takes polynomial time, so $\C{SAT} \pmanyone \C{DOUBLE-SAT}$. Since $\C{DOUBLE-SAT}$ is also in NP, it is NP-complete.
 
 \end{document}
-
-
-
