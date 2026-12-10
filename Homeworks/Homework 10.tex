@@ -62,15 +62,6 @@
 
 \vspace*{-0.25in}
 
-Throughout, numbers are written in binary, and ``polynomial time'' means polynomial in the length $n$ of the input string. We use these facts from Sipser Chapter 7.
-\begin{itemize}
-\item A language $A$ is in NP if and only if it has a polynomial-time verifier: a TM $V$ that runs in time polynomial in $|w|$ such that $w \in A$ if and only if $V$ accepts $\pair{w, c}$ for some certificate $c$ (Definitions 7.18 and 7.19). Since $V$ runs in polynomial time, it only reads a polynomial-length part of $c$, so we may assume $|c|$ is polynomial in $|w|$.
-\item $A \pmanyone B$ means there is a polynomial-time computable function $f$ such that for every string $w$, $w \in A$ if and only if $f(w) \in B$ (Definition 7.29).
-\item $B$ is NP-complete if $B \in$ NP and $A \pmanyone B$ for every $A \in$ NP (Definition 7.34). If $A$ is NP-complete, $B \in$ NP, and $A \pmanyone B$, then $B$ is NP-complete (Theorem 7.36).
-\end{itemize}
-Every reduction below first checks that its input is a valid encoding of an instance. If it is not, the input is not in the language we are reducing from, so the reduction outputs a fixed string that is not in the target language. Likewise every verifier rejects inputs that are not valid encodings.
-
-
 \begin{problem}
     Given a set $U$ and a subset of the power set of $U$, $S \subseteq \mathcal{P}(U)$, we are interested in determining if $S$ contains a partition of $U$, where a partition is a set $I, I \subseteq S$ such that every element of $U$ belongs to \emph{exactly} one set in $I$.
 
