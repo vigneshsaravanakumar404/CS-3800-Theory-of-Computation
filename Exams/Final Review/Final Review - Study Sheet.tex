@@ -1,0 +1,459 @@
+\documentclass[10pt]{article}
+
+\usepackage[margin=0.6in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{multicol}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage[compact]{titlesec}
+
+\titleformat*{\section}{\large\bfseries}
+\titleformat*{\subsection}{\normalsize\bfseries}
+\titlespacing*{\section}{0pt}{8pt}{3pt}
+\titlespacing*{\subsection}{0pt}{5pt}{2pt}
+
+\setlist{nosep,leftmargin=1.2em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt}
+\setlength{\columnsep}{0.25in}
+\setlength{\columnseprule}{0.4pt}
+\raggedcolumns
+
+\newcommand{\enc}[1]{\langle #1\rangle}
+\newcommand{\lang}[1]{\mathrm{#1}}
+\newcommand{\ATM}{A_{\mathrm{TM}}}
+\newcommand{\coATM}{\overline{A_{\mathrm{TM}}}}
+\newcommand{\HALT}{\mathrm{HALT}_{\mathrm{TM}}}
+\newcommand{\ETM}{E_{\mathrm{TM}}}
+\newcommand{\EQTM}{EQ_{\mathrm{TM}}}
+\newcommand{\lem}{\le_m}
+\newcommand{\lep}{\le_p}
+\newcommand{\fillin}{\underline{\hspace{0.9cm}}}
+\newcommand{\blank}{\sqcup}
+
+\begin{document}
+
+\begin{center}
+{\large\bfseries CS 3800 Final --- Study Sheet}\\[2pt]
+Vignesh Saravanakumar \qquad Fall 2026 \qquad (Sipser, 3rd ed.)
+\end{center}
+
+\begin{multicols}{2}
+
+%==========================================================
+\section*{0. Math prelims (quick)}
+
+\begin{itemize}
+\item Sets: $\cup,\cap,\setminus,\overline{A}$, $\mathcal{P}(A)$ has $2^{|A|}$ elements, $A\times B$. Set equality by double inclusion ($\subseteq$ both ways, element chasing).
+\item Functions: 1-1 ($f(a_1)=f(a_2)\Rightarrow a_1=a_2$), onto, bijection. Composition of 1-1 is 1-1. Pigeonhole: $|A|>|B|\Rightarrow$ no 1-1 $f:A\to B$.
+\item Proofs: direct, cases, contrapositive, contradiction ("assume FSOC"), induction.
+\item Strings: $\Sigma^*$, $|w|$, $\varepsilon$, $w^R$, concatenation. \textbf{String (shortlex) order}: by length, then dictionary order --- this is the order used for dovetailing over $s_1,s_2,\dots$
+\item Countable: $\Sigma^*$, the set of all TMs. Uncountable: set of all languages $\mathcal{P}(\Sigma^*)$ (diagonal argument). So some languages are not recognizable.
+\end{itemize}
+
+%==========================================================
+\section*{1. Regular languages}
+
+\subsection*{Definitions}
+\textbf{DFA} $M=(Q,\Sigma,\delta,q_0,F)$, $\delta:Q\times\Sigma\to Q$. Accepts $w=w_1\cdots w_n$ if $r_0=q_0$, $r_i=\delta(r_{i-1},w_i)$, $r_n\in F$. $L$ is \textbf{regular} if some DFA recognizes it.
+
+\textbf{NFA} $N=(Q,\Sigma,\delta,q_0,F)$, $\delta:Q\times\Sigma_\varepsilon\to\mathcal{P}(Q)$. Accepts if \emph{some} branch ends in $F$.
+
+\textbf{Regex}: $a$, $\varepsilon$, $\emptyset$, $R_1\cup R_2$, $R_1R_2$, $R^*$. Note $R\emptyset=\emptyset$, $\emptyset^*=\{\varepsilon\}$, $R^+=RR^*$.
+
+\textbf{Thm.} DFA $\equiv$ NFA $\equiv$ regex (all describe exactly the regular languages). Finite languages are regular.
+
+\subsection*{Constructions (know cold)}
+\begin{itemize}
+\item \textbf{Product} ($\cap$, $\cup$): $Q=Q_1\times Q_2$, $\delta((r,s),a)=(\delta_1(r,a),\delta_2(s,a))$, start $(q_1,q_2)$. $\cap$: $F=F_1\times F_2$. $\cup$: $F=(F_1\times Q_2)\cup(Q_1\times F_2)$.
+\item \textbf{Complement}: DFA only! Swap $F\leftrightarrow Q\setminus F$. (Swapping on an NFA is wrong.)
+\item \textbf{Union (NFA)}: new start, $\varepsilon$ to both old starts.
+\item \textbf{Concatenation}: $\varepsilon$ from each state of $F_1$ to $q_2$; $F=F_2$.
+\item \textbf{Star}: new \emph{accepting} start $q_s$, $\varepsilon$ from $q_s$ to $q_0$, $\varepsilon$ from each $f\in F$ back to $q_0$. (New state needed so $\varepsilon$ is accepted without letting extra strings in.)
+\item \textbf{Subset construction} (NFA$\to$DFA): $Q'=\mathcal{P}(Q)$, $q_0'=E(\{q_0\})$, $\delta'(R,a)=\bigcup_{r\in R}E(\delta(r,a))$, $F'=\{R: R\cap F\ne\emptyset\}$. $E(R)$ = $\varepsilon$-closure (everything reachable by $\varepsilon$ arrows, incl.\ $R$). Include $\emptyset$ as a trap. Only draw reachable subsets if allowed.
+\item \textbf{$\varepsilon$-removal} (no new states): $\delta'(q,a)=\bigcup_{p\in E(q)}\delta(p,a)$; $q\in F'$ iff $E(q)\cap F\ne\emptyset$.
+\item \textbf{Regex$\to$NFA}: induction --- base NFAs for $a,\varepsilon,\emptyset$, then the $\cup$, $\circ$, $*$ constructions.
+\item \textbf{NFA$\to$regex} (GNFA): add new start (with $\varepsilon$ in) and one new accept (with $\varepsilon$ from old accepts); rip out states one at a time: $R_{ij}\leftarrow R_{ij}\cup R_{ir}R_{rr}^*R_{rj}$. Stop with 2 states.
+\end{itemize}
+
+\subsection*{Designing / reading automata}
+\begin{itemize}
+\item \textbf{Describe $L(M)$}: give each state a meaning (``$q_i$ = sum so far $\equiv i \bmod 3$''), list paths to accept states, note self-loops that absorb prefixes/suffixes, write $L$ in set-builder form.
+\item \textbf{DFA design}: states = what you must remember (remainder mod $k$, parity, capped counter, ``seen pattern so far''), plus a trap state. Combine two conditions with a grid (product).
+\item \textbf{NFA design}: \emph{guess} where the pattern starts. Put a $\Sigma$ self-loop on the start state (on \emph{all} symbols) and on the accept state. ``$k$-th from the end'': guess, then chain of $k$ states.
+\item Divisibility: $30\nmid n \iff 2\nmid n$ \emph{or} $3\nmid n$ \emph{or} $5\nmid n$ $\Rightarrow$ $\varepsilon$-branch into cycles of length 2, 3, 5 (union).
+\end{itemize}
+
+\subsection*{Pumping lemma}
+\textbf{PL.} If $L$ is regular, there is $p$ (= number of DFA states) such that every $s\in L$ with $|s|\ge p$ splits as $s=xyz$ with (1) $xy^iz\in L$ for all $i\ge0$, (2) $|y|>0$, (3) $|xy|\le p$.
+
+\emph{Proof idea}: run on $s$ visits $p+1$ states in the first $p$ steps, so some state repeats (pigeonhole); $y$ = the loop.
+
+\textbf{Template (non-regularity).}
+\begin{quote}\small
+Assume FSOC $L$ is regular, so a DFA $M$ recognizes $L$. Let $p=|Q|$. Let $s=\fillin\in L$; $|s|\ge p$. By the PL, $s=xyz$ with $|y|>0$, $|xy|\le p$, and $xy^iz\in L$ for all $i\ge0$. Since $|xy|\le p$, $xy$ lies in the first block, so $x=0^a$, $y=0^k$, $z=0^{p-a-k}\fillin$ with $1\le k\le p$. Take $i=\fillin$: $xy^iz=\fillin$, which is not in $L$ because $\fillin$. Contradiction, so $L$ is not regular.
+\end{quote}
+
+\textbf{Good choices of $s$:}
+
+{\small
+\begin{tabular}{@{}lll@{}}
+$L$ & $s$ & pump \\ \hline
+$0^n1^n$ & $0^p1^p$ & $i=2$\\
+equal \#0, \#1 & $0^p1^p$, not $(01)^p$ & $i=2$\\
+$\#0=2\cdot\#1$ & $1^p0^{2p}$ & $i=2$\\
+$ww^R$ & $a^pbba^p$ & $i=2$\\
+$ww$ & $0^p10^p1$ & $i=2$\\
+$0^i1^j,\ i<j$ & $0^p1^{p+1}$ & $i=2$\\
+$0^i1^j,\ i>j$ & $0^{p+1}1^p$ & $i=0$\\
+$0^i1^j2^k,\ i+j=k$ & $0^p1^p2^{2p}$ & $i=0$ or 2\\
+$1^{n^2}$ & $1^{p^2}$ & $i=2$\\
+$0^{2^n}$ & $0^{2^p}$ & $i=2$\\
+$1^q$, $q$ prime & $1^q$, $q\ge p+2$ & $i=q+1$\\
+\end{tabular}}
+
+\begin{itemize}
+\item $1^{n^2}$: $p^2<p^2+k\le p^2+p<(p+1)^2$. Same squeeze for $0^{2^n}$: $2^p<2^p+k<2^{p+1}$.
+\item Primes: $|xy^{q+1}z|=q+qk=q(1+k)$, composite.
+\item \textbf{Closure trick}: if $L$ regular then $L\cap R$ (any regular $R$) and $\overline{L}$ are regular. E.g.\ $\{0^m1^n: m\ne n\}$: complement $\cap\,0^*1^*=\{0^n1^n\}$, not regular. (Or PL with $s=0^p1^{p+p!}$ and $i=1+p!/k$.)
+\item Lower bounds: if a DFA with $p$ states accepts some $|w|\ge p$, $L$ is infinite. $\{w:|w|=k\}$ needs $\ge k+1$ states.
+\end{itemize}
+
+%==========================================================
+\section*{2. Turing machines}
+
+\subsection*{Definitions}
+TM $=(Q,\Sigma,\Gamma,\delta,q_0,q_{acc},q_{rej})$, $\blank\in\Gamma$, $\Sigma\subseteq\Gamma\setminus\{\blank\}$, $\delta:Q\times\Gamma\to Q\times\Gamma\times\{L,R\}$. \textbf{Left-end rule}: moving L on cell 0 stays put (write and state change still happen).
+
+\textbf{Configuration} $u\,q\,v$: state $q$, tape $uv$, head on first symbol of $v$; $u,v\in\Gamma^*$ (not $\Sigma^*$). Start config $q_0w$. $C_1$ \emph{yields} $C_2$ if one step goes $C_1\to C_2$.
+
+Three outcomes: accept, reject, \textbf{loop}. $L(M)=\{w: M \text{ accepts } w\}$.
+\begin{itemize}
+\item \textbf{Recognizable} (r.e.): some TM $M$ with $L(M)=L$ (may loop on $w\notin L$).
+\item \textbf{Decidable}: some \emph{decider} (halts on every input) with $L(D)=L$.
+\item \textbf{Co-recognizable}: $\overline{L}$ is recognizable.
+\end{itemize}
+
+\textbf{High-level TM template.}
+\begin{quote}\small
+$M=$ ``On input $w$: 1. Scan; check the format (e.g.\ $w\in a^*b^*c^*$, exactly one \#). If not, \emph{reject}. 2. Repeat: cross off one \fillin\ and the matching \fillin\ (zig-zag, mark with $x$). If a match is missing, \emph{reject}. 3. When all \fillin\ are crossed off, check that nothing uncrossed remains; \emph{accept} iff so.''
+\end{quote}
+Low level: state diagram with labels $a\to b,R$; missing transitions go to $q_{rej}$; remember a symbol by branching into different states. Say what each state means.
+
+\subsection*{Variants (all equivalent to a 1-tape TM)}
+\begin{itemize}
+\item \textbf{$k$-tape}: $\delta:Q\times\Gamma^k\to Q\times\Gamma^k\times\{L,R,S\}^k$. Simulate on 1 tape: $\#w_1\#w_2\#\cdots\#$ with dotted symbols marking heads; each step = sweep to read dots, sweep to update; shift right to make room. Time $t(n)\to O(t^2(n))$.
+\item \textbf{Stay-put}: replace $S$ with R then L.
+\item \textbf{Doubly infinite tape}: (std simulates it) fold the tape onto two tracks, or shift when hitting the left marker. (It simulates std) put a marker at cell $-1$ and bounce right on it.
+\item \textbf{NTM}: $\delta:Q\times\Gamma\to\mathcal{P}(Q\times\Gamma\times\{L,R\})$. Accepts if \emph{some} branch accepts. Simulate with 3 tapes (input / simulation / address) doing \textbf{BFS} over the computation tree --- DFS could go down an infinite branch. Time $t(n)\to2^{O(t(n))}$. NTM decider: all branches halt.
+\item \textbf{Enumerator}: TM with printer. \textbf{$L$ recognizable $\iff$ some enumerator enumerates it.} ($\Leftarrow$) run $E$, accept if it prints $w$. ($\Rightarrow$) for $i=1,2,\dots$ run $M$ for $i$ steps on $s_1,\dots,s_i$, print accepted ones. \textbf{$L$ decidable $\iff$ enumerable in string order.}
+\item Not equivalent: a TM that only moves L4/R4 (only sees cells $0,4,8,\dots$; can't tell $00$ from $01$). Show non-equivalence by a language/behavior it can't handle.
+\item To show equivalence: simulate both directions; usually one direction is trivial.
+\end{itemize}
+
+\textbf{Church--Turing thesis}: ``algorithm'' $=$ TM decider. So high-level descriptions are fine; inputs are encoded as strings $\enc{M},\enc{G},\enc{M,w}$.
+
+%==========================================================
+\section*{3. Decidability}
+
+\subsection*{Decidable languages to cite}
+\begin{itemize}
+\item $A_{DFA}$, $A_{NFA}$ (convert), $A_{REX}$ (convert): simulate. Every regular language is decidable.
+\item $E_{DFA}$: mark start; repeatedly mark states with an arrow from a marked state; accept iff no accept state is marked.
+\item $EQ_{DFA}$: build $C$ with $L(C)=(L(A)\cap\overline{L(B)})\cup(\overline{L(A)}\cap L(B))$ (symmetric difference), run $E_{DFA}$ on $C$.
+\item $A_{LBA}$: an LBA (head never leaves the input) on $|w|=n$ has at most $q\,n\,g^n$ configs ($q=|Q|$, $g=|\Gamma|$). Simulate that many steps; if not halted it repeated a config, so it loops $\Rightarrow$ reject.
+\item $\{\enc{M,w,t}: M \text{ accepts } w \text{ within } t \text{ steps}\}$: simulate $t$ steps.
+\item $\{\enc{M,w,s}: M \text{ accepts } w \text{ using} < s \text{ cells}\}$: config counting with $s$ cells, as for LBAs.
+\item $\{\enc{M,w}: M \text{ moves left at some point on } w\}$: simulate $|w|+|Q|+1$ steps (after passing the input it reads only blanks, so a state repeats).
+\end{itemize}
+
+\subsection*{Closure properties}
+{\small
+\begin{tabular}{@{}l|cccccc@{}}
+ & Reg & Dec & Rec & coRec & P & NP\\ \hline
+$\cup$ & Y & Y & Y & Y & Y & Y\\
+$\cap$ & Y & Y & Y & Y & Y & Y\\
+complement & Y & Y & N & N & Y & ?\\
+$\setminus$ & Y & Y & N & N & Y & ?\\
+$\circ$ & Y & Y & Y & Y & Y & Y\\
+$*$ & Y & Y & Y & Y & Y & Y\\
+\end{tabular}}
+
+? = unknown (NP $=$ coNP is open). Rec is not closed under complement: $\ATM$ rec, $\coATM$ not.
+
+\textbf{How to prove each:}
+\begin{itemize}
+\item Decidable: run the deciders one after the other and combine answers; complement = flip; $\circ$ = try all $n+1$ splits $w=xy$; $*$ = try all ways to cut $w$.
+\item Recognizable $\cup$: \textbf{dovetail} (below). Running $M_1$ then $M_2$ \emph{fails} ($M_1$ may loop on $w\in L_2$).
+\item Recognizable $\cap$: run $M_1$, then $M_2$, accept if both accept (sequential is OK: for $w\in L_1\cap L_2$ both halt).
+\item Mixed (e.g.\ $L_1$ rec, $L_2$ co-rec): use the recognizer $M_2$ for $\overline{L_2}$.
+\item Rec $\setminus$ dec: run the decider for $L_2$ first (it halts), reject if accepts, else run recognizer for $L_1$.
+\end{itemize}
+
+\subsection*{Key theorems}
+\begin{itemize}
+\item Decidable $\Rightarrow$ recognizable and co-recognizable.
+\item \textbf{$L$ decidable $\iff$ $L$ recognizable and co-recognizable.} Run $M$ (for $L$) and $M'$ (for $\overline L$) alternately one step each; exactly one accepts. Accept if $M$ does, reject if $M'$ does.
+\item $\ATM=\{\enc{M,w}: M \text{ accepts } w\}$ is recognizable: universal TM $U$ simulates $M$ on $w$.
+\item \textbf{$\ATM$ is undecidable} (diagonalization). Assume $H$ decides $\ATM$. $D=$ ``On $\enc{M}$: run $H$ on $\enc{M,\enc{M}}$; output the opposite.'' Then $D(\enc{D})$ accepts $\iff$ $H$ rejects $\enc{D,\enc{D}}$ $\iff$ $D$ doesn't accept $\enc{D}$. Contradiction. Picture: table of $M_i$ vs $\enc{M_j}$; $D$ flips the diagonal so differs from every $M_i$.
+\item \textbf{$\coATM$ is not recognizable}: else $\ATM$ would be rec + co-rec, so decidable.
+\end{itemize}
+
+\subsection*{Template: decider (bounded simulation)}
+\begin{quote}\small
+$D=$ ``On input $\enc{M,w,\dots}$: 1. Check the encoding; if bad, reject. 2. Simulate $M$ on $w$ for \fillin\ steps (step bound $t$, or config count $q\,n\,g^n$). 3. If it accepted, accept; otherwise reject.''
+
+Proof: (i) $D$ always halts (every stage is finite). (ii) $w\in L\Rightarrow D$ accepts. (iii) $w\notin L\Rightarrow D$ rejects. (Equivalently: in $\Leftrightarrow$ accept, out $\Leftrightarrow$ reject.)
+\end{quote}
+If you can't bound the simulation, it's \emph{not} a decider (e.g.\ ``run $M$ on $w$ and check if config $c$ appears'' only recognizes).
+
+\subsection*{Template: dovetailing (recognizers)}
+\textbf{Union of recognizers:}
+\begin{quote}\small
+$M=$ ``On input $w$: for $i=1,2,3,\dots$: run $M_1$ on $w$ for $i$ steps; if it accepts, accept. Run $M_2$ on $w$ for $i$ steps; if it accepts, accept.''
+
+$\subseteq$: if $M$ accepts, some $M_j$ accepted $w$. $\supseteq$: if $w\in L_j$, $M_j$ accepts after $s$ steps, so $M$ accepts at round $i=s$. If $w\notin L_1\cup L_2$, $M$ loops (fine for a recognizer).
+\end{quote}
+\textbf{``$M$ accepts some string with property $P$'' (search):}
+\begin{quote}\small
+$R=$ ``On input $\enc{M}$: for $i=1,2,\dots$: for each of $s_1,\dots,s_i$ (string order) with property $P$, run $M$ on $s_j$ for $i$ steps; if any accepts, accept.''
+
+If $M$ accepts $s_k$ in $t$ steps, $R$ accepts by round $\max(k,t)$. Used for $\overline{\ETM}$, $\{M : |L(M)|\ge3\}$ (wait for 3 distinct accepted strings), ``accepts some string starting with 0''.
+\end{quote}
+
+%==========================================================
+\section*{4. Undecidability and reductions}
+
+\subsection*{Turing reduction (``use a decider as a subroutine'')}
+\textbf{Template: $L$ is undecidable.}
+\begin{quote}\small
+Assume FSOC $R$ decides $L$. We build $S$ deciding $\ATM$:
+
+$S=$ ``On input $\enc{M,w}$: 1. Construct $\enc{M'}$ where $M'=$ `On input $x$: [filter on $x$]; run $M$ on $w$; [accept/reject].' 2. Run $R$ on $\enc{M'}$ (do \emph{not} run $M'$). 3. Output $R$'s answer (or its opposite).''
+
+$S$ halts since building $\enc{M'}$ is finite and $R$ halts. $M$ accepts $w\Rightarrow L(M')=\fillin\Rightarrow\enc{M'}\in L\Rightarrow S$ accepts. $M$ doesn't accept $w\Rightarrow L(M')=\fillin\Rightarrow S$ rejects. So $S$ decides $\ATM$. Contradiction.
+\end{quote}
+Direction: \textbf{known-undecidable $\le$ new}. You build a decider for the \emph{old} problem using a decider for the \emph{new} one.
+
+\subsection*{Gadget machines}
+\begin{itemize}
+\item $M_{reject}$: rejects everything, $L=\emptyset$. $M_{accept}$: $L=\Sigma^*$. $M_{loop}$: loops on everything.
+\item $M^w_{picky}=$ ``On $x$: if $x\ne w$, reject; else run $M$ on $w$.'' $L=\{w\}$ or $\emptyset$.
+\item \textbf{Ignore input}: $M''_w=$ ``On $x$: run $M$ on $w$; if it accepts, accept.'' $L=\Sigma^*$ or $\emptyset$ (all-or-nothing).
+\item \textbf{Filter}: ``If $x=abc$, run $M$ on $w$; else reject.'' $L=\{abc\}$ or $\emptyset$.
+\item \textbf{Fixed set + one conditional}: ``If $x\in\{\#w,\#\#w\}$, accept; if $x=w$ run $M$ on $w$; else reject.'' $|L|=3$ or $2$.
+\item \textbf{Regular vs not}: ``If $x=0^n1^n$, accept; else run $M$ on $w$.'' $L=\Sigma^*$ (regular) or $\{0^n1^n\}$ (not).
+\item \textbf{Accept$\to$halt}: $M'=$ ``run $M$ on $x$; if accept, accept; if reject, \emph{loop}.'' Halts $\iff$ $M$ accepts ($\ATM\lem\HALT$).
+\item \textbf{Reverse languages} ($w$ and $w^R$): if $w=w^R$ query directly; else $M'_w$ accepts $w^R$ for free and runs $M$ on $w$ for $x=w$.
+\end{itemize}
+
+\subsection*{Classic undecidable results}
+\begin{itemize}
+\item $\HALT$: given decider $R$, decide $\ATM$: run $R$; if ``halts'', run $M$ on $w$ safely.
+\item $\ETM$: use $M^w_{picky}$, flip $R$'s answer.
+\item $\EQTM$: $\ETM$ reduces to it via $\enc{M}\mapsto\enc{M,M_{reject}}$.
+\item $\mathrm{REGULAR}_{TM}$: $0^n1^n$ gadget.
+\item $E_{LBA}$: $\mathit{Verify}_{M,w}$ = LBA accepting exactly the accepting computation histories $\#C_1\#C_2\#\cdots\#C_\ell\#$ of $M$ on $w$ (check start, each legal step, accept at end). $L=\emptyset\iff M$ doesn't accept $w$.
+\item \textbf{PCP} (dominoes, find a match top = bottom) is undecidable (proof omitted in class). A ``non-meta'' undecidable problem.
+\end{itemize}
+
+\subsection*{Mapping reductions}
+\textbf{Def.} $f:\Sigma^*\to\Sigma^*$ is \emph{computable} if some TM halts with $f(w)$ on its tape for every $w$. $A\lem B$ if there is a computable $f$ with
+\[ w\in A\iff f(w)\in B. \]
+\textbf{Theorems.} If $A\lem B$:
+\begin{itemize}
+\item $B$ decidable $\Rightarrow$ $A$ decidable; $B$ recognizable $\Rightarrow$ $A$ recognizable. ($M_A$: compute $f(w)$, run $M_B$.)
+\item $A$ undecidable $\Rightarrow$ $B$ undecidable; $A$ unrecognizable $\Rightarrow$ $B$ unrecognizable.
+\item $\overline{A}\lem\overline{B}$ (same $f$).
+\item Transitive (compose), reflexive (identity: $A\lem A$ always). Not symmetric.
+\item $L$ recognizable $\iff L\lem\ATM$ (via $w\mapsto\enc{M_L,w}$).
+\item $L$ decidable $\iff L\lem\{0^n1^n\}$ (map to $01$ or $0$ using the decider).
+\item Decidable $A\lem$ decidable $B$ unless $B=\emptyset$ (and $A\ne\emptyset$) or $B=\Sigma^*$ (and $A\ne\Sigma^*$).
+\item $A\lem B\Rightarrow A\le_T B$, not conversely: $\coATM\le_T\ATM$ (flip) but $\coATM\not\lem\ATM$. \textbf{Only $\lem$ proves unrecognizability.}
+\end{itemize}
+
+\textbf{Template: $A\lem B$.}
+\begin{quote}\small
+Let $F=$ ``On input $w$: 1. If $w$ is not of the form $\enc{M,w'}$, output a fixed string $y_{out}\notin B$. 2. Construct $\enc{M'}$ where $M'=$ `On input $x$: \fillin.' 3. Output $\enc{M'}$.''
+
+$F$ is computable: it only writes down a description, never runs $M$. Case 1: $\enc{M,w}\in A\Rightarrow L(M')=\fillin\Rightarrow\enc{M'}\in B$. Case 2: $\enc{M,w}\notin A\Rightarrow L(M')=\fillin\Rightarrow\enc{M'}\notin B$.
+\end{quote}
+
+\subsection*{Unrecognizability}
+\begin{itemize}
+\item (a) $L$ undecidable and $\overline{L}$ recognizable $\Rightarrow$ $L$ unrecognizable. (E.g.\ $\ETM$: $\overline{\ETM}$ rec by search-dovetailing.)
+\item (b) Show $\coATM\lem L$ (equivalently $\ATM\lem\overline L$).
+\item \textbf{Neither rec nor co-rec}: do both $\coATM\lem L$ and $\coATM\lem\overline L$. One $M'$ hits the target exactly when $M$ \emph{doesn't} accept $w$, the other exactly when it \emph{does}.
+\end{itemize}
+\textbf{$\EQTM$ is neither.} (1) $\coATM\lem\EQTM$: $\enc{M,w}\mapsto\enc{M''_w,M_{reject}}$ ($L(M''_w)=\emptyset$ iff $M$ doesn't accept). (2) $\coATM\lem\overline{\EQTM}$: $\enc{M,w}\mapsto\enc{M''_w,M_{accept}}$ ($L(M''_w)\ne\Sigma^*$ iff it's $\emptyset$ iff $M$ doesn't accept).
+
+\textbf{$L=\{\enc{M}:L(M)=\{X\}\}$ is neither} (HW9). $M_1=$ ``accept $X$; on other $x$ run $M$ on $w$'' ($L=\{X\}$ iff $M$ doesn't accept). $M_2=$ ``on $X$ run $M$ on $w$; reject others'' ($L=\{X\}$ iff $M$ accepts).
+
+\subsection*{Rice's theorem}
+If $P$ is a \textbf{nontrivial} property of the \textbf{language} of a TM ($L(M_1)=L(M_2)\Rightarrow$ same answer; some TM has it, some doesn't), then $\{\enc{M}: L(M)\in P\}$ is undecidable. \emph{Idea}: WLOG $\emptyset\notin P$; pick $T$ with $L(T)\in P$; $M'=$ ``on $x$: run $M$ on $w$; if it accepts, run $T$ on $x$.'' $L(M')=L(T)$ or $\emptyset$.
+Doesn't apply to properties of the \emph{machine} (number of states, ``moves left on $w$'', ``runs $t$ steps'') --- some of those are decidable. Rice wasn't named in lecture; on the exam write the explicit reduction.
+
+\subsection*{Where things live}
+{\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.56\columnwidth}>{\raggedright\arraybackslash}p{0.38\columnwidth}@{}}
+Language & Status\\ \hline
+Regular langs, $\{0^n1^n\}$, $A_{DFA}$, $E_{DFA}$, $EQ_{DFA}$, $A_{LBA}$, $\enc{M,w,t}$ step-bounded & decidable\\
+$\ATM$, $\HALT$, $\overline{\ETM}$, PCP, $\overline{E_{LBA}}$, $\{|L(M)|\ge3\}$, ``$M$ accepts some $0\cdots$'', ``reaches config $c$'' & recognizable, not decidable\\
+$\coATM$, $\overline{\HALT}$, $\ETM$, $E_{LBA}$ & co-rec, not rec\\
+$\EQTM$, $\mathrm{REGULAR}_{TM}$, $\{L(M)=\{X\}\}$, $\mathrm{TOTAL}_{TM}$, $\{L(M)\text{ infinite}\}$ & neither\\
+\end{tabular}}
+
+%==========================================================
+\section*{5. Complexity: P and NP}
+
+\subsection*{Time}
+\begin{itemize}
+\item Time complexity of a decider: $f(n)$ = max steps over inputs of length $n$ (worst case).
+\item $f\in O(g)$ if $\exists c,N$: $f(n)\le c\,g(n)$ for $n>N$ (upper bound). $3n^3+n\in O(n^3)\subseteq O(n^4)$; $2^n+n^2\in O(2^n)$, not $O(n^k)$.
+\item $\mathrm{TIME}(t)$, $\mathrm{P}=\bigcup_k\mathrm{TIME}(n^k)$. $\mathrm{NTIME}(t)$ (max steps on any branch = height of the tree), $\mathrm{NP}=\bigcup_k\mathrm{NTIME}(n^k)$.
+\item $\{0^k1^k\}$: cross off one 0 and one 1 per pass $\Rightarrow O(n^2)$; cross off every other 0 and 1, reject if parity of remaining count is odd $\Rightarrow\log n$ passes, $O(n\log n)$.
+\item Numbers are in \textbf{binary}: input size is $\log$ of the value. A loop up to $t$ or building $K_k$ can be exponential --- check sizes.
+\end{itemize}
+\textbf{Runtime analysis}: list stages; for each, (number of passes) $\times$ (cost per pass) in terms of $n$; sum; ``poly of poly is poly''.
+
+\subsection*{NP}
+\textbf{Verifier}: $A\in\mathrm{NP}\iff$ there is a poly-time $V$ with $A=\{w:\exists c,\ V \text{ accepts } \enc{w,c}\}$, $|c|$ polynomial in $|w|$. Equivalent to a poly-time NTM (guess $c$, then run $V$).
+
+\textbf{Template: $L\in$ NP.}
+\begin{quote}\small
+$N=$ ``On input $\enc{\dots}$: 1. Nondeterministically choose [certificate: subset / ordering of vertices / assignment] ($O(n)$). 2. Check [conditions] ($O(\cdot)$ each). 3. If all pass, accept; else reject.''
+
+(Verifier version: $V=$ ``On $\enc{w,c}$: check $c$ is a valid \fillin; check \fillin; accept iff all hold.'') Prove: $w\in L\Rightarrow$ some branch / some $c$ accepts; accepts $\Rightarrow w\in L$; each branch is poly time and $|c|$ is poly.
+\end{quote}
+Examples: HAMPATH (guess $m$ vertices, check no repeats, $v_1=s$, $v_m=t$, edges), CLIQUE (guess $k$ vertices, check all pairs; $O(n^4\log n)$), SUBSET-SUM (guess subset, add, compare), SAT (guess assignment, evaluate), HC (permutation + wraparound edge), DOUBLE-SAT (two \emph{different} satisfying assignments).
+
+\textbf{P vs NP}: $\mathrm{P}\subseteq\mathrm{NP}$ (every TM is an NTM). PATH $\in$ P (BFS). Open whether $\mathrm{P}=\mathrm{NP}$.
+
+\subsection*{Poly-time reductions and NP-completeness}
+$A\lep B$: poly-time computable $f$ with $w\in A\iff f(w)\in B$.
+\begin{itemize}
+\item $A\lep B$, $B\in\mathrm{P}\Rightarrow A\in\mathrm{P}$ ($|f(w)|$ is poly, poly of poly is poly). Same for NP. $\lep$ is transitive.
+\item \textbf{NP-complete}: (1) $B\in$ NP, (2) $A\lep B$ for every $A\in$ NP.
+\item $B$ NPC and $B\in$ P $\Rightarrow$ P $=$ NP.
+\item \textbf{$B$ NPC, $B\lep C$, $C\in$ NP $\Rightarrow$ $C$ NPC.}
+\end{itemize}
+
+\textbf{Cook--Levin: SAT is NP-complete.} SAT $\in$ NP (guess assignment). Hardness: for NTM $N$ deciding $A$ in $n^k$, build an $n^k\times n^k$ \textbf{tableau} (rows = configs $\#q_0w_1\cdots w_n\blank\cdots\#$). Variables $x_{i,j,s}$ = ``cell $[i,j]$ holds $s$'', $s\in C=Q\cup\Gamma\cup\{\#\}$.
+$\phi=\phi_{cell}\wedge\phi_{start}\wedge\phi_{move}\wedge\phi_{accept}$:
+\begin{itemize}
+\item $\phi_{cell}$: each cell has exactly one symbol: $\bigvee_s x_{i,j,s}\wedge\bigwedge_{s\ne t}(\overline{x_{i,j,s}}\vee\overline{x_{i,j,t}})$.
+\item $\phi_{start}$: row 1 is the start config. $\phi_{accept}$: $\bigvee_{i,j}x_{i,j,q_{acc}}$.
+\item $\phi_{move}$: every $2\times3$ window is legal.
+\item Size $O(n^{2k})$, so $f$ is poly time. $N$ accepts $w\iff\phi$ satisfiable.
+\end{itemize}
+
+\textbf{Template: $L$ is NP-complete.}
+\begin{quote}\small
+(1) $L\in$ NP (template above). (2) Pick known NPC $B$; show $B\lep L$:\\
+(a) Define $f$ (gadgets); bad encodings $\mapsto$ fixed no-instance. (b) $f$ runs in poly time (count nodes/edges/digits; watch binary numbers). (c) $w\in B\Rightarrow f(w)\in L$ (turn $B$'s certificate into $L$'s). (d) $f(w)\in L\Rightarrow w\in B$ (pull a certificate back; pigeonhole, no-carries). Conclude by the theorem.
+\end{quote}
+Direction: \textbf{known NPC $\lep$ new problem}. Reducing the new problem \emph{to} SAT only shows it's in NP.
+
+\subsection*{Reduction chain}
+{\small
+\begin{tabular}{@{}l@{}}
+every $A\in$ NP $\lep$ SAT (Cook--Levin)\\
+SAT $\lep$ 3SAT $\lep$ CLIQUE $\lep$ LCS (HW10)\\
+\qquad CLIQUE $\leftrightarrow$ INDEP-SET $\leftrightarrow$ VERTEX-COVER\\
+3SAT $\lep$ SUBSET-SUM $\lep$ INTPARTITION (HW10)\\
+3SAT $\lep$ HAMPATH $\lep$ HAMCYCLE $\lep$ TSP\\
+SAT $\lep$ DOUBLE-SAT (HW10)\\
+SETPARTITION $\lep$ SUBSET-SUM (HW10)\\
+\end{tabular}}
+
+\textbf{Known NP-complete}: SAT, 3SAT, CLIQUE, HAMPATH, HAMCYCLE, TSP, SUBSET-SUM, INTPARTITION, DOUBLE-SAT; also (Sipser) VERTEX-COVER, INDEP-SET, UHAMPATH. SETPARTITION and LCS: HW10 showed in NP / the reduction above only (SETPARTITION $\lep$ SS does \emph{not} show SETPARTITION is hard).
+
+\subsection*{The reductions}
+\textbf{SAT $\lep$ 3SAT.} Pad short clauses by repeating a literal: $a\to(a\vee a\vee a)$, $(a\vee b)\to(a\vee b\vee b)$. Split long clauses with bridge variables:
+\begin{align*}(a_1\vee\cdots\vee a_k)\to{}&(a_1\vee a_2\vee b_1)\wedge(\overline{b_1}\vee a_3\vee b_2)\\ &\wedge\cdots\wedge(\overline{b_{k-3}}\vee a_{k-1}\vee a_k).\end{align*}
+(Caveat: turning an arbitrary formula into CNF by distributing can blow up; Sipser instead makes the Cook--Levin formula 3CNF directly.)
+
+\textbf{3SAT $\lep$ CLIQUE.} $\phi$ with $k$ clauses $\mapsto\enc{G,k}$. One node per literal occurrence ($k$ triples). Edges between all nodes \emph{except} (a) same triple, (b) contradictory literals ($x_i$, $\overline{x_i}$). ($\Rightarrow$) pick one true literal per clause: different triples, not contradictory, so a $k$-clique. ($\Leftarrow$) no two clique nodes in one triple, so exactly one per triple (pigeonhole); set them true (consistent since no contradictory edges). $3k$ nodes, $O(k^2)$ edges.
+
+\textbf{3SAT $\lep$ SUBSET-SUM.} Variables $x_1..x_\ell$, clauses $c_1..c_k$. Decimal numbers with $\ell+k$ digits. $y_i$ ($x_i$ true) / $z_i$ ($x_i$ false): 1 in column $x_i$; 1 in column $c_j$ iff $x_i\in c_j$ (for $y_i$) / $\overline{x_i}\in c_j$ (for $z_i$). Slack $g_j,h_j$: 1 in column $c_j$. Target $t=1\cdots1\,3\cdots3$.
+
+Example $\phi=(x_1\vee x_2\vee\overline{x_3})\wedge(\overline{x_1}\vee x_2\vee x_3)$:
+
+{\small
+\begin{tabular}{@{}l|ccc|cc@{}}
+ & $x_1$ & $x_2$ & $x_3$ & $c_1$ & $c_2$\\ \hline
+$y_1$ & 1&0&0&1&0\\
+$z_1$ & 1&0&0&0&1\\
+$y_2$ & 0&1&0&1&1\\
+$z_2$ & 0&1&0&0&0\\
+$y_3$ & 0&0&1&0&1\\
+$z_3$ & 0&0&1&1&0\\
+$g_1,h_1$ & 0&0&0&1&0\\
+$g_2,h_2$ & 0&0&0&0&1\\ \hline
+$t$ & 1&1&1&3&3\\
+\end{tabular}}
+
+($\Rightarrow$) take $y_i$ or $z_i$ by the assignment; each clause column gets 1--3, top up with $g_j,h_j$ to 3. ($\Leftarrow$) \textbf{no carries} (each column has $\le5$ ones); $x_i$-column $=1$ forces exactly one of $y_i,z_i$; clause column $=3$ but slack gives $\le2$, so some chosen literal hits $c_j$. Table is $O((\ell+k)^2)$.
+
+\textbf{HAMPATH $\lep$ HAMCYCLE.} $\enc{G,s,t}\mapsto\enc{G'}$: add node $v$ and edges $t\to v$, $v\to s$. A Ham.\ cycle must pass $t\to v\to s$; delete $v$ to get the path.
+
+\textbf{HAMCYCLE $\lep$ TSP.} $\enc{G}\mapsto\enc{G',c,0}$: $G'$ complete; $c(e)=0$ if $e\in E$, else 1; budget $t=0$. A cost-0 tour uses only real edges. $O(n^2)$.
+
+\textbf{3SAT $\lep$ HAMPATH} (gadget idea). One diamond per variable, stacked from $s$ (top) to $t$ (bottom); each has a horizontal row of $3k+1$ nodes linked both ways (a pair of nodes per clause, separated by separator nodes). One extra node per clause. $x_j\in c_i$: detour left$\to$right from the pair in row $j$ through $c_i$; $\overline{x_j}\in c_i$: detour right$\to$left. Zig (L$\to$R) through diamond $j$ = $x_j$ true, zag = false. ($\Rightarrow$) assignment gives zig/zags, pick one true literal per clause and take its detour. ($\Leftarrow$) a Ham.\ path must return from a detour to the same row (else a separator is stranded), so it's a zig/zag per diamond; read off the assignment; each clause node was visited by a correctly-oriented detour.
+
+\textbf{HW10 reductions.}
+\begin{itemize}
+\item \textbf{SETPARTITION $\lep$ SS}: element $u_i$ $\leftrightarrow$ digit $i$ in base $b=m+2$ ($m=|S|$). $x_j=\sum_{u_i\in T_j}b^{i-1}$, $t=11\cdots1_b$. No carries, so sum $=t$ iff each element covered exactly once.
+\item \textbf{SS $\lep$ INTPARTITION}: $\sigma=\sum S$, $M=\sigma+1$; add $y=M+t$, $z=M+\sigma-t$. Each side must sum to $M+\sigma$; $y,z$ can't be together, so $z$'s side has exactly $t$ from $S$. Edge cases: $t>\sigma$ (output no-instance), $\sigma=2t$ ($y=z$ clash, output $\enc{S}$).
+\item \textbf{CLIQUE $\lep$ LCS}: $\enc{G,k}\mapsto\enc{G,K_k,\binom k2}$. A common subgraph with $\binom k2$ edges must be all of $K_k$. Handle $k\le1$ and $k>|V|$ separately ($k$ is binary; keep $K_k$ poly size).
+\item \textbf{SAT $\lep$ DOUBLE-SAT}: $\phi\mapsto\phi\wedge(x\vee\overline x)$, $x$ fresh; each satisfying assignment becomes two.
+\item (Sipser) $G$ has a $k$-clique $\iff$ $\overline G$ has an independent set of size $k$ $\iff$ $\overline G$ has a vertex cover of size $|V|-k$.
+\end{itemize}
+
+%==========================================================
+\section*{6. How to approach\dots}
+
+\textbf{``Is $L$ regular?''} Need only bounded memory? Build DFA/NFA (or regex / closure). Needs unbounded counting/matching ($0^n1^n$, $ww$, squares)? PL or closure trick.
+
+\textbf{``Decidable? Recognizable?''}
+\begin{enumerate}
+\item Can you bound the simulation (step count, finite configs, DFA/LBA)? $\Rightarrow$ decider (Section 3 template).
+\item Is $L$ ``there exists a witness / $M$ accepts something''? $\Rightarrow$ recognizable by dovetailing. Then undecidable by reduction from $\ATM$; complement is unrecognizable.
+\item ``$M$ accepts nothing / doesn't accept $w$''? $\Rightarrow$ co-rec; show unrecognizable.
+\item ``$L(M)$ equals / is finite / is regular / is total''? $\Rightarrow$ suspect neither: two $\lem$ reductions from $\coATM$.
+\item Property of the language and nontrivial $\Rightarrow$ undecidable (Rice idea). Property of the machine's behavior on a bounded run $\Rightarrow$ often decidable.
+\end{enumerate}
+
+\textbf{``Prove closure under op''}: regular $\to$ automaton construction + 5-tuple; decidable $\to$ run deciders, combine; recognizable $\to$ dovetail if any branch could loop; then argue $w\in L\Rightarrow$ accept and $w\notin L\Rightarrow$ reject/loop.
+
+\textbf{``Show TM variant equivalent''}: both directions of simulation; explain how one step of the simulated machine is carried out.
+
+\textbf{``Show $L\in$ P''}: give a deterministic algorithm, bound each stage polynomially.
+
+\textbf{``Show $L$ NP-complete''}: in NP + (known NPC) $\lep L$. Pick the source: formula-like $\to$ 3SAT/SAT; ``choose $k$ things pairwise compatible'' $\to$ CLIQUE; numbers $\to$ SUBSET-SUM; tours/orderings $\to$ HAMPATH/HAMCYCLE.
+
+%==========================================================
+\section*{7. Common mistakes (from my notes)}
+\begin{enumerate}
+\item \textbf{PL with $\{0^m1^n: m\ne n\}$ and $s=0^p1^{2p}$ fails}: $xy^2z=0^{p+k}1^{2p}$ is still in $L$ unless $k=p$. Use the closure trick or $0^p1^{p+p!}$.
+\item PL: $p=|Q|$ (not $|p|=Q$); $|y|>0$ (not $<0$); don't assume $|xy|=p$ --- $z$ keeps the leftover $0^{p-a-k}$.
+\item Pick the $i$ that actually breaks $L$: for $0^i1^j,\ i<j$, $i=0$ stays in $L$; pump up.
+\item TMs must \textbf{check the format first} ($a^*b^*c^*$ order, exactly one \#). Without it ``cab'' is accepted. Also let $q_0$ skip already-crossed $x$'s, and reject if a needed match is missing (e.g.\ no 1 left while 0s remain).
+\item Final step of a match-and-cross TM: leftover symbols $\Rightarrow$ reject, otherwise \emph{accept}.
+\item Configs use $\Gamma^*$; $k$-tape $\delta$ uses $\Gamma^k$ and $\{L,R\}^k$.
+\item NFA ``guess'' start state needs a self-loop on \emph{every} symbol.
+\item ``Run $M$ on $w$, then check'' is not a decider. Unbounded simulation $\Rightarrow$ recognizer at best.
+\item Recognizable union: don't run $M_1$ then $M_2$; dovetail.
+\item \textbf{Reduction direction}: to show $B$ hard, reduce the known-hard $A$ \emph{to} $B$ ($A\le B$). In proofs ``WTS $A$ decidable / $L(M_A)=A$'' --- keep letters straight.
+\item $\HALT$ is undecidable (and recognizable). $\ETM$ is co-rec, not rec; $\EQTM$ is neither.
+\item Only $\lem$ (not Turing reductions) carries unrecognizability.
+\item $A\lem A$ always (identity). Check whether your $f$ maps $L$ or $\overline L$ (HW9 P1 slip: mapped $\overline{\HALT}$).
+\item Mapping function must be total: send bad encodings to a fixed non-member.
+\item NTM time classes are NTIME, not TIME. PATH is in P.
+\item 3SAT literals include negations $\overline{x_i}$; CLIQUE needs $|K|=k$; 3SAT$\to$CLIQUE uses $k$ = number of clauses.
+\item Unions in conditions: $30\nmid n$ is an OR of three conditions.
+\item Subset construction: start is $E(\{q_0\})$; accepting subsets are those containing an NFA accept state.
+\end{enumerate}
+
+\end{multicols}
+\end{document}
