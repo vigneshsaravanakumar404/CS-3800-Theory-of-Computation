@@ -1,0 +1,128 @@
+\documentclass[12pt]{amsart}
+
+%Below are some necessary packages for your course.
+\usepackage{amsfonts,latexsym,amsthm,amssymb,amsmath,amscd,euscript}
+\usepackage{framed}
+\usepackage{fullpage}
+\usepackage{hyperref}
+    \hypersetup{colorlinks=true,citecolor=blue,urlcolor =black,linkbordercolor={1 0 0}}
+
+\newenvironment{statement}[1]{\smallskip\noindent\color[rgb]{0.00,0.00,0.00} {\bf #1.}}{}
+\allowdisplaybreaks[1]
+
+%Below are the theorem, definition, example, lemma, etc. body types.
+\newtheorem{theorem}{Theorem}
+\newtheorem*{proposition}{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{postulate}[theorem]{Postulate}
+\theoremstyle{definition}
+\newtheorem{defn}[theorem]{Definition}
+
+\newtheorem{problem}{Problem}
+\newtheorem{example}[theorem]{Example}
+
+\newtheorem{optionalproblem}[problem]{Optional Problem}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newtheorem*{notation}{Notation}
+\newtheorem*{note}{Note}
+
+% You can define new commands to make your life easier.
+\newcommand{\BR}{\mathbb R}
+\newcommand{\BC}{\mathbb C}
+\newcommand{\BF}{\mathbb F}
+\newcommand{\BQ}{\mathbb Q}
+\newcommand{\BZ}{\mathbb Z}
+\newcommand{\BN}{\mathbb N}
+
+% We can even define a new command for \newcommand!
+\newcommand{\nc}{\newcommand}
+
+% If you want a new function, use operatorname to define that function (don't use \text)
+\nc{\on}{\operatorname}
+\nc{\Spec}{\on{Spec}}
+
+\title{CS 3800: Theory of Computation, Homework 1} % IMPORTANT: Change the problemset number as needed.
+%\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\vspace*{-0.25in}
+
+\begin{problem}
+Prove that the sum of two integers is even if and only if both are even or both are odd.  (\emph{Hint: An integer $n$ is even if and only if it can be written as $n=2k$ for some other integer $k$.  An integer $n$ is odd if and only if it can be written as $n=2k+1$ for some other integer $k$.  })
+\end{problem}
+
+\begin{problem}
+Let $A,B,C$ be sets.  Show $A\cap(B\cup C) = (A \cap B) \cup (A \cap C)$ by direct proof.  (That is, show $x\in$LHS $\implies$ $x\in$RHS and $x\in$RHS $\implies$ $x\in$LHS.) 
+\end{problem}
+
+
+\begin{problem}
+Prove that the composition of one-to-one functions is one-to-one. That is, if $f \colon A \to B$ and $g \colon B \to C$ are one-to-one then $g \circ f \colon A \to C$ is one-to-one.  Give a counterexample to the converse. 
+\end{problem}
+
+\begin{problem}  
+Recall that $w^R$ is the string $w$ reversed.  Let  $\Sigma = \{A,B,\ldots,Z\}$.
+\begin{align*}
+ S_1 &= \{ w \in \Sigma^3 : \text{$w$ is 3 letter amino acid abbreviation} \} \\
+ S_2 &= \{ w \in \Sigma^* : \text{AS is a substring of $w$} \} \\
+ S_3 &= \{ w \in \Sigma^* : w = yy^R , y \in \{ A,S \}^*, |w| \leq 4 \}
+\end{align*}
+List the elements of $(S_1 \cup S_3) \setminus S_2$. \\
+(\emph{Note: In class, I used $|$ in the set builder notation. The colon $:$ is equivalent.})
+\end{problem}
+
+% \begin{problem}
+% Recall that $w^R$ is the string $w$ reversed.
+% Let  $\Sigma = \{A,B,C\}$
+% \begin{align*}
+%  S_1 &= \{ w \in \Sigma^* : \text{$w=yy^Ry$ where $y \in \Sigma^*$, $|w| \leq 9$ } \} \\
+%  S_2 &= \{ w \in \Sigma^* : \text{AB is a substring of $w$} \} 
+% \end{align*}
+% List the elements of $S_1 \cap S_2$.
+% \end{problem}
+
+\begin{problem}
+Let $\Sigma = \{ A,B,C \}$. List the elements of the set.
+\begin{align*}
+ S_1&= \{ w \in \Sigma^* : w \leq_{str} CB \text{ and }  AB \leq_{lex} w   \} \\
+ S_2 &= \{ w \in \Sigma^* : \text{AB is a substring of $w$} \} 
+\end{align*}
+List the elements of $S_1 \cap S_2$.
+\end{problem}
+
+
+% \begin{problem}
+%  Let $\Sigma = \{ 0, 1\}.$
+% Let
+% \[
+%  S = \{ w \in \Sigma^* : \text{$w = 1y1y^R$ where $|w| < 8$, $y$ is a binary encoding of a prime number.}\} 
+% \]
+% List the elements of $S$.
+% \end{problem}
+
+\begin{problem}  Count the strings.
+
+\begin{enumerate}
+    \item How many strings of length 5 in alphabet $\{0,1\}$ contain the substring $01$ but not the substring $11$. 
+    \item How many strings of length 5 in alphabet $\{0,1\}$ contain the substring $11$ but not the substring $01$. 
+    \item How many strings of length 5 in alphabet $\{0,1\}$ contain the substring $11$ but not the substring $00$. 
+\end{enumerate}
+
+\end{problem}
+
+
+% \begin{problem}
+% Let $A$ and $B$ be boolean variables where $A,B \in \{T,F\}$. Use a truth table to prove $\neg (A \vee B) = (\neg A) \land (\neg B)$.
+% \end{problem}
+
+
+
+
+\end{document}

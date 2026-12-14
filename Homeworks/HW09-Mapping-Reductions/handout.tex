@@ -1,0 +1,117 @@
+\documentclass[12pt]{amsart}
+
+%Below are some necessary packages for your course.
+\usepackage{amsfonts,latexsym,amsthm,amssymb,amsmath,amscd,euscript}
+\usepackage{framed}
+\usepackage{fullpage}
+\usepackage{hyperref}
+    \hypersetup{colorlinks=true,citecolor=blue,urlcolor =black,linkbordercolor={1 0 0}}
+
+    
+\usepackage{tikz}
+\usetikzlibrary{automata,positioning}
+
+\newenvironment{statement}[1]{\smallskip\noindent\color[rgb]{0.00,0.00,0.00} {\bf #1.}}{}
+\allowdisplaybreaks[1]
+
+%Below are the theorem, definition, example, lemma, etc. body types.
+\newtheorem{theorem}{Theorem}
+\newtheorem*{proposition}{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{postulate}[theorem]{Postulate}
+\theoremstyle{definition}
+\newtheorem{defn}[theorem]{Definition}
+
+\newtheorem{problem}{Problem}
+\newtheorem{example}[theorem]{Example}
+
+\newtheorem{optionalproblem}[problem]{Optional Problem}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newtheorem*{notation}{Notation}
+\newtheorem*{note}{Note}
+
+% You can define new commands to make your life easier.
+\newcommand{\BR}{\mathbb R}
+\newcommand{\BC}{\mathbb C}
+\newcommand{\BF}{\mathbb F}
+\newcommand{\BQ}{\mathbb Q}
+\newcommand{\BZ}{\mathbb Z}
+\newcommand{\BN}{\mathbb N}
+\newcommand{\blank}{\textvisiblespace}
+\newcommand{\pair}[1]{\ensuremath{\mathopen{\langle}#1\mathclose{\rangle}}}
+
+% We can even define a new command for \newcommand!
+\newcommand{\nc}{\newcommand}
+
+% If you want a new function, use operatorname to define that function (don't use \text)
+\nc{\on}{\operatorname}
+\nc{\Spec}{\on{Spec}}
+
+\title{CS 3800: Theory of Computation, Homework 9} % IMPORTANT: Change the problemset number as needed.
+%\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\vspace*{-0.25in}
+
+
+
+
+% \begin{problem}
+% Prove that
+% \[
+% L = \{\pair{M, w, s} \mid M \mbox{ is a valid Turing machine that accepts input } w \mbox{ and uses fewer than } s \mbox{ tape cells.} \}
+% \]
+% is decidable.
+% \end{problem}
+
+% \begin{problem}
+%     Prove that
+% $E_{TM} = \{\pair{M} \mid L(M) =  \emptyset \}$
+% is undecidable and unrecognizable. Hint to show unrecognizable you can show that it is undecidable and that its complement is recognizable. 
+% \end{problem}
+
+
+\begin{problem}    
+Consider language $L = \{\pair{M} \mid M  \mbox{ loops on at least } 2 \mbox{ inputs }\}$.  Prove $\overline{HALT_{TM}} \leq_m L$.
+\end{problem}
+
+\begin{problem}
+Consider language $L = \{\pair{M} \mid |L(M)| \geq 3 \}$. Prove $A_{TM} \leq_m L$.    
+\end{problem}
+
+\begin{problem}
+Consider language $L = \{\pair{M} \mid |L(M)| \geq 3 \}.$  Prove ${L}  \leq_m A_{TM}$.   
+\end{problem}
+
+\begin{problem}
+Prove that
+
+\vspace{4mm}
+
+$L = \{\pair{M} \mid L(M) =  \{ \mbox{ `X' }\}  \mbox{ } \}$
+
+\vspace{4mm}
+
+is unrecognizable and its complement is unrecognizable. Hint: Do two reductions. 
+
+    
+\end{problem}
+
+
+\begin{problem}
+    Show $\C{A_{TM}} \leq_m \C{REGULAR_{TM}} = \{ \pair{M} :\ $L(M)$ \text{ is regular} \}$. Conclude $\C{REGULAR_{TM}}$ is undecidable.
+\end{problem}
+
+
+\begin{problem}
+    Let $A$ and $B$ be two decidable languages.  Is it always the case that $A \leq_m B$?  If yes, prove it.  If not, give all counterexamples.
+\end{problem}
+
+\end{document}

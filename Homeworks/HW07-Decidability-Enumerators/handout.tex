@@ -1,0 +1,94 @@
+\documentclass[12pt]{amsart}
+
+%Below are some necessary packages for your course.
+\usepackage{amsfonts,latexsym,amsthm,amssymb,amsmath,amscd,euscript}
+\usepackage{framed}
+\usepackage{fullpage}
+\usepackage{hyperref}
+    \hypersetup{colorlinks=true,citecolor=blue,urlcolor =black,linkbordercolor={1 0 0}}
+
+    
+\usepackage{tikz}
+\usetikzlibrary{automata,positioning}
+
+\newenvironment{statement}[1]{\smallskip\noindent\color[rgb]{0.00,0.00,0.00} {\bf #1.}}{}
+\allowdisplaybreaks[1]
+
+%Below are the theorem, definition, example, lemma, etc. body types.
+\newtheorem{theorem}{Theorem}
+\newtheorem*{proposition}{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{postulate}[theorem]{Postulate}
+\theoremstyle{definition}
+\newtheorem{defn}[theorem]{Definition}
+
+\newtheorem{problem}{Problem}
+\newtheorem{example}[theorem]{Example}
+
+\newtheorem{optionalproblem}[problem]{Optional Problem}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newtheorem*{notation}{Notation}
+\newtheorem*{note}{Note}
+
+% You can define new commands to make your life easier.
+\newcommand{\BR}{\mathbb R}
+\newcommand{\BC}{\mathbb C}
+\newcommand{\BF}{\mathbb F}
+\newcommand{\BQ}{\mathbb Q}
+\newcommand{\BZ}{\mathbb Z}
+\newcommand{\BN}{\mathbb N}
+\newcommand{\blank}{\textvisiblespace}
+
+% We can even define a new command for \newcommand!
+\newcommand{\nc}{\newcommand}
+
+% If you want a new function, use operatorname to define that function (don't use \text)
+\nc{\on}{\operatorname}
+\nc{\Spec}{\on{Spec}}
+
+\title{CS 3800: Theory of Computation, Homework 7} % IMPORTANT: Change the problemset number as needed.
+%\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\vspace*{-0.25in}
+
+\begin{problem}
+Write an enumerator for $\{ 0^n1^n : n \geq 0 \}$.  (Take care the language is not regular; the states cannot count to $n$ for arbitrary $n$.)
+\end{problem}
+
+\begin{problem}
+We proved in class a language is recognizable if and only if it can be recursively enumerated.  
+Prove that a language is decidable \emph{if and only if} it can enumerated in string order.
+\end{problem}
+
+\begin{problem}
+Let $L_1$ and $L_2$ be decidable languages and define $L_3$ as the set difference of the two. 
+$L_3 = L_1 \setminus L_2$. Prove that $L_3$ is decidable. Does this change if $L_1$ is recognizable, and not decidable? What if $L_2$ is recognizable, and not decidable?
+\end{problem}
+
+
+\begin{problem}
+Denote the compliment $\overline{L} = \Sigma^* \setminus L$. 
+Prove that if $L_1$ and $L_2$ are decidable then $L_1 \circ \overline{L_2} $ is decidable. 
+\end{problem} 
+
+\begin{problem}
+    
+Let $M_2$ be the machine that decides the language $L_2$. Further, let $R_1$, and $R_3$ be the machines that recognize languages $L_1$, and $L_3$ respectively. Prove that $(L_1 \setminus L_2) \cup L_3$ is recognizable.
+\end{problem}
+
+
+\begin{problem}
+Define 
+$L_1 = \{\pair{M, w} \mid M  \mbox{ rejects } w \mbox{ but accepts } w^R\}$. Show that $L_1$ is recognizable.
+\end{problem}
+
+
+\end{document}

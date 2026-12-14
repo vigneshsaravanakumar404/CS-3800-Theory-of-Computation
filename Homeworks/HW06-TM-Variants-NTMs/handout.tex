@@ -1,0 +1,107 @@
+\documentclass[12pt]{amsart}
+
+%Below are some necessary packages for your course.
+\usepackage{amsfonts,latexsym,amsthm,amssymb,amsmath,amscd,euscript}
+\usepackage{framed}
+\usepackage{fullpage}
+\usepackage{hyperref}
+    \hypersetup{colorlinks=true,citecolor=blue,urlcolor =black,linkbordercolor={1 0 0}}
+
+    
+\usepackage{tikz}
+\usetikzlibrary{automata,positioning}
+
+\newenvironment{statement}[1]{\smallskip\noindent\color[rgb]{0.00,0.00,0.00} {\bf #1.}}{}
+\allowdisplaybreaks[1]
+
+%Below are the theorem, definition, example, lemma, etc. body types.
+\newtheorem{theorem}{Theorem}
+\newtheorem*{proposition}{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{postulate}[theorem]{Postulate}
+\theoremstyle{definition}
+\newtheorem{defn}[theorem]{Definition}
+
+\newtheorem{problem}{Problem}
+\newtheorem{example}[theorem]{Example}
+
+\newtheorem{optionalproblem}[problem]{Optional Problem}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newtheorem*{notation}{Notation}
+\newtheorem*{note}{Note}
+
+% You can define new commands to make your life easier.
+\newcommand{\BR}{\mathbb R}
+\newcommand{\BC}{\mathbb C}
+\newcommand{\BF}{\mathbb F}
+\newcommand{\BQ}{\mathbb Q}
+\newcommand{\BZ}{\mathbb Z}
+\newcommand{\BN}{\mathbb N}
+\newcommand{\blank}{\textvisiblespace}
+
+% We can even define a new command for \newcommand!
+\newcommand{\nc}{\newcommand}
+
+% If you want a new function, use operatorname to define that function (don't use \text)
+\nc{\on}{\operatorname}
+\nc{\Spec}{\on{Spec}}
+
+\title{CS 3800: Theory of Computation, Homework 6} % IMPORTANT: Change the problemset number as needed.
+%\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\vspace*{-0.25in}
+
+\begin{problem}
+Prove that if a language L is regular then it is Turing recognizable.  That is, prove that DFA can be converted into a TM. 
+\end{problem}
+
+
+% \begin{problem}
+% Write an enumerator for $\{ 0^n1^n : n \geq 0 \}$.  (Take care the language is not regular; the states cannot count to $n$ for arbitrary $n$.)
+% \end{problem}
+
+% \begin{problem}
+% We proved in class a language is recognizable if and only if it can be recursively enumerated.  
+% Prove that a language is decidable \emph{if and only if} it can enumerated in string order.
+% \end{problem}
+
+\begin{problem}
+Let $G=(V,E)$ be a graph.  A \emph{path} from $a$ to $b$ where $a,b \in V$ is a list $(v_1,\ldots,v_k)$ where $a=v_1$ and $b=v_k$ and $(v_i,v_{i+1}) \in E$ for $1 \leq i \leq k-1$.  Define an NTM for 
+\[
+ L = \{ \langle G= ( V,E ),a,b \rangle : a,b \in V, \text{ and  $G$ has a path from $a$ to $b$}  \}.
+\]
+\end{problem}
+
+\begin{problem}
+Let $G=(V,E)$ be a graph.  A \emph{Hamiltonian circuit} is a path $(v_1,\ldots,v_k)$ where $v_1 = v_k$, i.e. (a loop) and where the path contains every vertex in $V$ and which does not repeat before the last vertex.  Write an NTM which recognizes if $G$ has a Hamiltonian circuit. 
+\end{problem}
+
+\begin{problem}
+Let $G=(V,E)$ be a graph.  An \emph{Eulerian circuit} is a path $(v_1,\ldots,v_k)$ where $v_1 = v_k$, i.e. (a loop) and where the path uses every \emph{edge} in $E$ exactly once.  Write an NTM which recognizes if $G$ has a Eulerian circuit. 
+\end{problem}
+
+\begin{problem}
+    Give the low-level description of an NTM for 
+    \[
+    L =  \{ !w\#x : w, x \in \{0,1\}^* \text{ and $x$ is a substring of $w$ }\}.
+    \]
+\end{problem}
+
+\begin{problem}
+    Give a high-level description of an NTM for 
+    \begin{align*}
+        L &=  \{ x_1\#x_2\#\ldots\#x_k\#\#t : x_1,\ldots,x_k,t \in \{0,1\}^* \text{ and $x_1,\ldots,x_k,t$ are binary } \\
+        &\quad\quad\text{ encodings of positive integers such that the sum of \textit{some subset} of the $x_i$ sum to $t$ }\}.    
+    \end{align*}
+For example, $1\#4\#2\#\#3 \in L$ since $\{1,2\} \subset \{1,4,2\}$ and $1+2 = 3$.
+\end{problem}
+
+\end{document}

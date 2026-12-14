@@ -1,0 +1,223 @@
+\documentclass[12pt]{amsart}
+
+%Below are some necessary packages for your course.
+\usepackage{amsfonts,latexsym,amsthm,amssymb,amsmath,amscd,euscript}
+\usepackage{framed}
+\usepackage{fullpage}
+\usepackage{hyperref}
+    \hypersetup{colorlinks=true,citecolor=blue,urlcolor =black,linkbordercolor={1 0 0}}
+
+    
+\usepackage{tikz}
+\usetikzlibrary{automata,positioning}
+
+\newenvironment{statement}[1]{\smallskip\noindent\color[rgb]{0.00,0.00,0.00} {\bf #1.}}{}
+\allowdisplaybreaks[1]
+
+%Below are the theorem, definition, example, lemma, etc. body types.
+\newtheorem{theorem}{Theorem}
+\newtheorem*{proposition}{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{postulate}[theorem]{Postulate}
+\theoremstyle{definition}
+\newtheorem{defn}[theorem]{Definition}
+
+\newtheorem{problem}{Problem}
+\newtheorem{example}[theorem]{Example}
+
+\newtheorem{optionalproblem}[problem]{Optional Problem}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newtheorem*{notation}{Notation}
+\newtheorem*{note}{Note}
+
+% You can define new commands to make your life easier.
+\newcommand{\BR}{\mathbb R}
+\newcommand{\BC}{\mathbb C}
+\newcommand{\BF}{\mathbb F}
+\newcommand{\BQ}{\mathbb Q}
+\newcommand{\BZ}{\mathbb Z}
+\newcommand{\BN}{\mathbb N}
+\newcommand{\blank}{\textvisiblespace}
+\newcommand{\pair}[1]{\ensuremath{\mathopen{\langle}#1\mathclose{\rangle}}}
+\newcommand{\C}[1]{\ensuremath{\mathord{\rm #1}}}
+\newcommand{\manyone}{\ensuremath{\leq_m}}
+\newcommand{\pmanyone}{\ensuremath{\leq_m^p}}
+% We can even define a new command for \newcommand!
+\newcommand{\nc}{\newcommand}
+
+% If you want a new function, use operatorname to define that function (don't use \text)
+\nc{\on}{\operatorname}
+\nc{\Spec}{\on{Spec}}
+
+\title{CS 3800: Theory of Computation, Homework 10} % IMPORTANT: Change the problemset number as needed.
+%\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\vspace*{-0.25in}
+
+
+
+% \begin{problem}
+%     Show that $P$ is closed under union.
+% \end{problem}
+
+
+\begin{problem}
+    Given a set $U$ and a subset of the power set of $U$, $S \subseteq \mathcal{P}(U)$, we are interested in determining if $S$ contains a partition of $U$, where a partition is a set $I, I \subseteq S$ such that every element of $U$ belongs to \emph{exactly} one set in $I$.
+    
+    \vspace{2mm}
+    
+    $\C{SETPARTITION} = \{\pair{U, S} \mid S \subseteq \mathcal{P}(U) \mbox{ and } S \mbox{ contains a partition of } U\}$
+
+    Prove $\C{SETPARTITION}$ is in NP.
+
+\end{problem}
+
+    
+
+
+\begin{problem}
+    
+    Let $\C{INTPARTITION} = \{ \pair{S} \mid S \mbox{ is a set of non-negative integers, and } \exists A, \exists B \mbox{ where } A \subseteq S, B \subseteq S, A \cap B = \emptyset,  A \cup B = S \mbox{ and } \forall a \in A, \forall b \in B, \Sigma a = \Sigma b\}.$ 
+    
+    \vspace{2mm}
+    
+    Here the problem is, can we partition the set $S$ into two distinct pieces, where the sum of all elements in the two sets are equal?
+    
+    \vspace{2mm}
+    
+    Prove that $\C{INTPARTITION}$ is in NP.
+    
+    
+    
+
+\end{problem}
+
+\begin{problem}
+    A Hamiltonian Cycle is a simple path beginning and ending at the same vertex that visits every node exactly once. Remember that in a simple path repeated edges are not allowed. 
+    
+    %\vspace{2mm}
+    
+   % $\C{DHC} = \{\pair{D} \mid D \mbox{ is a directed graph that contains a Hamiltonian Cycle }\}$
+    
+    \vspace{2mm}
+    
+    $\C{HC} = \{\pair{G} \mid G  \mbox { is a undirected graph that contains a Hamiltonian Cycle }\}$
+    
+        
+    Prove that $\C{HC}$ is in NP.
+\end{problem}
+
+
+% \begin{problem}
+%     In a graph, $G = (V, E)$, two nodes are allowed to marry if they are not connected by an edge, this marriage joins the two nodes into one new node with edges from both nodes. 
+     
+%      \vspace{2mm}
+     
+%     Specifically, given $u,v \in V$ and $(u,v) \notin E$, marry$(G, u, v)$ creates a new graph $G' = (V', E')$, where $V' = V \setminus \{u, v\} \cup \{w\}$ and $E' = E \setminus \{(u, x_i) \mid \forall x_i \in V\} \setminus \{(v, x_i) \mid \forall x_i \in V\} \cup \{(w, z_i) \mid \forall z_i \in \{ (\C{neighborhood}(u) \cup \C{neighborhood}(v)\}$.
+        
+%      \vspace{2mm}
+     
+%     The following figure shows two consecutive marriages in a graph.
+    
+%     \begin{figure}[h!]
+%     \centering
+     
+%         \includegraphics[width=0.75\textwidth]{graphmarry.pdf}   
+     
+%     \end{figure}
+    
+%     $\C{Graph Marriage Equality} = $ 
+    
+%     $\{\pair{G, H} \mid  \exists \mbox{ a series of marriages which transform }$ $G  \mbox{ into } G', \mbox{ where } G'  \mbox{ is isomorphic to } H \}$
+    
+%     \vspace{3mm}
+    
+%     Prove that $\C{Graph Marriage Equality}$ is NP-complete. 
+    
+%     (Hint: You can do a reduction from 3-COLOR.)
+    
+% \end{problem}
+    
+\begin{problem}
+    Given a set $U$ and a subset of the power set of $U$, $S \subseteq \mathcal{P}(U)$, we are interested in determining if $S$ contains a partition of $U$, where a partition is a set $I, I \subseteq S$ such that every element of $U$ belongs to \emph{exactly} one set in $I$.
+    
+    \vspace{2mm}
+    
+    $\C{SETPARTITION} = \{\pair{U, S} \mid S \subseteq \mathcal{P}(U) \mbox{ and } S \mbox{ contains a partition of } U\}$
+    
+    \vspace{2mm}
+    
+    Let $\C{SUBSETSUM} = \{ \pair{S, t} \mid S \mbox{ is a set of non-negative integers, } \\ t \mbox{ is a non-negative integer, and } \exists I, I \subseteq S \mbox{ where }  \Sigma_{i \in I} i = t \}.$ 
+    
+    \vspace{2mm}
+    
+    Prove that $\C{SETPARTITION}  \pmanyone \C{SUBSETSUM}$.
+    
+    (Hint: The idea for the reduction is similar to a bit map, but you won't use base 10 numbers, you will use a large enough base so that each element in $U$ has its own position.) 
+\end{problem}
+
+
+\begin{problem}
+    
+    % Let $\C{INTPARTITION} = \{ \pair{S} \mid S \mbox{ is a set of non-negative integers, and } \exists A, B \subseteq S, A \cap B = \emptyset,  A \cup B = S \mbox{ and } \Sigma_{a \in A} a = \Sigma_{b \in B} b\}.$ 
+    
+    % \vspace{2mm}
+    
+    % Here the problem is, can we partition the set $S$ into two distinct pieces, where the sum of all elements in the two sets are equal?
+    
+    % \vspace{2mm}
+    
+    Prove that $\C{INTPARTITION}$ is NP-complete.  (Hint to show completeness, show $\C{SUBSETSUM}  \pmanyone \C{INTPARTITION}$.)
+    
+    
+    
+
+\end{problem}
+
+
+% \begin{problem}
+%     A Hamiltonian Cycle is a simple path beginning and ending at the same vertex that visits every node exactly once. Remember that in a simple path repeated edges are not allowed. 
+    
+%     \vspace{2mm}
+    
+%     $\C{DHC} = \{\pair{D} \mid D \mbox{ is a directed graph that contains a Hamiltonian Cycle }\}$
+    
+%     \vspace{2mm}
+    
+%     $\C{HC} = \{\pair{G} \mid G  \mbox { is a undirected graph that contains a Hamiltonian Cycle }\}$
+    
+%     \vspace{2mm}
+    
+%     Prove that $\C{DHC} \pmanyone \C{HC}$
+    
+%     \vspace{2mm}
+    
+%     (Hint, for every node, $v_i$, in the directed graph $D$ replace it with three nodes, $in_i, mid_i, out_i$,  in the new undirected graph, $G$. Add edges $(in_i, mid_i)$ and $(mid_i, out_i)$ to G. Now for every edge, $(u, v)$, in $D$ add and edge from $(out_u, in_v)$ to $G$.)
+% \end{problem}
+
+
+
+\begin{problem}
+    $\C{LCS}  = \{\pair{G_1, G_2, k} \mid \exists E_1' \subseteq E_1 \mbox{ and } \exists E_2' \subseteq E_2 \mbox{ with}$ $V_1', V_2'$  the corresponding vertices from these edges respectively.
+$ |E_1'| = |E_2'| = k \mbox{ and let } S_1 = (V_1', E_1') \mbox{, }S_2 = (V_2', E_2') \mbox{ and } S_1 \mbox{isomorphic to} S_2.  \}$
+
+
+\vspace{3mm}
+
+Prove that $\C{CLIQUE} \pmanyone \C{LCS}$
+\end{problem}
+
+
+\begin{problem}
+     Let $\C{DOUBLE-SAT} = \{\langle \phi \rangle | \phi \text{ has at least two satisfying assignments}\}$. Show that DOUBLE-SAT is NP-complete.
+\end{problem}
+
+\end{document}

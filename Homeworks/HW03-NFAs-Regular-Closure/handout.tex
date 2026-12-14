@@ -1,0 +1,143 @@
+\documentclass[12pt]{amsart}
+
+%Below are some necessary packages for your course.
+\usepackage{amsfonts,latexsym,amsthm,amssymb,amsmath,amscd,euscript}
+\usepackage{framed}
+\usepackage{fullpage}
+\usepackage{hyperref}
+    \hypersetup{colorlinks=true,citecolor=blue,urlcolor =black,linkbordercolor={1 0 0}}
+
+    
+\usepackage{tikz}
+\usetikzlibrary{automata,positioning}
+
+\newenvironment{statement}[1]{\smallskip\noindent\color[rgb]{0.00,0.00,0.00} {\bf #1.}}{}
+\allowdisplaybreaks[1]
+
+%Below are the theorem, definition, example, lemma, etc. body types.
+\newtheorem{theorem}{Theorem}
+\newtheorem*{proposition}{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{postulate}[theorem]{Postulate}
+\theoremstyle{definition}
+\newtheorem{defn}[theorem]{Definition}
+
+\newtheorem{problem}{Problem}
+\newtheorem{example}[theorem]{Example}
+
+\newtheorem{optionalproblem}[problem]{Optional Problem}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newtheorem*{notation}{Notation}
+\newtheorem*{note}{Note}
+
+% You can define new commands to make your life easier.
+\newcommand{\BR}{\mathbb R}
+\newcommand{\BC}{\mathbb C}
+\newcommand{\BF}{\mathbb F}
+\newcommand{\BQ}{\mathbb Q}
+\newcommand{\BZ}{\mathbb Z}
+\newcommand{\BN}{\mathbb N}
+
+% We can even define a new command for \newcommand!
+\newcommand{\nc}{\newcommand}
+
+% If you want a new function, use operatorname to define that function (don't use \text)
+\nc{\on}{\operatorname}
+\nc{\Spec}{\on{Spec}}
+
+\title{CS 3800: Theory of Computation, Homework 3} % IMPORTANT: Change the problemset number as needed.
+%\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\vspace*{-0.25in}
+
+
+\begin{problem}  
+Given an NFA $N$, define an NFA $N'$ with the same set of states but without $\epsilon$ transitions such that $L(N') = L(N)$.  (Hint: In class we used the convention that we take $\epsilon$ moves after using the arrow labeled with an element of $\Sigma$.  For this problem, it is easier to take the reverse convention and always use $\epsilon$ first.)
+\end{problem}
+
+
+
+\begin{problem}
+Find an NFA for $L = \{ w \in \{ 0,1 \}^* : |w|\text{ is not divisible by 30} \}$ which has 12 or fewer states.  (\emph{Hint: Factor 30 into prime factors and rephrase the condition in terms of divisibility by primes.})
+\end{problem}
+
+\begin{problem}
+Find an NFA for 
+\[
+L = \{ w \in \{a,b,c,d\}^* : w\text{ contains the substring ``cab'' or ``dad'' and later the substring ``abba'' }\}. \] 
+\end{problem}
+
+
+\begin{problem}
+Find an NFA for 
+\[
+L = \{ w \in \{0,1\}^* : w\text{ contains at least two occurrences of 00 separated by an even number of symbols }\}. \] 
+\end{problem}
+
+% \begin{problem}
+% Find an NFA for 
+% \[
+%     L = \{ w \in \{a,b\}^* : \text{ there is exactly one occurrence of the substring abb} \}.
+% \]
+% (\emph{Note all DFAs are NFAs, so a DFA is okay here.})
+% \end{problem}
+
+\begin{problem}  
+We prove all finite languages $|L| < \infty$ are regular in two steps.
+\begin{enumerate}
+    \item[a)] Let $L_w = \{w\}$ be a singleton language.  That is a language which accepts just one input $w = w_1 \ldots w_k$ where $w_i \in \Sigma$.  Show $L_w$ is regular by finding $M_w$ such that $L(M_w) = L_w$.
+    \item[b)] Use the theorem we proved in class, that the union of regular languages is regular, to prove that any finite language, i.e. $|L| < \infty$, is regular.  (Hint: Induction.)
+\end{enumerate}
+\end{problem}
+
+
+
+\begin{problem}
+Convert the following NFA to a DFA. Let $\Sigma = \{a,b,c\}$.
+\[
+\begin{tikzpicture}[shorten >=1pt,node distance=2cm,on grid]
+  \node[state,initial,accepting]   (q_0) {$q_0$};
+  \node[state](q_1) [right=of q_0] {$q_1$};
+
+  \path[->] (q_0) edge [bend left]             node [above]  {a,b} (q_1)
+                  edge [loop above]            node [above] {a,c} ()
+            (q_1) edge [bend left]             node [above] {a,c} (q_0)
+                  edge [loop above]            node [above] {a,b} ();
+\end{tikzpicture}
+\]
+\end{problem}
+
+
+\begin{problem}
+Convert the following NFA to a DFA. Let $\Sigma = \{0,1\}$.
+\[
+\begin{tikzpicture}[shorten >=1pt,node distance=2cm,on grid]
+  \node[state,initial]   (q_0) {$q_0$};
+  \node[state,accepting] (q_1) [below right=of q_0] {$q_1$};
+  \node[state,accepting] (q_2) [above right=of q_1] {$q_2$};
+
+  \path[->] (q_0) edge              node [below left]  {1} (q_1)
+                  edge              node [below]  {$\epsilon$} (q_2)
+            (q_1) edge              node [below right]   {0,1} (q_2)
+                  edge [loop below] node [below]  {0} ()
+            (q_2) edge [bend right] node [above] {0} (q_0);
+\end{tikzpicture}
+\]
+\end{problem}
+
+\begin{problem}
+    For a language $L$ recall $L^* = \{w_1 \ldots w_k : k \geq 0, w_i \in L \}$.  Note $\epsilon \in L^*$.  Prove that if $L$ is regular than $L^*$ is as well.  (\emph{Hint: Assume a DFA for $L$ and use it to define an NFA for $L^*$}.)  
+\end{problem}
+
+
+
+
+\end{document}

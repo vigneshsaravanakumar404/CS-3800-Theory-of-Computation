@@ -1,0 +1,171 @@
+\documentclass[12pt]{amsart}
+
+%Below are some necessary packages for your course.
+\usepackage{amsfonts,latexsym,amsthm,amssymb,amsmath,amscd,euscript}
+\usepackage{framed}
+\usepackage{fullpage}
+\usepackage{hyperref}
+    \hypersetup{colorlinks=true,citecolor=blue,urlcolor =black,linkbordercolor={1 0 0}}
+
+    
+\usepackage{tikz}
+\usetikzlibrary{automata,positioning}
+
+\newenvironment{statement}[1]{\smallskip\noindent\color[rgb]{0.00,0.00,0.00} {\bf #1.}}{}
+\allowdisplaybreaks[1]
+
+%Below are the theorem, definition, example, lemma, etc. body types.
+\newtheorem{theorem}{Theorem}
+\newtheorem*{proposition}{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{postulate}[theorem]{Postulate}
+\theoremstyle{definition}
+\newtheorem{defn}[theorem]{Definition}
+
+\newtheorem{problem}{Problem}
+\newtheorem{example}[theorem]{Example}
+
+\newtheorem{optionalproblem}[problem]{Optional Problem}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newtheorem*{notation}{Notation}
+\newtheorem*{note}{Note}
+
+% You can define new commands to make your life easier.
+\newcommand{\BR}{\mathbb R}
+\newcommand{\BC}{\mathbb C}
+\newcommand{\BF}{\mathbb F}
+\newcommand{\BQ}{\mathbb Q}
+\newcommand{\BZ}{\mathbb Z}
+\newcommand{\BN}{\mathbb N}
+
+% We can even define a new command for \newcommand!
+\newcommand{\nc}{\newcommand}
+
+% If you want a new function, use operatorname to define that function (don't use \text)
+\nc{\on}{\operatorname}
+\nc{\Spec}{\on{Spec}}
+
+\title{CS 3800: Theory of Computation, Homework 2} % IMPORTANT: Change the problemset number as needed.
+%\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\vspace*{-0.25in}
+
+\begin{problem}
+Describe $L(M)$ where $M$ is described by the diagram below:
+\[
+\begin{tikzpicture}[shorten >=1pt,node distance=2cm,on grid]
+  \node[state,initial]   (q_0) {$q_0$};
+  \node[state,accepting] (q_1) [right=of q_0] {$q_1$};
+  \node[state](q_2) [right=of q_1] {$q_2$};
+
+  \path[->] (q_0) edge              node [above]  {1} (q_1)
+                  edge [loop above] node          {0} ()
+            (q_1) edge [loop above] node          {1} ()
+                  edge [bend left]  node [above]  {0} (q_2)
+            (q_2) edge [bend left]  node [below]  {0} (q_1)
+                  edge [loop above] node          {1}  ();
+%\path[->] (q_0) edge              node [above]  {1} (q_1)
+%                  edge [loop above] node          {0} ()
+%                  edge [bend left]  node [above]  {1} (q_2)
+%                  edge [bend right] node [below]  {0} (q_2)
+%            (q_2) edge [bend right] node [above]  {1} (q_0);
+\end{tikzpicture}
+\]
+You do not need to give a formal proof, but justify your answer by explaining the meaning of each state.
+\end{problem}
+
+\begin{problem}  
+Let $\Sigma = \{0,1,2,3\}$. Give a DFA $M$ such that 
+\[ 
+    L(M) = \{ w \in \Sigma^* : \text{ the sum of the digits in $w$ is divisible by 4 } \}
+\]
+\end{problem}
+
+\begin{problem}  
+Let $\Sigma = \{0,1\}$. Give a DFA $M$ such that 
+\[ 
+    L(M) = \{ w \in \Sigma^* : \text{ either $w$ starts with a 1 and has even length or starts with 0 and has odd length } \}
+\]
+\end{problem}
+
+
+\begin{problem}  
+Prove that the intersection of two regular languages is regular.  That is, given $L_1 = L(M_1)$ and $L_2 = L(M_2)$ construct $M$ such that $L(M) = L_1 \cap L_2$.
+\end{problem}
+
+\begin{problem}  
+Let $\Sigma = \{0,1\}$. Give a DFA $M$ such that 
+\[ 
+    L(M) = \{ w \in \Sigma^* : \text{ $w$ has an even number of 0s and exactly 1 or 2 1s } \}
+\]
+\end{problem}
+
+
+\begin{problem}
+Let
+\[ \Sigma = \left  \{ 
+\left[ \begin{array}{c} 0 \\ 0 \end{array} \right],
+\left[ \begin{array}{c} 0 \\ 1 \end{array} \right],
+\left[ \begin{array}{c} 1 \\ 0 \end{array} \right],
+\left[ \begin{array}{c} 1 \\ 1 \end{array} \right]
+\right\}
+\]
+When given a string $w \in \Sigma^*$ consider the top row as a number written in
+binary and consider the bottom row a second number written in binary. 
+So for example the string 
+\[ 
+w = \left[ \begin{array}{c} 1 \\ 0 \end{array} \right]\left[ \begin{array}{c} 0 \\ 1 \end{array} \right] \left[ \begin{array}{c}
+1 \\ 0 \end{array} \right]
+\]
+represents the number 5 on top and 2 on the bottom. Set 
+\[
+    L = \{w \mid w \in \Sigma^* \mbox{ and the top binary number in } w \mbox{ is
+greater than the bottom number in } w \} 
+\]
+Give a DFA $M$ such that $L(M) = L$.
+\end{problem}
+
+
+\begin{problem}
+    For a string $w = w_1w_2 \ldots w_n$, the string written bitwise doubled, denoted
+$w^{B2}$, is the string $w_1w_1w_2w_2 \ldots w_nw_n$. Eg, $w = 0101$, $w^{B2} =
+00110011$.
+Give an NFA for language
+\[
+    L = \{x \mid x = (w_1)^{B2}01(w_2)^{B2}, w_1,w_2 \in \{0,1\}^* \}
+\]
+\end{problem}
+
+
+\begin{problem}
+Let $\Sigma = \{ 0 \}$. Describe $L(N)$ where $N$ is the NFA described by the diagram below:
+\[
+\begin{tikzpicture}[shorten >=1pt,node distance=2cm,on grid]
+  \node[state,initial,accepting]   (q_0) {$q_0$};
+  \node[state] (q_1) [above right=of q_0] {$q_1$};
+  \node[state](q_2) [below right=of q_0] {$q_2$};
+  \node[state](q_3) [above right=of q_2] {$q_3$};
+
+  \path[->] (q_0) edge [bend left]             node [above]  {0} (q_1)
+                  edge             node [below]  {0} (q_2)
+            (q_1) edge              node [below]          {0} (q_0)
+            (q_2) edge              node [below]  {0} (q_3)
+            (q_3) edge   node [above] {0} (q_0);
+%\path[->] (q_0) edge              node [above]  {1} (q_1)
+%                  edge [loop above] node          {0} ()
+%                  edge [bend left]  node [above]  {1} (q_2)
+%                  edge [bend right] node [below]  {0} (q_2)
+%            (q_2) edge [bend right] node [above]  {1} (q_0);
+\end{tikzpicture}
+\]
+\end{problem}
+
+\end{document}

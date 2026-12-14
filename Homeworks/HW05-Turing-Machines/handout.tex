@@ -1,0 +1,140 @@
+\documentclass[12pt]{amsart}
+
+%Below are some necessary packages for your course.
+\usepackage{amsfonts,latexsym,amsthm,amssymb,amsmath,amscd,euscript}
+\usepackage{framed}
+\usepackage{fullpage}
+\usepackage{hyperref}
+    \hypersetup{colorlinks=true,citecolor=blue,urlcolor =black,linkbordercolor={1 0 0}}
+
+    
+\usepackage{tikz}
+\usetikzlibrary{automata,positioning}
+
+\newenvironment{statement}[1]{\smallskip\noindent\color[rgb]{0.00,0.00,0.00} {\bf #1.}}{}
+\allowdisplaybreaks[1]
+
+%Below are the theorem, definition, example, lemma, etc. body types.
+\newtheorem{theorem}{Theorem}
+\newtheorem*{proposition}{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{postulate}[theorem]{Postulate}
+\theoremstyle{definition}
+\newtheorem{defn}[theorem]{Definition}
+
+\newtheorem{problem}{Problem}
+\newtheorem{example}[theorem]{Example}
+
+\newtheorem{optionalproblem}[problem]{Optional Problem}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newtheorem*{notation}{Notation}
+\newtheorem*{note}{Note}
+
+% You can define new commands to make your life easier.
+\newcommand{\BR}{\mathbb R}
+\newcommand{\BC}{\mathbb C}
+\newcommand{\BF}{\mathbb F}
+\newcommand{\BQ}{\mathbb Q}
+\newcommand{\BZ}{\mathbb Z}
+\newcommand{\BN}{\mathbb N}
+
+% We can even define a new command for \newcommand!
+\newcommand{\nc}{\newcommand}
+
+% If you want a new function, use operatorname to define that function (don't use \text)
+\nc{\on}{\operatorname}
+\nc{\Spec}{\on{Spec}}
+
+\title{CS 3800: Theory of Computation, Homework 5} % IMPORTANT: Change the problemset number as needed.
+%\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\vspace*{-0.25in}
+
+
+\begin{problem}
+Write a Turing machine (high level pseudo code, i.e. informal description) to decide the following language:
+$$L = \{w\#w^R  \mid  w \in \{0,1\}^* \}$$
+\end{problem}
+
+
+\begin{problem}
+Write a Turing machine (low level, all states, transitions, etc, i.e. formal description) to decide the following language:
+$$L = \{w\#w^R  \mid  w \in \{0,1\}^* \}$$
+
+\end{problem}
+
+\begin{problem}
+Write a Turing machine (high level pseudo code, i.e. informal description) to decide the following language:
+\[
+L = \{ 0^i1^j : i < j \}.
+\]
+\end{problem}
+
+% \begin{problem}
+% Write a Turing machine (high level pseudo code, i.e. informal description) to decide the following language:
+% $$L = \{w\#w\#w \mid   w \in \{0,1\}^* \}$$
+% %(\emph{Hint: Define the tape alphabet to include the symbols $\not 0$ and $\not 1$} such that $\Gamma = \{0,1,\blank,\not0,\not1\}$ This will allow you to cross off 0s and 1s but still read what was there.)
+% \end{problem}
+
+\begin{problem}
+Write a Turing machine, high level pseudo code, i.e. informal description) to decide the following language.  (You may use a variant with any number of tapes.)
+$$L = \{w\#w^R\#w \mid   w \in \{0,1\}^* \}$$
+%(\emph{Hint: Define the tape alphabet to include the symbols $\not 0$ and $\not 1$} such that $\Gamma = \{0,1,\blank,\not0,\not1\}$ This will allow you to cross off 0s and 1s but still read what was there.)
+\end{problem}
+
+
+
+\begin{problem}
+Write a Turing machine (low level, all states, transitions, etc) to decide the following language. (You may use a variant with any number of tapes.)
+\[
+S = \left\{ w \in \{a, b, c\}^*  \middle|\; \substack{ 
+i \mbox{ is the number of } a\mbox{'s in the string,} j \mbox{ is the number of } b\mbox{'s in the string}\\ 
+ k \mbox{ is the number of } c\mbox{'s in the string and } k > i+j
+} \right\}
+\]
+
+
+
+\end{problem}
+
+
+\begin{problem}
+Consider a new Turing machine that instead moving left one cell we can only move left 4 cells, similarly instead of moving right one cell we can only move right 4 cells. So now  $\delta$ is defined,
+\[
+\delta : Q \times \Gamma \rightarrow Q \times \Gamma \times \{L4, R4 \}
+\]
+where $L4$ moves 4 cells to the left and $R4$ moves to the right 4 cells.
+
+Prove that this is not equivalent to the standard Turing machine.
+\end{problem}
+
+
+
+
+
+\begin{problem}
+A \textbf{Turing machine with doubly infinite tape} is similar to an ordinary Turing machine, but its tape is infinite to the left as well as to the right. The tape is initially filled with blanks except for the portion that contains the input. Computation is defined as usual except that the head never encounters an end to the tape as it moves leftward. Show that any language a standard turning machine recognizes, this type of Turing machine recognizes as well.  That is, show a standard TM can be simulated by doubly infinite tape TM.
+\end{problem}
+
+\begin{optionalproblem}
+Show that a TM with doubly infinite tape is equivalent to a standard TM.  The problem above shows one direction, now also show that any doubly infinite tape TM can be simulated by a standard TM. 
+\end{optionalproblem}
+
+
+\begin{optionalproblem}
+Consider a new Turing machine that instead of just moving left and right can also jump to the 5th tape cell in any given transition. So now  $\delta$ is defined,
+\[
+\delta : Q \times \Gamma \rightarrow Q \times \Gamma \times \{L, R, J5 \}
+\]
+where $J5$ moves the head to the 5th tape cell.
+Prove that this is equivalent to the standard Turing machine.
+\end{optionalproblem}
+\end{document}
