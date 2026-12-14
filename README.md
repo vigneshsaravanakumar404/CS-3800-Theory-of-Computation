@@ -35,7 +35,8 @@
 
 | Folder | Contents |
 | :----- | :------- |
-| [Syllabus/](Syllabus/) | Syllabus (redacted staff contacts) and the textbook |
+| [Syllabus/](Syllabus/) | Syllabus (staff contacts redacted) |
+| [Textbook/](Textbook/) | Sipser, 3rd edition (PDF) |
 | [Lectures/](Lectures/) | Lecture slides 1-16, an in-class video and a lecture-notes transcription from Canvas |
 | [Notes/](Notes/) | My final review notes and study sheet, plus a classmate's handwritten review notes |
 | [Homeworks/](Homeworks/) | HW01-HW10: my LaTeX write-ups, handouts and official solutions |
