@@ -21,7 +21,7 @@
 | **Instructor**              | Robin Walters |
 | **Grade Earned**            | [In progress](GRADES.md) |
 | **Languages / Tools**       | LaTeX (proof write-ups), Overleaf |
-| **Textbook**                | Sipser, *Introduction to the Theory of Computation*, 3rd ed. ([Syllabus/](Syllabus/)) |
+| **Textbook**                | Sipser, *Introduction to the Theory of Computation*, 3rd ed. ([Textbook/](Textbook/)) |
 
 ## ✨ Highlights
 
