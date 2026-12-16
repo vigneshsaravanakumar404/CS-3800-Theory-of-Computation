@@ -653,6 +653,7 @@ D halts because [each stage is bounded].</pre>
 <li><b>Choose the gadget so the two cases split L:</b> if M accepts w, ⟨M′⟩ ∈ L, and if not, ⟨M′⟩ ∉ L. If it's backwards, flip R's answer.</li>
 <li><b>S only writes M′ down and runs R.</b> It never runs M′. Say why S halts.</li>
 <li><b>Check both cases.</b> This only shows undecidable, not unrecognizable.</li>
+<li><b>Every line must be there:</b> suppose D; A on ⟨M, w⟩; build P; run D and say what A outputs; halts case; loops case (each ending in "A accepts / rejects"); why A halts; contradiction. See the Memorize box.</li>
 </ol>
 <pre>Suppose R decides L. S = "On ⟨M, w⟩:
   1. Construct M′ = "On x: [gadget]."
