@@ -583,6 +583,13 @@ L̄ = M accepts at least one string starting with 0   (+ garbage)</pre>
     Run M for i steps on each of s1, ..., si.
     If M accepted two different strings in this round, accept.</pre>
 <p>Correctness, concretely: if M accepts s<sub>j</sub> in t<sub>1</sub> steps and s<sub>k</sub> in t<sub>2</sub> steps (j ≠ k), both show up in round max(j, k, t<sub>1</sub>, t<sub>2</sub>).</p></div>
+
+<div class="mi"><div class="mh"><span>7</span>"Co-recognizable, so not recognizable"</div>
+<p>I said that if the complement of L is recognizable, then L is co-recognizable, so L is not recognizable. The last step is wrong. Every decidable language is both recognizable and co-recognizable. To show L is not recognizable you need two facts:</p>
+<pre>1. L̄ is recognizable   (so L is co-recognizable)
+2. L is undecidable
+If L were also recognizable, it would be decidable. Contradiction.</pre>
+<p>That's why the complement of A<sub>TM</sub> is not recognizable: A<sub>TM</sub> is recognizable <b>and</b> undecidable.</p></div>
 </div></section>
 
 <section class="band practice" id="practice"><div class="wrap read">
