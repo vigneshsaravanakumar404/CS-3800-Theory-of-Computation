@@ -950,6 +950,8 @@ If ⟨M, w⟩ ∉ <span class="ov">A</span><sub>TM</sub>, M accepts w, so M′ a
 <tr><td>L(M) finite</td><td>L(M) infinite</td></tr>
 </table></div></li>
 <li><b>Recognizable = a yes is confirmed after finitely many steps.</b> One accepted string: yes. "Every string accepted": no, that's infinitely many yeses.</li>
+<li><b>Reject is confirmable, loop is not.</b> When M rejects it halts, and you see it. "Doesn't accept" includes looping, so it isn't confirmable.</li>
+<li><b>"A or B" is recognizable only if both A and B are confirmable</b> (dovetail them). If one part needs a no, the strings in that part can't be confirmed. "A and B" needs both confirmable too.</li>
 <li><b>Classifying with reductions:</b> not recognizable ⇐ <span class="ov">HALT</span><sub>TM</sub> ≤<sub>m</sub> L (loops case lands in L). Not co-recognizable ⇐ HALT<sub>TM</sub> ≤<sub>m</sub> L (halts case lands in L). <b>Neither = both reductions.</b> If one side is recognizable, skip the second reduction: recognizable + undecidable ⇒ not co-recognizable. Garbage goes on the same side of L as it is for the left language.</li>
 <li><b>Standard gadget:</b> M′ = "On input x: run M on w, accept if it accepts." L(M′) is Σ* or ∅.</li>
 <li><b>Rice's theorem:</b> any property of L(M) that some TMs have and some don't is undecidable. Use it to check.</li>
