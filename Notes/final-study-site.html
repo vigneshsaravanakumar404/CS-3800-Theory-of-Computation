@@ -224,6 +224,16 @@ footer{padding:24px max(5vw,16px);font-size:14px;color:var(--soft)}
 <div><b>HALT<sub>TM</sub></b><div class="d">{⟨M, w⟩ : M halts on w}</div><p>Simulate M on w and accept once it halts, either way. Undecidable, like A<sub>TM</sub>.</p><span class="pill">Recognizable, not decidable</span></div>
 <div><b>E<sub>TM</sub></b><div class="d">{⟨M⟩ : L(M) = ∅}</div><p>M accepts nothing. Its complement, "M accepts something", is recognizable by dovetailing.</p><span class="pill">Co-recognizable, not recognizable</span></div>
 </div>
+<h3>Toolkit for "is this combination recognizable?"</h3>
+<ol class="read">
+<li><b>Turn each fact into a machine.</b> Decidable: always says yes or no. Recognizable: confirms yes, may loop on no. Co-recognizable: confirms "w ∉ L", may loop on members.</li>
+<li><b>Rewrite with ∩, ∪, complement.</b> A \ B = A ∩ <span class="ov">B</span>.</li>
+<li><b>Golden rule: a recognizer can only wait for yeses.</b> If every condition is a "yes" some machine eventually gives, it's recognizable (run in parallel if either can loop). If you need a "no" from a recognizer, it can fail.</li>
+<li><b>Closure.</b> Recognizable: ∪ and ∩, not complement. Decidable: ∪, ∩, complement.</li>
+<li><b>Big theorem.</b> Recognizable + co-recognizable ⇒ decidable. So recognizable + undecidable ⇒ complement not recognizable.</li>
+<li><b>Answer form.</b> "Always" ⇒ build a machine, both directions. "Not always" ⇒ one example.</li>
+<li><b>Stock examples.</b> Σ* and ∅ (decidable), A<sub>TM</sub> and HALT<sub>TM</sub> (recognizable only), their complements (co-recognizable only).</li>
+</ol>
 </div></section>
 
 <!-- LESSON 1 -->
@@ -596,6 +606,11 @@ If L were also recognizable, it would be decidable. Contradiction.</pre>
 <p>Fix: when the answer is "it can fail", give <b>one specific example</b>. Pick L<sub>1</sub> = Σ* so the difference is the whole complement:</p>
 <pre>L1 = Σ* (decidable), L2 = A_TM (recognizable, not decidable)
 L1 \ L2 = complement of A_TM, which is not recognizable.</pre></div>
+
+<div class="mi"><div class="mh"><span>9</span>Thinking HALT<sub>TM</sub> is not recognizable</div>
+<p>I said halting is unrecognizable. It <b>is</b> recognizable: simulate M on w and accept once it halts. It's <b>undecidable</b>, same as A<sub>TM</sub>. So:</p>
+<pre>HALT_TM            recognizable, not co-recognizable
+complement of HALT  co-recognizable, not recognizable</pre></div>
 </div></section>
 
 <section class="band practice" id="practice"><div class="wrap read">
