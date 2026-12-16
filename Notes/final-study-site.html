@@ -597,7 +597,7 @@ D halts because [each stage is bounded].</pre>
 <li><b>Rewrite with ∩, ∪, complement.</b> A \ B = A ∩ <span class="ov">B</span>. De Morgan: complement of A ∪ B is <span class="ov">A</span> ∩ <span class="ov">B</span>.</li>
 <li><b>Golden rule: a recognizer can only wait for yeses.</b> If every condition is a yes some machine eventually gives, you can recognize it. If you need a no from a recognizer, it can fail.</li>
 <li><b>Pick the answer form.</b> "Always" means build a machine (toolkit 1). "Can fail" means name one L<sub>1</sub>, L<sub>2</sub> and show it fails.</li>
-<li><b>Stock counterexample:</b> L<sub>1</sub> = Σ* or ∅, L<sub>2</sub> = A<sub>TM</sub> or its complement. Σ* turns a difference into a complement.</li>
+<li><b>Stock counterexample:</b> L<sub>1</sub> = Σ* or ∅, L<sub>2</sub> = A<sub>TM</sub> or its complement. Σ* turns a difference into a complement. Always <b>compute the actual language</b> before claiming it isn't recognizable.</li>
 </ol>
 <div class="scroll"><table>
 <tr><th>Known (HW 7)</th><th>Result</th></tr>
@@ -605,7 +605,7 @@ D halts because [each stage is bounded].</pre>
 <tr><td>recognizable \ decidable</td><td>recognizable</td></tr>
 <tr><td>decidable \ recognizable</td><td>can fail: Σ* \ A<sub>TM</sub> = <span class="ov">A</span><sub>TM</sub></td></tr>
 </table></div>
-<p class="see">Context: <a href="#building">Lesson 2</a> · Mistakes <a href="#mistakes">7, 8</a></p></article>
+<p class="see">Context: <a href="#building">Lesson 2</a>, <a href="#pq7">P7</a> · Mistakes <a href="#mistakes">7, 8, 10</a></p></article>
 
 <article class="tk" id="t5"><div class="tkh"><span>5</span>Enumerators</div>
 <p class="spot"><b>Spot it:</b> "give an enumerator for L", "L is recognizable iff some enumerator prints it", "decidable iff enumerable in string order".</p>
