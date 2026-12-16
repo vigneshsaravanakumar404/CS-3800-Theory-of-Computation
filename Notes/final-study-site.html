@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS 3800 final study</title>
+<meta name="claude:search" content="A study site for the second half of a theory of computation course: decidability, recognizability, undecidability by reduction, mapping reductions, P, NP and NP-completeness. It opens with a clickable map of language classes, then eight short lessons, each with one worked example, an exam template, a common trap and a check question. Styled like a survey map with sea blue, paper land and brown contour lines.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Overpass+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--sea:light-dark(#bfe3ee,#0d1c24);--land:light-dark(#fbfbf2,#13262f);--ink:light-dark(#13242e,#e4edf0);
+--brown:light-dark(#a8551b,#e39c63);--mag:light-dark(#d6127e,#ff6fb5);--soft:light-dark(#4a5d66,#a9bcc4);
+--l1:light-dark(#f4ecd6,#1a3440);--l2:light-dark(#ecdcbc,#22404c);--l3:light-dark(#e2caa0,#2a4b58);--l4:light-dark(#d6b583,#335766);
+--box:light-dark(#fffdf5,#0f2029);--line:light-dark(#d9d3bf,#2b434e);--ease:cubic-bezier(.22,1,.36,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--land);color:var(--ink);font:17px/1.6 Overpass,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0 0 .5em;font-weight:800}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:clamp(26px,3.6vw,38px)}
+h3{font-size:19px;margin-top:1.6em}
+p{margin:0 0 .9em}
+sub{font-size:.7em}
+.ov{text-decoration:overline}
+code,pre,.mono{font-family:"Overpass Mono",ui-monospace,monospace}
+pre{overflow-x:auto;margin:0;white-space:pre-wrap;font-size:15px;line-height:1.55}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.read{max-width:760px}
+
+/* nav */
+nav{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--land)}
+nav .row{display:flex;gap:4px;align-items:center;overflow-x:auto;max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+nav a{flex:none;text-decoration:none;padding:12px 10px;font-weight:600;font-size:15px;border-bottom:3px solid transparent}
+nav a.done{color:var(--sea)}
+nav a:hover,nav a:focus-visible{border-bottom-color:var(--mag);outline:none}
+nav .prog{flex:none;margin-left:auto;padding-left:12px;font-size:14px;opacity:.85}
+
+/* hero */
+.hero{background:var(--sea)}
+.hero .top{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-bottom:20px}
+.hero p.lede{max-width:680px;font-size:18px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,330px);gap:20px;align-items:start}
+@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}}
+.map{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.8fr) minmax(0,1fr);gap:6px;background:var(--sea);border:2px dashed var(--brown);border-radius:22px;padding:10px}
+.brk{font-weight:800;font-size:15px;color:var(--brown);border-top:3px solid var(--brown);border-left:3px solid var(--brown);border-right:3px solid var(--brown);border-radius:12px 12px 0 0;padding:4px 10px 2px;text-align:center}
+.rgn{border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:8px;align-items:flex-start;border:1.5px solid var(--brown)}
+.rgn>b{font-size:14px;color:var(--brown)}
+.r-rec,.r-co{background:var(--land);justify-content:center}
+.r-dec{background:var(--l1)}
+.r-np{background:var(--l2);width:100%}
+.r-p{background:var(--l3);width:100%}
+.r-reg{background:var(--l4);width:100%}
+.sea{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 4px 2px}
+.sea b{font-size:14px;color:var(--brown);margin-right:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.pin{font:600 14px/1 "Overpass Mono",monospace;min-height:32px;padding:7px 10px 5px;border-radius:999px;border:1.5px solid var(--ink);background:var(--box);color:var(--ink);cursor:pointer}
+.pin:hover{border-color:var(--mag)}
+.pin:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+.pin[aria-pressed=true]{background:var(--mag);border-color:var(--mag);color:light-dark(#fffdf5,#0d1c24)}
+.hero{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='360' viewBox='0 0 520 360'%3E%3Cg fill='none' stroke='%23a8551b' stroke-opacity='.16' stroke-width='1.4'%3E%3Cpath d='M40 180c40-90 160-130 250-110s170 80 150 150-140 110-240 90S10 250 40 180z'/%3E%3Cpath d='M90 180c30-60 120-90 190-75s120 55 105 105-100 75-170 62S65 230 90 180z'/%3E%3Cpath d='M140 182c20-35 80-52 125-43s75 32 66 62-62 45-108 37-101-26-83-56z'/%3E%3Cpath d='M195 184c10-15 40-22 62-18s36 14 32 28-30 20-52 17-50-12-42-27z'/%3E%3C/g%3E%3C/svg%3E");background-size:520px 360px}
+.map>*{animation:rise .8s var(--ease) both}
+.map>:nth-child(2){animation-delay:.06s}.map>:nth-child(3){animation-delay:.12s}.map>:nth-child(4){animation-delay:.18s}.map>:nth-child(5){animation-delay:.24s}.map>:nth-child(6){animation-delay:.3s}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+@media (prefers-reduced-motion:reduce){.map>*{animation:none}}
+.legend{background:var(--land);border:1.5px solid var(--brown);border-radius:14px;padding:18px}
+.legend h3{margin:0 0 .4em;font-size:22px}
+.legend .def{font-family:"Overpass Mono",monospace;font-size:15px;background:var(--box);border-radius:8px;padding:8px 10px;margin-bottom:10px}
+.legend .where{color:var(--mag);font-weight:800;margin-bottom:6px}
+
+/* lessons */
+.lesson{border-top:1.5px solid var(--line)}
+.lesson:nth-of-type(even){background:var(--l1)}
+.lesson .wrap{display:grid;grid-template-columns:minmax(0,1fr);max-width:1040px}
+.tag{display:flex;gap:10px;align-items:center;font-weight:800;color:var(--brown);margin-bottom:10px;font-size:15px}
+.tag::before{content:"";flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--brown);box-shadow:0 0 0 4px var(--land),0 0 0 5.5px var(--brown)}
+.lesson:nth-of-type(even) .tag::before{box-shadow:0 0 0 4px var(--l1),0 0 0 5.5px var(--brown)}
+@media(min-width:960px){
+ .lesson .wrap{grid-template-columns:180px minmax(0,760px);column-gap:56px}
+ .lesson .wrap>*{grid-column:2}
+ .lesson .tag{grid-column:1;grid-row:1/span 2;align-self:start;position:sticky;top:84px;font-size:17px;margin-top:8px}
+}
+.lesson h2{margin-bottom:.7em}
+.ex,.tpl{border-radius:14px;padding:18px 20px;margin:24px 0}
+.ex{background:var(--box)}
+.ex>.h,.tpl>.h{font-weight:800;margin-bottom:8px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.ex>.h{color:var(--brown)}
+.trap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start;margin:24px 0}
+.trap>.h{background:var(--mag);color:light-dark(#fffdf5,#0d1c24);font-weight:800;border-radius:999px;padding:3px 12px 1px;font-size:15px;margin-top:2px}
+.trap p{margin:0}
+.tpl{background:var(--ink);color:var(--land)}
+.tpl .cp{font:600 14px Overpass,sans-serif;min-height:36px;padding:6px 12px;border-radius:8px;border:1px solid var(--land);background:transparent;color:var(--land);cursor:pointer}
+.tpl .cp:focus-visible{outline:3px solid var(--mag)}
+details{margin:28px 0 8px;border-top:2px solid var(--ink);border-bottom:1px solid var(--line)}
+summary{cursor:pointer;padding:12px 0;font-weight:800;min-height:44px}
+summary::marker{color:var(--mag)}
+details>div{padding:0 0 14px}
+summary:focus-visible{outline:3px solid var(--mag)}
+.got{display:flex;gap:10px;align-items:center;font-weight:600;margin-top:18px;min-height:44px;cursor:pointer}
+.got input{width:22px;height:22px;accent-color:var(--mag)}
+ul{padding-left:1.2em;margin:0 0 .9em}
+li{margin-bottom:.3em}
+.cases{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:10px 0}
+@media(max-width:560px){.cases{grid-template-columns:minmax(0,1fr)}}
+.cases>div{border-radius:10px;padding:10px 12px;background:var(--l1);border:1px solid var(--line)}
+.cases>div b{display:block}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:15px;width:100%}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:800}
+td.flip{color:var(--mag);font-weight:800}
+.diag td.d{outline:2px solid var(--brown);outline-offset:-3px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:20px 28px;margin:24px 0}
+.facts>div{border-top:2px solid var(--brown);padding-top:10px;font-size:16px}
+.facts b{display:block;margin-bottom:2px}
+.chain{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.chain>div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chain span{background:var(--box);border:1.5px solid var(--brown);border-radius:999px;padding:4px 10px;font:600 14px "Overpass Mono",monospace}
+.chain i{font-style:normal;color:var(--brown);font-weight:800}
+svg.g{width:100%;max-width:440px;height:auto;display:block;margin:8px 0}
+.play{background:var(--sea)}
+.steps{display:grid;gap:10px;margin-top:16px}
+.steps>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:14px;background:var(--land);border-radius:12px;padding:12px 16px;border:1.5px solid var(--brown)}
+@media(max-width:600px){.steps>div{grid-template-columns:minmax(0,1fr);gap:4px}}
+.steps q{font-weight:800;quotes:none}
+/* practice */
+.practice{border-top:1.5px solid var(--line);background:var(--l1)}
+.pq{background:var(--box);border:1.5px solid var(--brown);border-radius:14px;padding:18px 20px;margin:22px 0}
+.qh{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:6px}
+.qn{font-weight:800;color:var(--land);background:var(--brown);border-radius:999px;padding:2px 12px 0}
+.qt{font-size:14px;color:var(--soft);font-weight:600}
+.qp{font-weight:700}
+.pq textarea{width:100%;font:15px/1.5 "Overpass Mono",ui-monospace,monospace;background:var(--land);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical}
+.pq textarea:focus-visible{outline:3px solid var(--mag);outline-offset:1px}
+.pq details{margin:14px 0 0}
+.pq pre{background:var(--land);border-radius:10px;padding:10px 12px;margin:0 0 .9em}
+.rub{border-top:1px dashed var(--brown);padding-top:10px;margin-top:6px;font-size:15px;list-style:none;padding-left:0}
+.rub li{padding-left:1.5em;position:relative}
+.rub li::before{content:"✓";position:absolute;left:0;color:var(--mag);font-weight:800}
+/* cheat sheet + mistakes */
+.cheat{background:var(--land);border-top:1.5px solid var(--line)}
+.sh{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;margin-top:18px}
+.sh>div{background:var(--box);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px}
+.sh>div.key{border-color:var(--brown)}
+.sh b{font-size:19px}
+.sh .d{font-family:"Overpass Mono",monospace;font-size:14px;background:var(--l1);border-radius:8px;padding:7px 10px;margin:8px 0}
+.sh p{margin:0;font-size:15px;color:var(--soft)}
+.pill{display:inline-block;margin-top:8px;font-size:13px;font-weight:700;color:var(--brown);border:1.5px solid var(--brown);border-radius:999px;padding:2px 10px 0}
+.mistakes{border-top:1.5px solid var(--line)}
+.mi{border-left:4px solid var(--mag);padding:4px 0 4px 18px;margin:26px 0}
+.mh{display:flex;gap:10px;align-items:center;font-weight:800;font-size:19px;margin-bottom:8px}
+.mh span{flex:none;width:28px;height:28px;border-radius:50%;background:var(--mag);color:light-dark(#fffdf5,#0d1c24);display:grid;place-items:center;font-size:15px;padding-top:2px}
+.mi pre{background:var(--box);border-radius:10px;padding:10px 12px;margin:0 0 .9em}
+.mi table{margin:0 0 .9em;max-width:420px}
+.mi .note{color:var(--soft);font-size:15px}
+footer{padding:24px max(5vw,16px);font-size:14px;color:var(--soft)}
+</style>
+</head>
+<body>
+
+<nav aria-label="Lessons"><div class="row" id="nav">
+<a href="#map">Map</a>
+<a href="#cheat">Cheat sheet</a>
+<a href="#deciders" data-k="deciders">Deciders</a>
+<a href="#building" data-k="building">Building TMs</a>
+<a href="#atm" data-k="atm">A<sub>TM</sub></a>
+<a href="#reductions" data-k="reductions">Reductions</a>
+<a href="#mapping" data-k="mapping">Mapping</a>
+<a href="#p" data-k="p">Time and P</a>
+<a href="#np" data-k="np">NP</a>
+<a href="#npc" data-k="npc">NP-complete</a>
+<a href="#mistakes">Mistakes</a>
+<a href="#practice">Practice</a>
+<a href="#playbook">Exam playbook</a>
+<span class="prog" id="prog">0 of 8 done</span>
+</div></nav>
+
+<header class="band hero" id="map">
+<div class="wrap">
+<div class="top">
+<h1>The second half of the course is one map</h1>
+<p class="lede">Almost every question after the midterm asks where a language sits on this map, then asks you to prove it. Tap a language to see why it sits there. Then go through the eight lessons below in order. Each one has the idea, one worked example, what you write on the exam, the usual mistake, and one check question.</p>
+</div>
+<div class="stage">
+<div>
+<div class="map" role="group" aria-label="Map of language classes">
+<div class="brk" style="grid-column:1/3">Recognizable</div>
+<div class="brk" style="grid-column:2/4">Co-recognizable</div>
+<div class="rgn r-rec"><b>Recognizable only</b><div class="chips" data-r="rec"></div></div>
+<div class="rgn r-dec"><b>Decidable</b>
+  <div class="rgn r-np"><b>NP</b><div class="chips" data-r="np"></div>
+    <div class="rgn r-p"><b>P</b><div class="chips" data-r="p"></div>
+      <div class="rgn r-reg"><b>Regular</b><div class="chips" data-r="reg"></div></div>
+    </div>
+  </div>
+</div>
+<div class="rgn r-co"><b>Co-recognizable only</b><div class="chips" data-r="co"></div></div>
+<div class="sea"><b>Neither (outside both)</b><div class="chips" data-r="sea"></div></div>
+</div>
+</div>
+<aside class="legend" id="legend" aria-live="polite">
+<h3>How to read it</h3>
+<p>Decidable is exactly the overlap of recognizable and co-recognizable. Everything inside it, a TM can answer yes or no and always stop.</p>
+<p>Outside the overlap, a TM can at best confirm one side (yes answers, or no answers) and may run forever on the other.</p>
+<p>P sits inside NP. Whether they are equal is the open P vs NP question.</p>
+</aside>
+</div>
+</div>
+</header>
+
+<section class="band cheat" id="cheat"><div class="wrap">
+<h2>Cheat sheet: memorize these</h2>
+<p class="read">The six definitions everything else uses. If you can say each one out loud, you can read any question in the second half.</p>
+<div class="sh">
+<div><b>Decidable</b><div class="d">some TM M accepts every w ∈ L, rejects every w ∉ L, and always halts</div><p>A decider answers yes or no on every input and never loops.</p></div>
+<div><b>Recognizable</b><div class="d">some TM M with L(M) = L</div><p>M accepts every w ∈ L. On w ∉ L it may reject or loop. A "yes" can always be confirmed.</p></div>
+<div><b>Co-recognizable</b><div class="d">the complement <span class="ov">L</span> is recognizable</div><p>A "no" can always be confirmed. On w ∈ L the machine may loop.</p></div>
+<div class="key"><b>Key theorem</b><div class="d">decidable ⇔ recognizable and co-recognizable</div><p>Run both recognizers in parallel, one step each. Every w is in L or <span class="ov">L</span>, so one of them accepts.</p></div>
+<div><b>A<sub>TM</sub></b><div class="d">{⟨M, w⟩ : M accepts w}</div><p>Recognize it by simulating M on w. Undecidable by diagonalization (Lesson 3).</p><span class="pill">Recognizable, not decidable</span></div>
+<div><b>HALT<sub>TM</sub></b><div class="d">{⟨M, w⟩ : M halts on w}</div><p>Simulate M on w and accept once it halts, either way. Undecidable, like A<sub>TM</sub>.</p><span class="pill">Recognizable, not decidable</span></div>
+<div><b>E<sub>TM</sub></b><div class="d">{⟨M⟩ : L(M) = ∅}</div><p>M accepts nothing. Its complement, "M accepts something", is recognizable by dovetailing.</p><span class="pill">Co-recognizable, not recognizable</span></div>
+</div>
+</div></section>
+
+<!-- LESSON 1 -->
+<section class="band lesson" id="deciders"><div class="wrap read">
+<span class="tag">Lesson 1</span>
+<h2>Deciders always stop. Recognizers might run forever on "no".</h2>
+<p>A Turing machine on input <i>w</i> does one of three things: <b>accept</b>, <b>reject</b>, or <b>loop forever</b>. That third option is the whole second half of the course.</p>
+<ul>
+<li>A TM <b>recognizes</b> <i>L</i> if it accepts exactly the strings in <i>L</i>. On a string not in <i>L</i> it may reject <i>or loop</i>.</li>
+<li>A TM <b>decides</b> <i>L</i> if it recognizes <i>L</i> and halts on every input. No looping allowed.</li>
+<li><i>L</i> is <b>co-recognizable</b> if its complement <span class="ov"><i>L</i></span> is recognizable.</li>
+</ul>
+<p>Notation: <code>⟨M, w⟩</code> just means "the machine M and the string w, written down as one string", so a TM can take another TM as input.</p>
+
+<div class="ex"><div class="h">Example: one language of each kind</div>
+<p><i>A</i><sub>DFA</sub> = {⟨B, w⟩ : DFA B accepts w} is <b>decidable</b>. Simulate B on w. A DFA reads w once and stops, so this always halts.</p>
+<p><i>A</i><sub>TM</sub> = {⟨M, w⟩ : TM M accepts w} is <b>recognizable</b>. Simulate M on w and accept if it accepts. If M loops on w, our simulation loops too. That is allowed for a recognizer, but it means this is not a decider.</p>
+</div>
+
+<h3>The one theorem to know</h3>
+<p><b><i>L</i> is decidable exactly when <i>L</i> is recognizable and co-recognizable.</b> Why: take a recognizer for <i>L</i> and one for <span class="ov"><i>L</i></span>. Run them one step at a time, taking turns. Every <i>w</i> is in exactly one of them, so one of them eventually accepts. If the first accepts, accept. If the second accepts, reject. That always halts.</p>
+
+<div class="trap"><div class="h">Trap</div>
+<p>Writing "run M on w" inside a decider. That step might never finish. In a decider, every step has to be bounded: "run M on w <i>for 100 steps</i>" is fine, "run M on w" is not, unless you know M halts (for example M is a DFA or a decider).</p></div>
+
+<details><summary>Check: is {⟨M, w⟩ : M accepts w within 100 steps} decidable?</summary><div>
+<p>Yes. Simulate M on w for at most 100 steps. If it accepted by then, accept. Otherwise reject. Every run is at most 100 simulated steps, so it always halts.</p></div></details>
+<label class="got"><input type="checkbox" data-k="deciders"> I get this lesson</label>
+</div></section>
+
+<!-- LESSON 2 -->
+<section class="band lesson" id="building"><div class="wrap read">
+<span class="tag">Lesson 2</span>
+<h2>To combine recognizers, take turns with a growing step limit</h2>
+<p>This is the Quiz 3 kind of question: "<i>L</i><sub>1</sub> and <i>L</i><sub>2</sub> are recognizable, show something built from them is recognizable." The natural idea, "run M<sub>1</sub>, then run M<sub>2</sub>", breaks: if M<sub>1</sub> loops on a <i>w</i> that M<sub>2</sub> accepts, we never get to M<sub>2</sub>. The fix is <b>dovetailing</b>: run both a little, then both a little more, and so on.</p>
+
+<div class="ex"><div class="h">Example: recognizable languages are closed under union</div>
+<pre>M = "On input w:
+  For i = 1, 2, 3, ...
+    Run M1 on w for i steps. If it accepted, accept.
+    Run M2 on w for i steps. If it accepted, accept."</pre>
+<p style="margin-top:10px">If <i>w</i> ∈ <i>L</i><sub>1</sub> ∪ <i>L</i><sub>2</sub>, one of them accepts after some number of steps <i>s</i>, so M accepts by round <i>i</i> = <i>s</i>. If <i>w</i> is in neither, M loops, which is fine for a recognizer. So M recognizes <i>L</i><sub>1</sub> ∪ <i>L</i><sub>2</sub>.</p>
+</div>
+
+<p>For <b>intersection</b> you don't need dovetailing: run M<sub>1</sub>, and if it accepts run M<sub>2</sub>. If <i>w</i> is in both, both halt and accept. If not, looping is allowed.</p>
+<p>Same idea for <b>searching</b>. "M accepts at least one string" is recognizable: for <i>i</i> = 1, 2, 3, ..., run M on the first <i>i</i> strings for <i>i</i> steps each, and accept if any accepts. You'll need this in Lesson 5.</p>
+
+<div class="facts">
+<div><b>Decidable is closed under</b>union, intersection, complement, concatenation, star. Run the deciders and combine answers; for complement, flip the answer.</div>
+<div><b>Recognizable is closed under</b>union, intersection, concatenation, star. <span style="color:var(--mag);font-weight:800">Not complement</span>: <i>A</i><sub>TM</sub> is recognizable but its complement is not.</div>
+<div><b>Enumerators</b>A TM that prints strings. <i>L</i> is recognizable exactly when some enumerator prints exactly <i>L</i>. Decidable exactly when one prints <i>L</i> in string order.</div>
+</div>
+
+<div class="tpl"><div class="h">What you write <button class="cp" type="button">Copy</button></div>
+<pre>Since L1, L2 are recognizable, there are TMs M1, M2 with L(M1)=L1, L(M2)=L2.
+M = "On input w: [your machine, dovetail if anything can loop]"
+If w ∈ L: [which step accepts, and why it is reached].
+If w ∉ L: [M rejects or loops].
+So L(M) = L, and L is recognizable.</pre></div>
+
+<div class="trap"><div class="h">Trap</div>
+<p>Running recognizers one after the other when you need either of them to accept. Ask: "if the first one loops, can I still get the right answer?" If not, dovetail.</p></div>
+
+<details><summary>Check: L<sub>1</sub> recognizable, L<sub>2</sub> co-recognizable. Show L<sub>1</sub> ∪ <span class="ov">L<sub>2</sub></span> is recognizable.</summary><div>
+<p>L<sub>2</sub> co-recognizable means some M<sub>2</sub> recognizes <span class="ov">L<sub>2</sub></span>. Now it's just the union example above with M<sub>1</sub> and M<sub>2</sub>: dovetail them and accept if either accepts. This is exactly Quiz 3.</p></div></details>
+<label class="got"><input type="checkbox" data-k="building"> I get this lesson</label>
+</div></section>
+
+<!-- LESSON 3 -->
+<section class="band lesson" id="atm"><div class="wrap read">
+<span class="tag">Lesson 3</span>
+<h2>A<sub>TM</sub> is undecidable, and everything else builds on that</h2>
+<p>You won't be asked to invent this proof, but you should be able to write it, and you will use its result in every reduction.</p>
+
+<div class="ex"><div class="h">The proof (diagonalization)</div>
+<p>Suppose some TM H decides <i>A</i><sub>TM</sub>. Build:</p>
+<pre>D = "On input ⟨M⟩:
+  Run H on ⟨M, ⟨M⟩⟩.
+  If H accepts, reject. If H rejects, accept."</pre>
+<p style="margin-top:10px">D always halts since H does. Now run D on its own description ⟨D⟩. D accepts ⟨D⟩ exactly when H rejects ⟨D, ⟨D⟩⟩, which is exactly when D does <i>not</i> accept ⟨D⟩. That is a contradiction, so H can't exist.</p>
+</div>
+
+<p>Why "diagonal": list all TMs as rows and all descriptions as columns. Entry = does machine <i>i</i> accept description <i>j</i>. D's row is the diagonal flipped, so D differs from every machine in the list somewhere, meaning D can't be in the list. But D is a TM, contradiction.</p>
+<div class="scroll"><table class="diag" style="max-width:460px">
+<tr><th></th><th>⟨M1⟩</th><th>⟨M2⟩</th><th>⟨M3⟩</th></tr>
+<tr><th>M1</th><td class="d">acc</td><td>rej</td><td>acc</td></tr>
+<tr><th>M2</th><td>rej</td><td class="d">rej</td><td>acc</td></tr>
+<tr><th>M3</th><td>acc</td><td>acc</td><td class="d">acc</td></tr>
+<tr><th>D</th><td class="flip">rej</td><td class="flip">acc</td><td class="flip">rej</td></tr>
+</table></div>
+
+<h3>Right away you get a second fact</h3>
+<p><b>The complement <span class="ov"><i>A</i></span><sub>TM</sub> is not recognizable.</b> If it were, <i>A</i><sub>TM</sub> would be recognizable and co-recognizable, so decidable by Lesson 1. It isn't.</p>
+
+<div class="trap"><div class="h">Trap</div>
+<p>The argument needs H to be a <i>decider</i>. With only a recognizer, "do the opposite" fails when H loops, because the opposite of looping is still looping. That's why <i>A</i><sub>TM</sub> can be recognizable without being decidable.</p></div>
+
+<details><summary>Check: in one sentence, why is <span class="ov">A</span><sub>TM</sub> not recognizable?</summary><div>
+<p>A<sub>TM</sub> is recognizable, so if its complement were too, A<sub>TM</sub> would be decidable, which we just proved it isn't.</p></div></details>
+<label class="got"><input type="checkbox" data-k="atm"> I get this lesson</label>
+</div></section>
+
+<!-- LESSON 4 -->
+<section class="band lesson" id="reductions"><div class="wrap read">
+<span class="tag">Lesson 4</span>
+<h2>Prove L undecidable by showing a decider for L would decide A<sub>TM</sub></h2>
+<p>This is the most important skill in the second half and the Quiz 4 question. The logic: "If I could solve <i>L</i>, I could solve <i>A</i><sub>TM</sub>. I can't solve <i>A</i><sub>TM</sub>. So I can't solve <i>L</i>."</p>
+<p>The trick that makes it work: you are given ⟨M, w⟩. You <b>write down</b> a new machine M′ whose language is one thing if M accepts w and something else if it doesn't. You never run M′. You hand ⟨M′⟩ to the decider for <i>L</i> and let it tell you which case you're in.</p>
+
+<div class="ex"><div class="h">Example: L = {⟨M⟩ : M accepts the string 0} is undecidable</div>
+<p>Suppose R decides <i>L</i>. Build S to decide <i>A</i><sub>TM</sub>:</p>
+<pre>S = "On input ⟨M, w⟩:
+  1. Build M′ = "On input x:
+                  Run M on w. If M accepts, accept."
+  2. Run R on ⟨M′⟩. Output what R outputs."</pre>
+<p style="margin-top:10px">M′ ignores its own input x. It only cares what M does on w. So:</p>
+<div class="cases">
+<div><b>M accepts w</b>M′ accepts every x, including 0. So ⟨M′⟩ ∈ L, R accepts, S accepts.</div>
+<div><b>M does not accept w</b>M′ accepts nothing (it rejects or loops on every x). So ⟨M′⟩ ∉ L, R rejects, S rejects.</div>
+</div>
+<p>S always halts: step 1 just writes a machine down, and R is a decider. So S decides <i>A</i><sub>TM</sub>, a contradiction. So <i>L</i> is undecidable.</p>
+</div>
+
+<h3>Pick the M′ that splits your language</h3>
+<p>You want: M accepts w ⇒ ⟨M′⟩ is in <i>L</i>, and M doesn't ⇒ it's not (or the other way round, then S flips R's answer). Three gadgets cover nearly everything:</p>
+<div class="scroll"><table>
+<tr><th>M′ on input x</th><th>L(M′) if M accepts w</th><th>if it doesn't</th></tr>
+<tr><td>Run M on w, accept if it accepts</td><td>Σ* (everything)</td><td>∅</td></tr>
+<tr><td>If x = 0, run M on w; else reject</td><td>{0}</td><td>∅</td></tr>
+<tr><td>If x = 0ⁿ1ⁿ, accept; else run M on w</td><td>Σ* (regular)</td><td>{0ⁿ1ⁿ} (not regular)</td></tr>
+</table></div>
+
+<p><b>Flipped example.</b> <i>E</i><sub>TM</sub> = {⟨M⟩ : L(M) = ∅}. Use the first gadget. If M accepts w, L(M′) = Σ*, not empty, so R rejects. So S outputs the <i>opposite</i> of R. Everything else is the same.</p>
+
+<div class="tpl"><div class="h">What you write <button class="cp" type="button">Copy</button></div>
+<pre>Suppose for contradiction R decides L. We build S that decides A_TM.
+S = "On input ⟨M, w⟩:
+  1. Construct M′ = "On input x: [gadget]."
+  2. Run R on ⟨M′⟩. If R accepts, [accept/reject]; else [reject/accept]."
+S halts since building M′ is finite and R is a decider.
+If M accepts w: L(M′) = ___, so ⟨M′⟩ ∈ L and S accepts.
+If M does not accept w: L(M′) = ___, so ⟨M′⟩ ∉ L and S rejects.
+So S decides A_TM, which is undecidable. Contradiction, so L is undecidable.</pre></div>
+
+<div class="facts">
+<div><b>HALT<sub>TM</sub> undecidable</b>With a halting decider, ask if M halts on w; only if yes, run M on w safely.</div>
+<div><b>EQ<sub>TM</sub>, REGULAR<sub>TM</sub> undecidable</b>EQ: compare M′ against a machine that rejects everything. REGULAR: third gadget.</div>
+<div><b>Rice's theorem</b>Any property of <i>L(M)</i> that some TMs have and some don't is undecidable. Good for checking; on the exam still write the reduction.</div>
+<div><b>LBAs and PCP</b>A<sub>LBA</sub> is decidable (finitely many configurations). E<sub>LBA</sub> and the Post Correspondence Problem are undecidable.</div>
+</div>
+
+<div class="trap"><div class="h">Trap</div>
+<p>Three ways to lose points. (1) Wrong direction: you must use a decider for <i>L</i> to decide <i>A</i><sub>TM</sub>, not the reverse. (2) Running M′ inside S. S only builds it and passes it to R. (3) Not saying why S halts.</p></div>
+
+<details><summary>Check (Quiz 4): show L = {⟨M⟩ : M accepts some string that starts with 1} is undecidable.</summary><div>
+<p>Suppose R decides L. S = "On ⟨M, w⟩: build M′ = 'On x: if x starts with 1, run M on w and accept if it accepts; otherwise reject.' Run R on ⟨M′⟩ and output its answer."</p>
+<p>If M accepts w, M′ accepts every string starting with 1, so ⟨M′⟩ ∈ L and S accepts. If not, M′ accepts nothing, so ⟨M′⟩ ∉ L and S rejects. S halts, so it decides A<sub>TM</sub>. Contradiction. (The first gadget works here too.)</p></div></details>
+<label class="got"><input type="checkbox" data-k="reductions"> I get this lesson</label>
+</div></section>
+
+<!-- LESSON 5 -->
+<section class="band lesson" id="mapping"><div class="wrap read">
+<span class="tag">Lesson 5</span>
+<h2>A mapping reduction is the same trick written as a function, and it proves unrecognizability</h2>
+<p><i>A</i> ≤<sub>m</sub> <i>B</i> means there is a function <i>f</i> that a TM can always compute, with</p>
+<p style="text-align:center;font-size:19px"><b><i>w</i> ∈ <i>A</i> &nbsp;⇔&nbsp; <i>f</i>(<i>w</i>) ∈ <i>B</i></b></p>
+<p>In Lesson 4, the map ⟨M, w⟩ ↦ ⟨M′⟩ was already one of these: it just writes a machine down, so it always halts. Read ≤<sub>m</sub> as "A is no harder than B".</p>
+<div class="facts">
+<div><b>Easy flows backward</b>B decidable ⇒ A decidable. B recognizable ⇒ A recognizable.</div>
+<div><b>Hard flows forward</b>A undecidable ⇒ B undecidable. A unrecognizable ⇒ B unrecognizable.</div>
+<div><b>Complements</b>A ≤<sub>m</sub> B gives <span class="ov">A</span> ≤<sub>m</sub> <span class="ov">B</span> with the same f.</div>
+</div>
+<p>So to show <i>L</i> is <b>not recognizable</b>, show <span class="ov"><i>A</i></span><sub>TM</sub> ≤<sub>m</sub> <i>L</i>. The Lesson 4 style proof can't do this. Only a mapping reduction carries unrecognizability.</p>
+
+<div class="ex"><div class="h">Example: E<sub>TM</sub> = {⟨M⟩ : L(M) = ∅} is not recognizable</div>
+<pre>f(⟨M, w⟩) = ⟨M′⟩, where M′ = "On input x:
+                              Run M on w. If M accepts, accept."</pre>
+<p style="margin-top:10px">f only writes M′ down, so it's computable. And:</p>
+<p style="text-align:center">⟨M, w⟩ ∈ <span class="ov">A</span><sub>TM</sub> ⇔ M doesn't accept w ⇔ L(M′) = ∅ ⇔ ⟨M′⟩ ∈ E<sub>TM</sub></p>
+<p>So <span class="ov">A</span><sub>TM</sub> ≤<sub>m</sub> E<sub>TM</sub>. Since <span class="ov">A</span><sub>TM</sub> is unrecognizable, so is E<sub>TM</sub>.</p>
+</div>
+
+<p><b>Shortcut.</b> If <i>L</i> is undecidable and <span class="ov"><i>L</i></span> is recognizable, then <i>L</i> is not recognizable (Lesson 1's theorem). E<sub>TM</sub> again: its complement "M accepts something" is recognizable by the search in Lesson 2.</p>
+<p><b>Neither.</b> To show <i>L</i> is neither recognizable nor co-recognizable, do two reductions: <span class="ov">A</span><sub>TM</sub> ≤<sub>m</sub> <i>L</i> and <span class="ov">A</span><sub>TM</sub> ≤<sub>m</sub> <span class="ov"><i>L</i></span>. For EQ<sub>TM</sub>, map ⟨M, w⟩ to ⟨M′, M<sub>reject-all</sub>⟩ for the first and ⟨M′, M<sub>accept-all</sub>⟩ for the second, with the same M′.</p>
+
+<div class="tpl"><div class="h">What you write <button class="cp" type="button">Copy</button></div>
+<pre>F = "On input y:
+  1. If y is not of the form ⟨M, w⟩, output a fixed string not in B.
+  2. Construct M′ = "On input x: [gadget]."
+  3. Output ⟨M′⟩."
+F only writes down a machine and never runs M, so it always halts.
+If ⟨M, w⟩ ∈ A: L(M′) = ___, so ⟨M′⟩ ∈ B.
+If ⟨M, w⟩ ∉ A: L(M′) = ___, so ⟨M′⟩ ∉ B.
+So A ≤m B.</pre></div>
+
+<div class="trap"><div class="h">Trap</div>
+<p>Defining f as "if M accepts w, output this, otherwise output that". f can't know whether M accepts w, that's the undecidable part. f has to output one machine M′ either way, and M′'s behavior is what depends on M.</p></div>
+
+<details><summary>Check: can A<sub>TM</sub> ≤<sub>m</sub> <span class="ov">A</span><sub>TM</sub>?</summary><div>
+<p>No. Taking complements would give <span class="ov">A</span><sub>TM</sub> ≤<sub>m</sub> A<sub>TM</sub>. A<sub>TM</sub> is recognizable, so <span class="ov">A</span><sub>TM</sub> would be recognizable. It isn't.</p></div></details>
+<label class="got"><input type="checkbox" data-k="mapping"> I get this lesson</label>
+</div></section>
+
+<!-- LESSON 6 -->
+<section class="band lesson" id="p"><div class="wrap read">
+<span class="tag">Lesson 6</span>
+<h2>Now we only care about deciders, and we count their steps</h2>
+<p>Everything from here on is decidable. The question becomes how <i>fast</i>. The running time of a decider is the most steps it takes on any input of length <i>n</i>, written in big-O: drop constants and smaller terms, so 3n² + 5n is O(n²).</p>
+<p><b>P</b> is the set of languages some single-tape TM decides in O(n<sup>k</sup>) steps for some fixed k. Polynomial time is the line between "fast" and "slow". Switching to a multi-tape TM only squares the time, so P doesn't depend on which TM model you use.</p>
+
+<div class="ex"><div class="h">Example: counting steps for {0ᵏ1ᵏ}</div>
+<pre>M = "On input w:
+  1. Scan to check w looks like 0*1*.             n steps
+  2. While 0s remain: cross off one 0 and one 1.  ≤ n passes × ≤ n steps each
+  3. Accept if everything is crossed off.         n steps"</pre>
+<p style="margin-top:10px">Total O(n) + O(n²) + O(n) = O(n²). So {0ᵏ1ᵏ} ∈ P. (Not regular, but fast to decide.)</p>
+</div>
+<p>Another one you should know: PATH = {⟨G, s, t⟩ : G has a path from s to t} is in P. Mark s, then keep marking neighbors of marked nodes. At most |V| rounds, each polynomial.</p>
+
+<div class="trap"><div class="h">Trap</div>
+<p>Numbers are written in binary, so the input ⟨n⟩ has length about log n. A loop "for i = 1 to n" is then exponential in the input length. Trying every divisor of n is <i>not</i> polynomial.</p></div>
+
+<details><summary>Check: a TM loops through stage 2 (cost O(n)) a total of n times, then runs stage 3 once (cost O(n³)). Running time?</summary><div>
+<p>n × O(n) + O(n³) = O(n²) + O(n³) = O(n³). Polynomial, so fine for P.</p></div></details>
+<label class="got"><input type="checkbox" data-k="p"> I get this lesson</label>
+</div></section>
+
+<!-- LESSON 7 -->
+<section class="band lesson" id="np"><div class="wrap read">
+<span class="tag">Lesson 7</span>
+<h2>NP means a "yes" answer has a short proof you can check fast</h2>
+<p>A language is in <b>NP</b> if there's a polynomial-time <b>verifier</b>: given the input <i>w</i> and a hint <i>c</i> (the <b>certificate</b>), it checks the hint. If <i>w</i> is a yes-instance, some hint makes it accept. If <i>w</i> is a no-instance, no hint does. The hint has to be polynomial size.</p>
+<p>Same thing as a nondeterministic TM that runs in polynomial time: "guess the certificate, then check it". Write it whichever way you prefer.</p>
+
+<div class="ex"><div class="h">Example: CLIQUE = {⟨G, k⟩ : G has k nodes all connected to each other} is in NP</div>
+<pre>V = "On input ⟨⟨G, k⟩, c⟩:
+  1. Check c is a list of k different nodes of G.
+  2. Check every pair of nodes in c has an edge in G.
+  3. Accept if both pass, otherwise reject."</pre>
+<p style="margin-top:10px">Time: about k² pairs, each edge lookup polynomial, so polynomial. Correct: if G has a k-clique, give it as c and V accepts. If V accepts some c, then c is a k-clique.</p>
+</div>
+<p>The certificate for the standard problems: SAT, an assignment of true/false. HAMPATH, the order of the nodes. SUBSET-SUM, the chosen subset.</p>
+<p><b>P ⊆ NP</b>, since a fast decider is a verifier that ignores the hint. Whether P = NP is open.</p>
+
+<div class="tpl"><div class="h">What you write <button class="cp" type="button">Copy</button></div>
+<pre>Certificate: c = [the thing that proves yes].
+V = "On input ⟨w, c⟩:
+  1. Check c is well formed. [time]
+  2. Check [condition]. [time]
+  3. Accept if all checks pass, else reject."
+Each step is polynomial, and |c| is polynomial in |w|.
+If w ∈ L, the c = ___ makes V accept. If V accepts some c, then w ∈ L.
+So L ∈ NP.</pre></div>
+
+<div class="trap"><div class="h">Trap</div>
+<p>Trying to check the "no" case. NP only needs yes-instances to have a proof. Also: say the running time of each check, and that the certificate is polynomial size.</p></div>
+
+<details><summary>Check: show SUBSET-SUM = {⟨S, t⟩ : some subset of S adds to t} is in NP.</summary><div>
+<p>Certificate: a subset c of S. V checks every element of c is in S, adds them up and accepts if the sum is t. Adding |c| ≤ |S| binary numbers is polynomial. If a subset adds to t, give it as c. If V accepts c, that subset adds to t. So SUBSET-SUM ∈ NP.</p></div></details>
+<label class="got"><input type="checkbox" data-k="np"> I get this lesson</label>
+</div></section>
+
+<!-- LESSON 8 -->
+<section class="band lesson" id="npc"><div class="wrap read">
+<span class="tag">Lesson 8</span>
+<h2>NP-complete means in NP and at least as hard as everything in NP</h2>
+<p><i>A</i> ≤<sub>p</sub> <i>B</i> is a mapping reduction where <i>f</i> runs in polynomial time. A language <i>C</i> is <b>NP-complete</b> if</p>
+<ul><li><i>C</i> ∈ NP, and</li><li>every language in NP reduces to <i>C</i> in polynomial time.</li></ul>
+<p><b>Cook–Levin:</b> SAT is NP-complete. Just know the idea: a polynomial-time NTM run fits in a polynomial-size table (one row per step), and a formula can say "this table is a legal accepting run". So any NP question turns into "is this formula satisfiable".</p>
+<p>After that you never go back to "every language in NP". You use transitivity: <b>if B is NP-complete, B ≤<sub>p</sub> C, and C ∈ NP, then C is NP-complete.</b></p>
+
+<div class="ex"><div class="h">Example (HW 10): DOUBLE-SAT = {⟨φ⟩ : φ has at least two satisfying assignments} is NP-complete</div>
+<p><b>In NP.</b> Certificate: two assignments. Check they're different and both satisfy φ. Polynomial.</p>
+<p><b>SAT ≤<sub>p</sub> DOUBLE-SAT.</b> Let y be a new variable and f(φ) = φ ∧ (y ∨ ¬y). This adds a constant amount, so it's polynomial.</p>
+<div class="cases">
+<div><b>φ ∈ SAT ⇒ f(φ) ∈ DOUBLE-SAT</b>Take a satisfying assignment of φ. Add y = true, or y = false. Both satisfy f(φ), and they differ.</div>
+<div><b>f(φ) ∈ DOUBLE-SAT ⇒ φ ∈ SAT</b>Any satisfying assignment of f(φ) satisfies φ (ignore y). So φ is satisfiable.</div>
+</div>
+<p>SAT is NP-complete, so DOUBLE-SAT is NP-complete.</p>
+</div>
+
+<h3>The classic one: 3SAT ≤<sub>p</sub> CLIQUE</h3>
+<p>φ with k clauses maps to a graph and the same k. One node per literal, grouped by clause. Connect every pair of nodes <b>except</b> two in the same clause, or two that contradict (x and ¬x). Below, φ = (x₁ ∨ x₂ ∨ ¬x₃) ∧ (¬x₁ ∨ x₂ ∨ x₃), k = 2.</p>
+<svg class="g" viewBox="0 0 440 210" role="img" aria-label="Clique reduction graph: top row x1, x2, not x3; bottom row not x1, x2, x3; every cross edge except x1 to not x1 and not x3 to x3; the edge x2 to x2 is highlighted as a 2-clique">
+<g id="cl"></g>
+</svg>
+<p>Pick one true literal per clause: those k nodes are in different clauses and don't contradict, so they form a k-clique (highlighted: x₂ = true). The other way: a k-clique has one node per clause (no edges inside a clause), and they never contradict, so setting them true satisfies every clause.</p>
+
+<div class="chain" aria-label="Known NP-complete problems and the reductions between them">
+<div><span>SAT</span><i>→</i><span>3SAT</span><i>→</i><span>CLIQUE</span><i>↔</i><span>INDEP-SET</span><i>↔</i><span>VERTEX-COVER</span></div>
+<div><span>3SAT</span><i>→</i><span>SUBSET-SUM</span><i>→</i><span>INTPARTITION</span></div>
+<div><span>3SAT</span><i>→</i><span>HAMPATH</span><i>→</i><span>HAMCYCLE</span><i>→</i><span>TSP</span></div>
+</div>
+<div class="facts">
+<div><b>HAMPATH → HAMCYCLE</b>Add a new node v with edges t → v and v → s. A cycle through every node must go t → v → s; drop v to get the path.</div>
+<div><b>HAMCYCLE → TSP</b>Complete graph, cost 0 on real edges and 1 on the rest, budget 0. A cost-0 tour uses only real edges.</div>
+<div><b>CLIQUE ↔ INDEP-SET</b>A k-clique in G is a size-k independent set in the complement graph.</div>
+</div>
+
+<div class="tpl"><div class="h">What you write <button class="cp" type="button">Copy</button></div>
+<pre>1. C ∈ NP: [certificate and verifier, as in Lesson 7].
+2. B ≤p C, for a known NP-complete B:
+   f = "On input w: [build the instance of C]."
+   f runs in polynomial time because [count what it builds].
+   If w ∈ B then f(w) ∈ C: [turn B's certificate into one for C].
+   If f(w) ∈ C then w ∈ B: [turn C's certificate back into one for B].
+Since B is NP-complete and C ∈ NP, C is NP-complete.</pre></div>
+
+<div class="trap"><div class="h">Trap</div>
+<p>Direction again: <b>known ≤<sub>p</sub> new</b>. Reducing your new problem <i>to</i> SAT only shows it's in NP. And prove both directions of the "if and only if", not just one.</p></div>
+
+<details><summary>Check: HAMPATH is NP-complete. Show HAMCYCLE is.</summary><div>
+<p>In NP: the certificate is the order of the nodes. Check every node appears once and consecutive nodes (and last to first) have edges. Hard: HAMPATH ≤<sub>p</sub> HAMCYCLE by adding v with t → v → s. A Hamiltonian path s to t plus t → v → s is a cycle. A Hamiltonian cycle must use t → v → s since those are v's only edges, so removing v leaves a path from s to t through every node. Adding one node and two edges is polynomial.</p></div></details>
+<label class="got"><input type="checkbox" data-k="npc"> I get this lesson</label>
+</div></section>
+
+<section class="band mistakes" id="mistakes"><div class="wrap read">
+<h2>My mistakes: check every proof for these</h2>
+<p>Things I got wrong in practice proofs. Before turning in a recognizer or a reduction, go down this list.</p>
+
+<div class="mi"><div class="mh"><span>1</span>Not handling malformed inputs</div>
+<p>The input to the machine (or to F in a reduction) can be <i>any</i> string, not only a real ⟨M⟩. Add one line saying where garbage goes, and send it to the side it belongs to. Garbage is in complements like <span class="ov">E</span><sub>TM</sub> and <span class="ov">A</span><sub>TM</sub>, so accept it there.</p>
+<pre>If the input is not a valid ⟨M⟩, accept.   (or reject, whichever side it belongs on)</pre>
+<p>Pick the side by asking "is garbage in the language I'm recognizing?" For L = {⟨M⟩ : M accepts no string starting with 0}, garbage is not in L, so it <i>is</i> in <span class="ov">L</span>. A recognizer for <span class="ov">L</span> accepts it. I wrote reject here.</p>
+<p class="note">Graders usually let this slide in a recognizer. In a mapping reduction it is required.</p></div>
+
+<div class="mi"><div class="mh"><span>2</span>An infinite inner loop (the big one)</div>
+<p>I wrote "for i = 1, 2, ..., for each string in Σ*, run M for i steps." The order of the loops isn't the problem. An outer loop only moves on when the inner loop finishes. So if the inner loop is infinite, round 1 never ends, and every string only ever gets 1 step. Swapping the loops doesn't help either: then you're stuck giving s<sub>1</sub> more and more steps forever.</p>
+<p><b>Yes, there are infinitely many strings. You just never handle all of them in one round.</b> Each round takes a finite chunk, and the chunk grows:</p>
+<div class="scroll"><table>
+<tr><th>Round i</th><th>Strings tried</th><th>Steps each</th></tr>
+<tr><td>1</td><td>s<sub>1</sub></td><td>1</td></tr>
+<tr><td>2</td><td>s<sub>1</sub>, s<sub>2</sub></td><td>2</td></tr>
+<tr><td>3</td><td>s<sub>1</sub>, s<sub>2</sub>, s<sub>3</sub></td><td>3</td></tr>
+<tr><td>i</td><td>s<sub>1</sub>, ..., s<sub>i</sub></td><td>i</td></tr>
+</table></div>
+<p>Each round is finite (i strings, i steps each), so it ends. String s<sub>j</sub> shows up in round j and every round after, with more steps each time. If M accepts s<sub>j</sub> in t steps, we catch it by round max(j, t). It's like counting 1, 2, 3, ...: infinitely many numbers, but you reach any one of them in finite time.</p>
+<pre>for i = 1, 2, 3, ...:          infinite, fine
+    for each of s1, ..., si:   finite
+        run M for i steps      finite</pre></div>
+
+<div class="mi"><div class="mh"><span>3</span>Proving only one direction</div>
+<p>I showed "if L(M) ≠ ∅, we accept" and stopped. A recognizer proof needs both: w ∈ L ⇒ accepts, and w ∉ L ⇒ never accepts. "It must find it" also needs a reason. Say when: by round max(j, t).</p></div>
+
+<div class="mi"><div class="mh"><span>4</span>Wrong conclusion</div>
+<p>I built a recognizer for <span class="ov">E</span><sub>TM</sub> and wrote "so E<sub>TM</sub> is recognizable." A recognizer for the complement shows the language is <b>co-recognizable</b>. Reread the last line against the first line of the question.</p></div>
+
+<div class="mi"><div class="mh"><span>5</span>Negating the language wrong</div>
+<p>For L = {⟨M⟩ : M accepts <b>no</b> string starting with 0}, I wrote the complement as "M accepts <b>only</b> strings starting with 0." That's wrong. The opposite of "none" is "at least one":</p>
+<pre>L  = M accepts no string starting with 0
+L̄ = M accepts at least one string starting with 0   (+ garbage)</pre>
+<p>Same as E<sub>TM</sub>: "accepts nothing" flips to "accepts something". Negate the quantifier: no ↔ at least one, every ↔ at least one doesn't.</p></div>
+
+<div class="mi"><div class="mh"><span>6</span>Counting the same string twice</div>
+<p>For "M accepts at least 2 strings" I kept a counter of acceptances. But s<sub>1</sub> is re-run in every round, so if M accepts only s<sub>1</sub>, the counter hits 2 in round 2 and we wrongly accept. Count <b>different</b> strings: check within one round.</p>
+<pre>For i = 1, 2, 3, ...:
+    Run M for i steps on each of s1, ..., si.
+    If M accepted two different strings in this round, accept.</pre>
+<p>Correctness, concretely: if M accepts s<sub>j</sub> in t<sub>1</sub> steps and s<sub>k</sub> in t<sub>2</sub> steps (j ≠ k), both show up in round max(j, k, t<sub>1</sub>, t<sub>2</sub>).</p></div>
+</div></section>
+
+<section class="band practice" id="practice"><div class="wrap read">
+<h2>Practice exam: try it first, then open the proof</h2>
+<p>These are written like final questions. Write your attempt in the box (it stays saved in this browser), then open the proof and check yours against the points listed under it. Most of these are about where a language sits between recognizable and co-recognizable.</p>
+
+<article class="pq" id="pq1">
+<div class="qh"><span class="qn">P1</span><span class="qt">Lessons 1–2 · 6 pts</span></div>
+<p class="qp">Show that E<sub>TM</sub> = {⟨M⟩ : L(M) = ∅} is co-recognizable.</p>
+<textarea data-q="pq1" rows="6" placeholder="Your attempt" aria-label="Your attempt at P1"></textarea>
+<details><summary>Show the proof</summary><div>
+<p>We need a recognizer for the complement, <span class="ov">E</span><sub>TM</sub> = {⟨M⟩ : L(M) ≠ ∅} (plus strings that aren't a valid ⟨M⟩).</p>
+<pre>R = "On input y:
+  1. If y is not a valid ⟨M⟩, accept.
+  2. For i = 1, 2, 3, ...:
+       Run M for i steps on each of s1, s2, ..., si.
+       If any of these runs accepts, accept."</pre>
+<p>If L(M) ≠ ∅, then M accepts some s<sub>j</sub> after some number of steps t. Once i ≥ max(j, t), R sees that run accept, so R accepts. If L(M) = ∅, no run ever accepts and R loops, which is fine for a recognizer. So L(R) = <span class="ov">E</span><sub>TM</sub>, and E<sub>TM</sub> is co-recognizable.</p>
+<ul class="rub"><li>Recognizer is for the complement, not for E<sub>TM</sub></li><li>Dovetails over strings and step counts. "Run M on s1, then s2, ..." is wrong since M can loop on s1</li><li>Argues both directions: accepts when L(M) ≠ ∅, never accepts when L(M) = ∅</li></ul>
+</div></details>
+</article>
+
+<article class="pq" id="pq2">
+<div class="qh"><span class="qn">P2</span><span class="qt">Lessons 1, 5 · 10 pts</span></div>
+<p class="qp">Let L = {⟨M⟩ : M does not halt on ε}. Show L is co-recognizable but not recognizable.</p>
+<textarea data-q="pq2" rows="8" placeholder="Your attempt" aria-label="Your attempt at P2"></textarea>
+<details><summary>Show the proof</summary><div>
+<p><b>Co-recognizable.</b> The complement is {⟨M⟩ : M halts on ε} (plus invalid strings). Recognizer: "On input y: if y is not a valid ⟨M⟩, accept. Otherwise run M on ε. If it halts (accept or reject), accept." If M halts on ε we accept. If not, we loop. So the complement is recognizable.</p>
+<p><b>Not recognizable.</b> We show <span class="ov">A</span><sub>TM</sub> ≤<sub>m</sub> L.</p>
+<pre>F = "On input y:
+  1. If y is not of the form ⟨M, w⟩, output ⟨M_loop⟩
+     (a TM that loops on every input).
+  2. Construct M′ = "On input x:
+        Run M on w.
+        If M accepts, accept.
+        If M rejects, loop forever."
+  3. Output ⟨M′⟩."</pre>
+<p>F only writes a machine down, so it always halts. Invalid strings are in <span class="ov">A</span><sub>TM</sub>, and ⟨M<sub>loop</sub>⟩ ∈ L, so step 1 is right.</p>
+<p>If ⟨M, w⟩ ∈ <span class="ov">A</span><sub>TM</sub>, M rejects or loops on w. Either way M′ loops on every input, including ε, so ⟨M′⟩ ∈ L.<br>
+If ⟨M, w⟩ ∉ <span class="ov">A</span><sub>TM</sub>, M accepts w, so M′ accepts ε and halts. So ⟨M′⟩ ∉ L.</p>
+<p>So <span class="ov">A</span><sub>TM</sub> ≤<sub>m</sub> L. Since <span class="ov">A</span><sub>TM</sub> is not recognizable, L is not recognizable.</p>
+<ul class="rub"><li>Turns "M rejects" into a loop. Without that, M rejecting w makes M′ halt, and the reduction breaks</li><li>Reduces from <span class="ov">A</span><sub>TM</sub>, not A<sub>TM</sub>. A Lesson 4 style "assume a decider" proof only shows undecidable, not unrecognizable</li><li>Says why F is computable (it never runs M)</li></ul>
+</div></details>
+</article>
+
+<article class="pq" id="pq3">
+<div class="qh"><span class="qn">P3</span><span class="qt">Lesson 2 · 6 pts</span></div>
+<p class="qp">Show that if L<sub>1</sub> and L<sub>2</sub> are co-recognizable, then L<sub>1</sub> ∪ L<sub>2</sub> is co-recognizable.</p>
+<textarea data-q="pq3" rows="6" placeholder="Your attempt" aria-label="Your attempt at P3"></textarea>
+<details><summary>Show the proof</summary><div>
+<p>Since L<sub>1</sub>, L<sub>2</sub> are co-recognizable, there are TMs M<sub>1</sub>, M<sub>2</sub> with L(M<sub>1</sub>) = <span class="ov">L<sub>1</sub></span> and L(M<sub>2</sub>) = <span class="ov">L<sub>2</sub></span>. The complement of L<sub>1</sub> ∪ L<sub>2</sub> is <span class="ov">L<sub>1</sub></span> ∩ <span class="ov">L<sub>2</sub></span>, so we need a recognizer for that.</p>
+<pre>M = "On input w:
+  1. Run M1 on w. If it rejects, reject.
+  2. Run M2 on w. If it accepts, accept. Otherwise reject."</pre>
+<p>If w ∈ <span class="ov">L<sub>1</sub></span> ∩ <span class="ov">L<sub>2</sub></span>, M<sub>1</sub> accepts, then M<sub>2</sub> accepts, so M accepts. If w is not in both, one of them never accepts, so M rejects or loops. Either way M doesn't accept. So L(M) = <span class="ov">L<sub>1</sub></span> ∩ <span class="ov">L<sub>2</sub></span>, and L<sub>1</sub> ∪ L<sub>2</sub> is co-recognizable.</p>
+<ul class="rub"><li>Uses De Morgan to turn the union into an intersection of complements</li><li>Running them one after the other is fine here. We need both to accept, so if M<sub>1</sub> loops we were never going to accept anyway. Dovetailing also works, it just isn't needed</li></ul>
+</div></details>
+</article>
+
+<article class="pq" id="pq4">
+<div class="qh"><span class="qn">P4</span><span class="qt">Lessons 2, 4 · 10 pts</span></div>
+<p class="qp">Let L = {⟨M⟩ : M accepts at least two strings}. Is L recognizable? Co-recognizable? Prove both answers.</p>
+<textarea data-q="pq4" rows="8" placeholder="Your attempt" aria-label="Your attempt at P4"></textarea>
+<details><summary>Show the proof</summary><div>
+<p><b>Recognizable.</b></p>
+<pre>R = "On input ⟨M⟩:
+  For i = 1, 2, 3, ...:
+    Run M for i steps on each of s1, ..., si.
+    If M has accepted two different strings so far, accept."</pre>
+<p>If M accepts two strings s<sub>j</sub>, s<sub>k</sub>, both runs finish by some round i, so R accepts. If M accepts at most one string, R never sees two and loops. So R recognizes L.</p>
+<p><b>Undecidable.</b> Assume R′ decides L. Build S to decide A<sub>TM</sub>:</p>
+<pre>S = "On input ⟨M, w⟩:
+  1. Construct M′ = "On input x: Run M on w. If M accepts, accept."
+  2. Run R′ on ⟨M′⟩. Accept if it accepts, reject if it rejects."</pre>
+<p>If M accepts w, L(M′) = Σ*, which has at least two strings, so R′ accepts. If not, L(M′) = ∅, so R′ rejects. So S decides A<sub>TM</sub>, which is impossible. So L is undecidable.</p>
+<p><b>Not co-recognizable.</b> L is recognizable. If it were also co-recognizable it would be decidable, and it isn't. So L is recognizable but not co-recognizable.</p>
+<ul class="rub"><li>Recognizer dovetails and checks for two <i>different</i> accepted strings</li><li>Gadget M′ ignores x, so L(M′) is all or nothing</li><li>Uses the theorem to get "not co-recognizable" for free instead of a second reduction</li></ul>
+</div></details>
+</article>
+
+<article class="pq" id="pq5">
+<div class="qh"><span class="qn">P5</span><span class="qt">Lessons 1, 5 · 4 pts each</span></div>
+<p class="qp">True or false? Justify each in one or two sentences.<br>
+(a) If L is co-recognizable and L ≤<sub>m</sub> A<sub>TM</sub>, then L is decidable.<br>
+(b) If L ≤<sub>m</sub> E<sub>TM</sub>, then L is co-recognizable.<br>
+(c) If L is co-recognizable, then <span class="ov">L</span> ≤<sub>m</sub> A<sub>TM</sub>.<br>
+(d) Every co-recognizable language is undecidable.</p>
+<textarea data-q="pq5" rows="6" placeholder="Your attempt" aria-label="Your attempt at P5"></textarea>
+<details><summary>Show the proof</summary><div>
+<p><b>(a) True.</b> L ≤<sub>m</sub> A<sub>TM</sub> and A<sub>TM</sub> is recognizable, so L is recognizable. Recognizable and co-recognizable means decidable.</p>
+<p><b>(b) True.</b> Taking complements, <span class="ov">L</span> ≤<sub>m</sub> <span class="ov">E</span><sub>TM</sub>. <span class="ov">E</span><sub>TM</sub> is recognizable (P1), so <span class="ov">L</span> is recognizable, so L is co-recognizable.</p>
+<p><b>(c) True.</b> <span class="ov">L</span> is recognizable by some M<sub>0</sub>. Map w to ⟨M<sub>0</sub>, w⟩. Then w ∈ <span class="ov">L</span> ⇔ M<sub>0</sub> accepts w ⇔ ⟨M<sub>0</sub>, w⟩ ∈ A<sub>TM</sub>. (Every recognizable language maps to A<sub>TM</sub> this way.)</p>
+<p><b>(d) False.</b> Every decidable language is co-recognizable, for example {0ⁿ1ⁿ}. Co-recognizable <i>only</i> languages are undecidable.</p>
+<ul class="rub"><li>Uses "easy flows backward" for (a) and (b)</li><li>Remembers that complements carry through a mapping reduction with the same f</li><li>Doesn't confuse "co-recognizable" with "co-recognizable only" in (d)</li></ul>
+</div></details>
+</article>
+
+<article class="pq" id="pq6">
+<div class="qh"><span class="qn">P6</span><span class="qt">Lesson 2 · 8 pts</span></div>
+<p class="qp">ALL<sub>CFG</sub> = {⟨G⟩ : G is a CFG and L(G) = Σ*}. Show ALL<sub>CFG</sub> is co-recognizable. (You may use that A<sub>CFG</sub> = {⟨G, w⟩ : G generates w} is decidable.)</p>
+<textarea data-q="pq6" rows="6" placeholder="Your attempt" aria-label="Your attempt at P6"></textarea>
+<details><summary>Show the proof</summary><div>
+<p>Let D decide A<sub>CFG</sub>. Recognizer for the complement:</p>
+<pre>R = "On input y:
+  1. If y is not a valid ⟨G⟩, accept.
+  2. For each string s = s1, s2, s3, ... in string order:
+       Run D on ⟨G, s⟩. If D rejects, accept."</pre>
+<p>Each call to D halts, so here we can go one string at a time with no dovetailing. If L(G) ≠ Σ*, some s<sub>j</sub> isn't generated, and R reaches it and accepts. If L(G) = Σ*, D accepts every s and R loops. So R recognizes the complement of ALL<sub>CFG</sub>, and ALL<sub>CFG</sub> is co-recognizable.</p>
+<ul class="rub"><li>The witness for "no" is one string G misses</li><li>Notices the inner test is a decider, so a plain loop over strings works. Compare P1, where M could loop and we had to dovetail</li></ul>
+</div></details>
+</article>
+</div></section>
+
+<section class="band play" id="playbook"><div class="wrap">
+<h2>Exam playbook: read the question, pick the move</h2>
+<p class="read">The midterm was all "build a machine, then argue it works", and Quiz 3, Quiz 4 and HW 9–10 follow the same pattern. Expect the final's second half to look like this. The rows below cover every question type from HW 5–10, in course order. I couldn't find whether the final also covers the first half, so check that before Thursday.</p>
+<div class="steps">
+<div><q>Write a TM (high level)</q><span>Numbered stages in plain words: what you cross off, where the head goes, when you accept or reject. Check the input format first. HW 5.</span></div>
+<div><q>Write a TM (low level / formal)</q><span>Give Q, Σ, Γ (include x for crossed off and the blank), start, accept and reject states, then a transition table: state, symbol read → new state, symbol written, L or R. Write the high-level plan first, then turn each stage into a few states. HW 5.</span></div>
+<div><q>Show a TM variant is equivalent to a standard TM</q><span>Show both directions. The variant simulates a standard TM, and a standard TM simulates the variant. Say how the tape is laid out and how one step of one machine becomes a fixed number of steps of the other. HW 5–6.</span></div>
+<div><q>Design an NTM</q><span>Guess the witness (a path, a subset, a start position), then check it deterministically. Accept if the check passes. The machine accepts if any branch accepts. HW 6.</span></div>
+<div><q>Show a regular language is recognizable (DFA → TM)</q><span>The TM reads the input left to right, moving R only and copying the DFA's transitions. At the blank, accept if it's in an accept state and reject otherwise. It always halts, so the language is actually decidable. HW 6.</span></div>
+<div><q>Write an enumerator</q><span>For 0ⁿ1ⁿ: for n = 0, 1, 2, ..., print 0ⁿ1ⁿ. For any recognizable L with recognizer M: for i = 1, 2, 3, ..., run M for i steps on s<sub>1</sub>, ..., s<sub>i</sub> and print each string it accepts. HW 7.</span></div>
+<div><q>Decidable ⇔ enumerable in string order</q><span>⇒ Run the decider on s<sub>1</sub>, s<sub>2</sub>, ... in order and print the ones it accepts. ⇐ On input w, run the enumerator. Accept if it prints w, reject if it prints something after w in string order. If L is finite, it's decidable anyway. HW 7.</span></div>
+<div><q>Show L is decidable</q><span>Write a decider. Make every step bounded and say why it halts. Lesson 1.</span></div>
+<div><q>Bounded resources: within t steps, fewer than s cells</q><span>Steps: simulate exactly t steps. Cells: with fewer than s cells, M has at most |Q|·s·|Γ|<sup>s</sup> configurations. Simulate. Reject if it reaches cell s. Reject if it runs more steps than there are configurations, because then it repeated one and is looping. Accept if it accepts. HW 8.</span></div>
+<div><q>Closure with set difference or complement</q><span>L<sub>1</sub> \ L<sub>2</sub> = L<sub>1</sub> ∩ <span class="ov">L<sub>2</sub></span>. Fine if L<sub>2</sub> is decidable, since you just flip its answer. If L<sub>2</sub> is only recognizable, you can't recognize its complement, and the proof breaks. HW 7.</span></div>
+<div><q>Show L is recognizable</q><span>Write a recognizer. If you're searching or combining, dovetail. Lesson 2.</span></div>
+<div><q>Show L is undecidable</q><span>Assume a decider R for L, build S that decides A<sub>TM</sub> using a gadget M′. Lesson 4.</span></div>
+<div><q>Show A ≤<sub>m</sub> B</q><span>Define F that writes down M′, show w ∈ A ⇔ F(w) ∈ B. Lesson 5.</span></div>
+<div><q>Show L ≤<sub>m</sub> A<sub>TM</sub></q><span>This just shows L is recognizable. If R recognizes L, take f(w) = ⟨R, w⟩. Then w ∈ L ⇔ R accepts w ⇔ ⟨R, w⟩ ∈ A<sub>TM</sub>. HW 9.</span></div>
+<div><q>Is A ≤<sub>m</sub> B for any decidable A, B?</q><span>Yes whenever B ≠ ∅ and B ≠ Σ*. Pick b ∈ B and b′ ∉ B. f runs A's decider and outputs b if it accepts, b′ if it rejects. Counterexamples: B = ∅ with A ≠ ∅, and B = Σ* with A ≠ Σ*. HW 9.</span></div>
+<div><q>Show L is not recognizable</q><span><span class="ov">A</span><sub>TM</sub> ≤<sub>m</sub> L, or: L undecidable and its complement recognizable. Lesson 5.</span></div>
+<div><q>Show L ∈ NP</q><span>Name the certificate, write the verifier, give polynomial times. Lesson 7.</span></div>
+<div><q>Show L is NP-complete</q><span>L ∈ NP, then (known NP-complete) ≤<sub>p</sub> L with both directions and a time bound. Lesson 8.</span></div>
+<div><q>True or false about classes</q><span>Use the map at the top.</span></div>
+</div>
+</div></section>
+
+<footer>Made from the CS 3800 lecture notes, quizzes and homework solutions. Your "I get this" ticks and practice attempts are saved in this browser only.</footer>
+
+<script>
+{
+const L=[
+{id:'atm',r:'rec',n:'A_TM',t:'A<sub>TM</sub>',d:'{⟨M, w⟩ : M accepts w}',w:'Recognizable, not decidable',x:'Recognizable: simulate M on w and accept if it accepts. Not decidable: the diagonalization proof in Lesson 3.'},
+{id:'halt',r:'rec',n:'HALT',t:'HALT<sub>TM</sub>',d:'{⟨M, w⟩ : M halts on w}',w:'Recognizable, not decidable',x:'Recognizable: simulate M on w and accept once it halts. Undecidable: a halting decider would let you decide A<sub>TM</sub> (ask first, then run M safely).'},
+{id:'coatm',r:'co',n:'co-A_TM',t:'<span class="ov">A</span><sub>TM</sub>',d:'{⟨M, w⟩ : M does not accept w}',w:'Co-recognizable, not recognizable',x:'Its complement A<sub>TM</sub> is recognizable. If it were recognizable too, A<sub>TM</sub> would be decidable.'},
+{id:'etm',r:'co',n:'E_TM',t:'E<sub>TM</sub>',d:'{⟨M⟩ : L(M) = ∅}',w:'Co-recognizable, not recognizable',x:'Its complement, "M accepts something", is recognizable by searching with growing step limits. E<sub>TM</sub> itself is undecidable (Lesson 4), so it can\'t also be recognizable.'},
+{id:'eqtm',r:'sea',n:'EQ_TM',t:'EQ<sub>TM</sub>',d:'{⟨M1, M2⟩ : L(M1) = L(M2)}',w:'Neither',x:'Two mapping reductions from the complement of A<sub>TM</sub>: one to EQ<sub>TM</sub> and one to its complement (Lesson 5).'},
+{id:'regtm',r:'sea',n:'REGULAR_TM',t:'REGULAR<sub>TM</sub>',d:'{⟨M⟩ : L(M) is regular}',w:'Neither',x:'Undecidable with the 0ⁿ1ⁿ gadget: L(M′) is Σ* if M accepts w and {0ⁿ1ⁿ} if not. HW 9 shows it is neither recognizable nor co-recognizable.'},
+{id:'sat',r:'np',n:'SAT',t:'SAT',d:'{⟨φ⟩ : φ is a satisfiable formula}',w:'NP-complete',x:'In NP: guess an assignment and evaluate. NP-complete by Cook–Levin. Not known to be in P.'},
+{id:'clique',r:'np',n:'CLIQUE',t:'CLIQUE',d:'{⟨G, k⟩ : G has a k-clique}',w:'NP-complete',x:'In NP: the certificate is the k nodes. Hard: 3SAT ≤<sub>p</sub> CLIQUE (Lesson 8).'},
+{id:'adfa',r:'p',n:'A_DFA',t:'A<sub>DFA</sub>',d:'{⟨B, w⟩ : DFA B accepts w}',w:'In P',x:'Simulate B on w. That is |w| steps of a DFA, so it always halts, and fast.'},
+{id:'onen',r:'p',n:'0ⁿ1ⁿ',t:'{0ⁿ1ⁿ}',d:'{0ⁿ1ⁿ : n ≥ 0}',w:'In P, not regular',x:'Not regular by the pumping lemma. A TM decides it in O(n²) by crossing off one 0 and one 1 per pass (Lesson 6).'},
+{id:'reg',r:'reg',n:'ends in 01',t:'"ends in 01"',d:'{w ∈ {0,1}* : w ends in 01}',w:'Regular',x:'A 3-state DFA. Every regular language is in P, since a DFA reads its input once.'}
+];
+const lg=document.getElementById('legend');
+for(const c of document.querySelectorAll('.chips')){
+  c.innerHTML=L.filter(o=>o.r===c.dataset.r).map(o=>`<button class="pin" type="button" id="pin-${o.id}" data-id="${o.id}" aria-pressed="false">${o.n}</button>`).join('');
+}
+const pick=id=>{
+  const o=L.find(v=>v.id===id);if(!o)return;
+  for(const b of document.querySelectorAll('.pin'))b.setAttribute('aria-pressed',b.dataset.id===id?'true':'false');
+  lg.innerHTML=`<h3>${o.t}</h3><div class="def">${o.d}</div><div class="where">${o.w}</div><p>${o.x}</p>`;
+};
+document.querySelector('.map').addEventListener('click',e=>{const b=e.target.closest('.pin');if(b)pick(b.dataset.id)});
+
+/* clique graph */
+const top=[['x₁',70],['x₂',220],['¬x₃',370]],bot=[['¬x₁',70],['x₂',220],['x₃',370]];
+const bad=[[0,0],[2,2]];let s='';
+top.forEach((a,i)=>bot.forEach((b,j)=>{
+  if(bad.some(p=>p[0]===i&&p[1]===j))return;
+  const hi=i===1&&j===1;
+  s+=`<line x1="${a[1]}" y1="40" x2="${b[1]}" y2="170" stroke="${hi?'var(--mag)':'var(--soft)'}" stroke-width="${hi?5:1.5}"/>`;
+}));
+const node=(p,y)=>`<circle cx="${p[1]}" cy="${y}" r="24" fill="var(--box)" stroke="var(--ink)" stroke-width="2"/><text x="${p[1]}" y="${y+6}" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)" font-family="Overpass,sans-serif">${p[0]}</text>`;
+s+=`<rect x="30" y="10" width="380" height="60" rx="30" fill="none" stroke="var(--brown)" stroke-dasharray="5 5"/><rect x="30" y="140" width="380" height="60" rx="30" fill="none" stroke="var(--brown)" stroke-dasharray="5 5"/>`;
+s+=top.map(p=>node(p,40)).join('')+bot.map(p=>node(p,170)).join('');
+document.getElementById('cl').innerHTML=s;
+
+/* progress */
+let st={};try{st=JSON.parse(localStorage.getItem('cs3800-final-got')||'{}')}catch(e){}
+const boxes=[...document.querySelectorAll('.got input')];
+const draw=()=>{
+  let n=0;for(const b of boxes){b.checked=!!st[b.dataset.k];if(b.checked)n++}
+  for(const a of document.querySelectorAll('#nav a[data-k]'))a.classList.toggle('done',!!st[a.dataset.k]);
+  document.getElementById('prog').textContent=`${n} of ${boxes.length} done`;
+};
+for(const b of boxes)b.addEventListener('change',()=>{st[b.dataset.k]=b.checked;try{localStorage.setItem('cs3800-final-got',JSON.stringify(st))}catch(e){}draw()});
+draw();
+
+/* practice attempts */
+for(const t of document.querySelectorAll('.pq textarea')){
+  const k='cs3800-final-pq-'+t.dataset.q;
+  try{t.value=localStorage.getItem(k)||''}catch(e){}
+  t.addEventListener('input',()=>{try{localStorage.setItem(k,t.value)}catch(e){}});
+}
+
+/* copy */
+for(const b of document.querySelectorAll('.cp'))b.addEventListener('click',async()=>{
+  const t=b.closest('.tpl').querySelector('pre').textContent;
+  try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch(e){b.textContent='Select the text to copy'}
+  setTimeout(()=>b.textContent='Copy',1600);
+});
+}
+</script>
+</body>
+</html>
