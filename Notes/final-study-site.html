@@ -157,14 +157,29 @@ svg.g{width:100%;max-width:440px;height:auto;display:block;margin:8px 0}
 .mi pre{background:var(--box);border-radius:10px;padding:10px 12px;margin:0 0 .9em}
 .mi table{margin:0 0 .9em;max-width:420px}
 .mi .note{color:var(--soft);font-size:15px}
+/* toolkits */
+.kits{border-top:1.5px solid var(--line);background:var(--l1)}
+.tkjump{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 6px}
+.tkjump a{font:600 14px/1 Overpass,sans-serif;text-decoration:none;border:1.5px solid var(--brown);border-radius:999px;padding:7px 10px 5px;background:var(--box)}
+.tkjump a:hover,.tkjump a:focus-visible{border-color:var(--mag);outline:none}
+.tk{background:var(--box);border:1.5px solid var(--line);border-left:5px solid var(--brown);border-radius:14px;padding:16px 20px;margin:22px 0}
+.tkh{display:flex;gap:10px;align-items:center;font-weight:800;font-size:20px;margin-bottom:8px}
+.tkh span{flex:none;min-width:30px;height:30px;border-radius:50%;background:var(--brown);color:var(--land);display:grid;place-items:center;font-size:15px;padding-top:2px}
+.tk .spot{color:var(--soft);font-size:15px}
+.tk ol{padding-left:1.3em;margin:0 0 .9em}
+.tk pre{background:var(--land);border-radius:10px;padding:10px 12px;margin:0 0 .9em}
+.tk table{margin:0 0 .9em}
+.tk .see{font-size:14px;color:var(--soft);margin:0}
+.pr{padding-left:1.6em}
+.pr li{margin-bottom:.45em}
 footer{padding:24px max(5vw,16px);font-size:14px;color:var(--soft)}
 </style>
 </head>
 <body>
 
 <nav aria-label="Lessons"><div class="row" id="nav">
+<a href="#cheat">Exam sheet</a>
 <a href="#map">Map</a>
-<a href="#cheat">Cheat sheet</a>
 <a href="#deciders" data-k="deciders">Deciders</a>
 <a href="#building" data-k="building">Building TMs</a>
 <a href="#atm" data-k="atm">A<sub>TM</sub></a>
@@ -173,9 +188,9 @@ footer{padding:24px max(5vw,16px);font-size:14px;color:var(--soft)}
 <a href="#p" data-k="p">Time and P</a>
 <a href="#np" data-k="np">NP</a>
 <a href="#npc" data-k="npc">NP-complete</a>
+<a href="#toolkits">Toolkits</a>
 <a href="#mistakes">Mistakes</a>
 <a href="#practice">Practice</a>
-<a href="#playbook">Exam playbook</a>
 <span class="prog" id="prog">0 of 8 done</span>
 </div></nav>
 
@@ -183,7 +198,7 @@ footer{padding:24px max(5vw,16px);font-size:14px;color:var(--soft)}
 <div class="wrap">
 <div class="top">
 <h1>The second half of the course is one map</h1>
-<p class="lede">Almost every question after the midterm asks where a language sits on this map, then asks you to prove it. Tap a language to see why it sits there. Then go through the eight lessons below in order. Each one has the idea, one worked example, what you write on the exam, the usual mistake, and one check question.</p>
+<p class="lede">Almost every question after the midterm asks where a language sits on this map, then asks you to prove it. Tap a language to see why it sits there. Study in three passes: the eight <b>lessons</b> explain the ideas, the twelve <b>toolkits</b> give the principles for each proof type, and the <a href="#cheat"><b>exam sheet</b></a> at the bottom lists every principle once for the night before.</p>
 </div>
 <div class="stage">
 <div>
@@ -211,30 +226,6 @@ footer{padding:24px max(5vw,16px);font-size:14px;color:var(--soft)}
 </div>
 </div>
 </header>
-
-<section class="band cheat" id="cheat"><div class="wrap">
-<h2>Cheat sheet: memorize these</h2>
-<p class="read">The six definitions everything else uses. If you can say each one out loud, you can read any question in the second half.</p>
-<div class="sh">
-<div><b>Decidable</b><div class="d">some TM M accepts every w ∈ L, rejects every w ∉ L, and always halts</div><p>A decider answers yes or no on every input and never loops.</p></div>
-<div><b>Recognizable</b><div class="d">some TM M with L(M) = L</div><p>M accepts every w ∈ L. On w ∉ L it may reject or loop. A "yes" can always be confirmed.</p></div>
-<div><b>Co-recognizable</b><div class="d">the complement <span class="ov">L</span> is recognizable</div><p>A "no" can always be confirmed. On w ∈ L the machine may loop.</p></div>
-<div class="key"><b>Key theorem</b><div class="d">decidable ⇔ recognizable and co-recognizable</div><p>Run both recognizers in parallel, one step each. Every w is in L or <span class="ov">L</span>, so one of them accepts.</p></div>
-<div><b>A<sub>TM</sub></b><div class="d">{⟨M, w⟩ : M accepts w}</div><p>Recognize it by simulating M on w. Undecidable by diagonalization (Lesson 3).</p><span class="pill">Recognizable, not decidable</span></div>
-<div><b>HALT<sub>TM</sub></b><div class="d">{⟨M, w⟩ : M halts on w}</div><p>Simulate M on w and accept once it halts, either way. Undecidable, like A<sub>TM</sub>.</p><span class="pill">Recognizable, not decidable</span></div>
-<div><b>E<sub>TM</sub></b><div class="d">{⟨M⟩ : L(M) = ∅}</div><p>M accepts nothing. Its complement, "M accepts something", is recognizable by dovetailing.</p><span class="pill">Co-recognizable, not recognizable</span></div>
-</div>
-<h3>Toolkit for "is this combination recognizable?"</h3>
-<ol class="read">
-<li><b>Turn each fact into a machine.</b> Decidable: always says yes or no. Recognizable: confirms yes, may loop on no. Co-recognizable: confirms "w ∉ L", may loop on members.</li>
-<li><b>Rewrite with ∩, ∪, complement.</b> A \ B = A ∩ <span class="ov">B</span>.</li>
-<li><b>Golden rule: a recognizer can only wait for yeses.</b> If every condition is a "yes" some machine eventually gives, it's recognizable (run in parallel if either can loop). If you need a "no" from a recognizer, it can fail.</li>
-<li><b>Closure.</b> Recognizable: ∪ and ∩, not complement. Decidable: ∪, ∩, complement.</li>
-<li><b>Big theorem.</b> Recognizable + co-recognizable ⇒ decidable. So recognizable + undecidable ⇒ complement not recognizable.</li>
-<li><b>Answer form.</b> "Always" ⇒ build a machine, both directions. "Not always" ⇒ one example.</li>
-<li><b>Stock examples.</b> Σ* and ∅ (decidable), A<sub>TM</sub> and HALT<sub>TM</sub> (recognizable only), their complements (co-recognizable only).</li>
-</ol>
-</div></section>
 
 <!-- LESSON 1 -->
 <section class="band lesson" id="deciders"><div class="wrap read">
@@ -550,6 +541,171 @@ Since B is NP-complete and C ∈ NP, C is NP-complete.</pre></div>
 <label class="got"><input type="checkbox" data-k="npc"> I get this lesson</label>
 </div></section>
 
+<section class="band kits" id="toolkits"><div class="wrap read">
+<h2>Toolkits: one per proof type</h2>
+<p>Read the lessons first. Each toolkit says how to spot the question, the principles the proof is built on, and a skeleton. Under each one: the lesson with the background, and the mistakes I've made on it.</p>
+<div class="tkjump" aria-label="Jump to a toolkit">
+<a href="#t1">1 Recognizer</a><a href="#t2">2 Co-recognizable</a><a href="#t3">3 Decider</a><a href="#t4">4 Set operations</a><a href="#t5">5 Enumerators</a><a href="#t6">6 TMs, variants, NTMs</a><a href="#t7">7 Diagonalization</a><a href="#t8">8 Undecidable</a><a href="#t9">9 Mapping reductions</a><a href="#t10">10 Classify</a><a href="#t11">11 P and NP</a><a href="#t12">12 NP-complete</a>
+</div>
+
+<article class="tk" id="t1"><div class="tkh"><span>1</span>Show L is recognizable</div>
+<p class="spot"><b>Spot it:</b> "show L is recognizable", "M accepts some string / at least k strings", union or intersection of recognizable languages.</p>
+<ol>
+<li><b>Find the witness.</b> What finite thing proves w ∈ L? A string M accepts, plus how many steps it took.</li>
+<li><b>Anything that can loop gets dovetailed.</b> Round i: run on the first i strings for i steps each. The outer loop is infinite, every inner loop is finite.</li>
+<li><b>Two machines:</b> need either to accept, so alternate them. Need both to accept, so run one and then the other.</li>
+<li><b>Counting k strings:</b> count different strings within one round. Strings repeat across rounds.</li>
+<li><b>Correctness:</b> if w ∈ L, name the round where you accept (max(j, t)). If w ∉ L, say why it never accepts. Looping is fine.</li>
+</ol>
+<pre>R = "On input ⟨M⟩:
+  For i = 1, 2, 3, ...:
+    Run M for i steps on each of s1, ..., si.
+    If [the witness shows up], accept."</pre>
+<p class="see">Context: <a href="#building">Lesson 2</a> · Mistakes <a href="#mistakes">2, 3, 6</a></p></article>
+
+<article class="tk" id="t2"><div class="tkh"><span>2</span>Show L is co-recognizable</div>
+<p class="spot"><b>Spot it:</b> "show L is co-recognizable", or L says "no", "never", "at most", "= ∅", "every".</p>
+<ol>
+<li><b>Write the complement first.</b> Negate the quantifier: no ↔ at least one, every ↔ at least one fails, at most one ↔ at least two. Garbage goes in the complement.</li>
+<li><b>Build a recognizer for the complement</b> using toolkit 1. The witness is a counterexample.</li>
+<li><b>If the inner test is a decider</b> (like A<sub>CFG</sub>), a plain loop over s<sub>1</sub>, s<sub>2</sub>, ... works, with no dovetailing.</li>
+<li><b>The conclusion says co-recognizable,</b> not recognizable.</li>
+</ol>
+<pre>L̄ = {⟨M⟩ : [negated condition]} ∪ {garbage}
+R = "On input y: if y is not a valid ⟨M⟩, accept. Otherwise [toolkit 1]."
+So L̄ is recognizable, and L is co-recognizable.</pre>
+<p class="see">Context: <a href="#building">Lesson 2</a>, <a href="#pq1">P1</a>, <a href="#pq6">P6</a> · Mistakes <a href="#mistakes">1, 4, 5</a></p></article>
+
+<article class="tk" id="t3"><div class="tkh"><span>3</span>Show L is decidable</div>
+<p class="spot"><b>Spot it:</b> "show L is decidable", "within t steps", "uses fewer than s cells", questions about DFAs and CFGs.</p>
+<ol>
+<li><b>Every stage must be bounded.</b> Say why each one halts. "Run M on w" is only allowed if M is a decider.</li>
+<li><b>Bounded steps:</b> simulate exactly that many steps.</li>
+<li><b>Bounded space:</b> fewer than s cells allows at most |Q|·s·|Γ|<sup>s</sup> configurations. Running longer than that means it repeated one and is looping, so reject.</li>
+<li><b>You can call known deciders freely:</b> A<sub>DFA</sub>, E<sub>DFA</sub>, EQ<sub>DFA</sub>, A<sub>CFG</sub>, E<sub>CFG</sub>.</li>
+<li><b>Correctness:</b> it accepts members and <i>rejects</i> (not loops) on everything else.</li>
+</ol>
+<pre>D = "On input y: if y is not of the right form, reject.
+  [bounded stages]. Accept if ___, otherwise reject."
+D halts because [each stage is bounded].</pre>
+<p class="see">Context: <a href="#deciders">Lesson 1</a></p></article>
+
+<article class="tk" id="t4"><div class="tkh"><span>4</span>Set operations on decidable / recognizable languages</div>
+<p class="spot"><b>Spot it:</b> "L<sub>1</sub> is ___ and L<sub>2</sub> is ___. Is L<sub>1</sub> op L<sub>2</sub> ___?", "does this change if ...?"</p>
+<ol>
+<li><b>Turn each fact into a machine.</b> Decidable: always says yes or no. Recognizable: confirms yes, may loop on no. Co-recognizable: confirms "w ∉ L", may loop on members.</li>
+<li><b>Rewrite with ∩, ∪, complement.</b> A \ B = A ∩ <span class="ov">B</span>. De Morgan: complement of A ∪ B is <span class="ov">A</span> ∩ <span class="ov">B</span>.</li>
+<li><b>Golden rule: a recognizer can only wait for yeses.</b> If every condition is a yes some machine eventually gives, you can recognize it. If you need a no from a recognizer, it can fail.</li>
+<li><b>Pick the answer form.</b> "Always" means build a machine (toolkit 1). "Can fail" means name one L<sub>1</sub>, L<sub>2</sub> and show it fails.</li>
+<li><b>Stock counterexample:</b> L<sub>1</sub> = Σ* or ∅, L<sub>2</sub> = A<sub>TM</sub> or its complement. Σ* turns a difference into a complement.</li>
+</ol>
+<div class="scroll"><table>
+<tr><th>Known (HW 7)</th><th>Result</th></tr>
+<tr><td>decidable \ decidable</td><td>decidable</td></tr>
+<tr><td>recognizable \ decidable</td><td>recognizable</td></tr>
+<tr><td>decidable \ recognizable</td><td>can fail: Σ* \ A<sub>TM</sub> = <span class="ov">A</span><sub>TM</sub></td></tr>
+</table></div>
+<p class="see">Context: <a href="#building">Lesson 2</a> · Mistakes <a href="#mistakes">7, 8</a></p></article>
+
+<article class="tk" id="t5"><div class="tkh"><span>5</span>Enumerators</div>
+<p class="spot"><b>Spot it:</b> "give an enumerator for L", "L is recognizable iff some enumerator prints it", "decidable iff enumerable in string order".</p>
+<ol>
+<li><b>An enumerator takes no input and prints strings.</b> It may run forever, and it may print a string more than once.</li>
+<li><b>Recognizer → enumerator:</b> dovetail (round i, s<sub>1</sub>, ..., s<sub>i</sub>, i steps) and print whatever the recognizer accepts. Don't run it on s<sub>1</sub> forever.</li>
+<li><b>Enumerator → recognizer:</b> on w, run E and accept if it ever prints w.</li>
+<li><b>Decider → in-order enumerator:</b> run the decider on s<sub>1</sub>, s<sub>2</sub>, ... in order and print the ones it accepts.</li>
+<li><b>In-order enumerator → decider:</b> accept if it prints w, reject once it prints something after w. If L is finite, it's decidable anyway.</li>
+</ol>
+<p class="see">Context: <a href="#building">Lesson 2</a> (Enumerators box)</p></article>
+
+<article class="tk" id="t6"><div class="tkh"><span>6</span>Designing TMs, variants and NTMs</div>
+<p class="spot"><b>Spot it:</b> "give a high-level / formal TM", "show this variant is equivalent to a standard TM", "design an NTM", "DFA → TM".</p>
+<ol>
+<li><b>High level:</b> numbered stages in plain words. Check the input format first. Say what you mark and where the head goes.</li>
+<li><b>Formal:</b> Q, Σ, Γ (with blank and marks), start, accept, reject, and a transition table. Write the high-level plan first, then turn each stage into a few states.</li>
+<li><b>Variant equivalence:</b> show both directions. Say how one machine's tape fits on the other's, and how one step becomes finitely many steps.</li>
+<li><b>NTM:</b> guess the witness (a path, a subset, a position), then check it deterministically. It accepts if any branch accepts.</li>
+<li><b>NTM → TM:</b> search the tree of branches breadth first. Depth first can get stuck on a branch that loops.</li>
+<li><b>DFA → TM:</b> move right only, copy the transitions, and at the blank accept or reject. It always halts.</li>
+</ol>
+<p class="see">Context: HW 5–6</p></article>
+
+<article class="tk" id="t7"><div class="tkh"><span>7</span>Diagonalization</div>
+<p class="spot"><b>Spot it:</b> "prove A<sub>TM</sub> is undecidable", "use diagonalization", "some language is not recognizable".</p>
+<ol>
+<li><b>Assume a decider H,</b> then build D: on ⟨M⟩, run H on ⟨M, ⟨M⟩⟩ and do the opposite.</li>
+<li><b>Feed D to itself.</b> D accepts ⟨D⟩ exactly when D doesn't accept ⟨D⟩, which is a contradiction.</li>
+<li><b>It needs H to be a decider.</b> The opposite of looping is still looping, so the trick fails for recognizers.</li>
+<li><b>Table picture:</b> rows are machines and columns are inputs. D flips the diagonal, so D differs from every row.</li>
+<li><b>Counting version:</b> TMs are finite strings, so there are countably many. Languages are uncountable. So some language has no recognizer.</li>
+</ol>
+<p class="see">Context: <a href="#atm">Lesson 3</a></p></article>
+
+<article class="tk" id="t8"><div class="tkh"><span>8</span>Show L is undecidable (assume a decider)</div>
+<p class="spot"><b>Spot it:</b> "show L is undecidable", where L is a property of what M accepts.</p>
+<ol>
+<li><b>Direction:</b> a decider for L gives a decider for A<sub>TM</sub>. Not the other way.</li>
+<li><b>Build M′ from ⟨M, w⟩:</b> M′ ignores its input x and runs M on w. Then L(M′) is everything or nothing.</li>
+<li><b>Choose the gadget so the two cases split L:</b> if M accepts w, ⟨M′⟩ ∈ L, and if not, ⟨M′⟩ ∉ L. If it's backwards, flip R's answer.</li>
+<li><b>S only writes M′ down and runs R.</b> It never runs M′. Say why S halts.</li>
+<li><b>Check both cases.</b> This only shows undecidable, not unrecognizable.</li>
+</ol>
+<pre>Suppose R decides L. S = "On ⟨M, w⟩:
+  1. Construct M′ = "On x: [gadget]."
+  2. Run R on ⟨M′⟩ and output its answer (or the opposite)."
+M accepts w ⇒ L(M′) = ___ ∈ L. Otherwise L(M′) = ___ ∉ L.
+S decides A_TM. Contradiction.</pre>
+<p class="see">Context: <a href="#reductions">Lesson 4</a> (gadget table)</p></article>
+
+<article class="tk" id="t9"><div class="tkh"><span>9</span>Mapping reductions A ≤<sub>m</sub> B</div>
+<p class="spot"><b>Spot it:</b> "show A ≤<sub>m</sub> B", "show L is not recognizable", "is A ≤<sub>m</sub> B for ...?"</p>
+<ol>
+<li><b>f must always halt.</b> It writes M′ down and never runs M. It can't branch on "if M accepts w".</li>
+<li><b>Prove w ∈ A ⇔ f(w) ∈ B</b> in both directions.</li>
+<li><b>Garbage input</b> maps to a fixed string on the correct side of B.</li>
+<li><b>Hard flows forward, easy flows backward.</b> Put the known-hard language on the left. Complements carry through with the same f.</li>
+<li><b>To show not recognizable,</b> reduce from the complement of A<sub>TM</sub>. If halting matters, make M′ loop where M would reject.</li>
+<li><b>Two facts to remember:</b> L ≤<sub>m</sub> A<sub>TM</sub> holds exactly when L is recognizable (f(w) = ⟨R, w⟩). Any decidable A reduces to any B other than ∅ and Σ*.</li>
+</ol>
+<pre>F = "On y: if y is not ⟨M, w⟩, output [fixed string].
+  Construct M′ = "On x: [gadget]." Output ⟨M′⟩."
+F halts (never runs M). y ∈ A ⇒ ⟨M′⟩ ∈ B. y ∉ A ⇒ ⟨M′⟩ ∉ B.</pre>
+<p class="see">Context: <a href="#mapping">Lesson 5</a>, <a href="#pq2">P2</a> · Mistakes <a href="#mistakes">1</a></p></article>
+
+<article class="tk" id="t10"><div class="tkh"><span>10</span>Classify: recognizable, co-recognizable, both, neither</div>
+<p class="spot"><b>Spot it:</b> "Is L recognizable? Co-recognizable? Prove both answers."</p>
+<ol>
+<li><b>Can a yes be confirmed by a finite witness?</b> If so, it's recognizable (toolkit 1). <b>Can a no?</b> If so, it's co-recognizable (toolkit 2).</li>
+<li><b>Both</b> means decidable, so build a decider directly if it's easier.</li>
+<li><b>One yes and one no:</b> prove the yes, then show undecidable (toolkit 8). The theorem rules out the other side for free.</li>
+<li><b>Neither:</b> two mapping reductions from <span class="ov">A</span><sub>TM</sub>, one to L and one to <span class="ov">L</span>.</li>
+<li><b>Rice's theorem</b> (any property of L(M) that some TMs have and some don't is undecidable): use it to check, then still write the reduction.</li>
+</ol>
+<p class="see">Context: <a href="#mapping">Lesson 5</a>, <a href="#pq4">P4</a> · Mistakes <a href="#mistakes">7, 9</a></p></article>
+
+<article class="tk" id="t11"><div class="tkh"><span>11</span>Show L ∈ P or L ∈ NP</div>
+<p class="spot"><b>Spot it:</b> "give the running time", "show L ∈ P", "show L ∈ NP".</p>
+<ol>
+<li><b>P:</b> a deterministic decider. Give each stage's cost, multiply loops, keep the biggest term, and end with O(n<sup>k</sup>).</li>
+<li><b>Numbers are in binary.</b> A loop from 1 to n is exponential in the input length.</li>
+<li><b>NP:</b> name the certificate (the proof of yes) and show it's polynomial size. Write a polynomial verifier.</li>
+<li><b>NP correctness:</b> if w ∈ L, some c makes V accept. If V accepts some c, then w ∈ L. You never check the no case.</li>
+<li><b>Or use an NTM:</b> guess the certificate, then check it. P ⊆ NP.</li>
+</ol>
+<p class="see">Context: <a href="#p">Lesson 6</a>, <a href="#np">Lesson 7</a></p></article>
+
+<article class="tk" id="t12"><div class="tkh"><span>12</span>Show L is NP-complete</div>
+<p class="spot"><b>Spot it:</b> "show L is NP-complete".</p>
+<ol>
+<li><b>Two parts:</b> L ∈ NP (toolkit 11), and some known NP-complete B ≤<sub>p</sub> L.</li>
+<li><b>Direction:</b> known ≤<sub>p</sub> new. Reducing L to SAT only shows L ∈ NP.</li>
+<li><b>f runs in polynomial time:</b> count what it builds.</li>
+<li><b>Both directions:</b> turn B's certificate into one for f(w), and turn f(w)'s certificate back into one for B.</li>
+<li><b>Pick B from the chain:</b> SAT → 3SAT → CLIQUE ↔ INDEP-SET ↔ VERTEX-COVER, 3SAT → SUBSET-SUM, HAMPATH → HAMCYCLE → TSP. Padding (like adding y ∨ ¬y) often works.</li>
+</ol>
+<p class="see">Context: <a href="#npc">Lesson 8</a></p></article>
+</div></section>
+
 <section class="band mistakes" id="mistakes"><div class="wrap read">
 <h2>My mistakes: check every proof for these</h2>
 <p>Things I got wrong in practice proofs. Before turning in a recognizer or a reduction, go down this list.</p>
@@ -724,29 +880,55 @@ If ⟨M, w⟩ ∉ <span class="ov">A</span><sub>TM</sub>, M accepts w, so M′ a
 </article>
 </div></section>
 
-<section class="band play" id="playbook"><div class="wrap">
-<h2>Exam playbook: read the question, pick the move</h2>
-<p class="read">The midterm was all "build a machine, then argue it works", and Quiz 3, Quiz 4 and HW 9–10 follow the same pattern. Expect the final's second half to look like this. The rows below cover every question type from HW 5–10, in course order. I couldn't find whether the final also covers the first half, so check that before Thursday.</p>
-<div class="steps">
-<div><q>Write a TM (high level)</q><span>Numbered stages in plain words: what you cross off, where the head goes, when you accept or reject. Check the input format first. HW 5.</span></div>
-<div><q>Write a TM (low level / formal)</q><span>Give Q, Σ, Γ (include x for crossed off and the blank), start, accept and reject states, then a transition table: state, symbol read → new state, symbol written, L or R. Write the high-level plan first, then turn each stage into a few states. HW 5.</span></div>
-<div><q>Show a TM variant is equivalent to a standard TM</q><span>Show both directions. The variant simulates a standard TM, and a standard TM simulates the variant. Say how the tape is laid out and how one step of one machine becomes a fixed number of steps of the other. HW 5–6.</span></div>
-<div><q>Design an NTM</q><span>Guess the witness (a path, a subset, a start position), then check it deterministically. Accept if the check passes. The machine accepts if any branch accepts. HW 6.</span></div>
-<div><q>Show a regular language is recognizable (DFA → TM)</q><span>The TM reads the input left to right, moving R only and copying the DFA's transitions. At the blank, accept if it's in an accept state and reject otherwise. It always halts, so the language is actually decidable. HW 6.</span></div>
-<div><q>Write an enumerator</q><span>For 0ⁿ1ⁿ: for n = 0, 1, 2, ..., print 0ⁿ1ⁿ. For any recognizable L with recognizer M: for i = 1, 2, 3, ..., run M for i steps on s<sub>1</sub>, ..., s<sub>i</sub> and print each string it accepts. HW 7.</span></div>
-<div><q>Decidable ⇔ enumerable in string order</q><span>⇒ Run the decider on s<sub>1</sub>, s<sub>2</sub>, ... in order and print the ones it accepts. ⇐ On input w, run the enumerator. Accept if it prints w, reject if it prints something after w in string order. If L is finite, it's decidable anyway. HW 7.</span></div>
-<div><q>Show L is decidable</q><span>Write a decider. Make every step bounded and say why it halts. Lesson 1.</span></div>
-<div><q>Bounded resources: within t steps, fewer than s cells</q><span>Steps: simulate exactly t steps. Cells: with fewer than s cells, M has at most |Q|·s·|Γ|<sup>s</sup> configurations. Simulate. Reject if it reaches cell s. Reject if it runs more steps than there are configurations, because then it repeated one and is looping. Accept if it accepts. HW 8.</span></div>
-<div><q>Closure with set difference or complement</q><span>L<sub>1</sub> \ L<sub>2</sub> = L<sub>1</sub> ∩ <span class="ov">L<sub>2</sub></span>. Fine if L<sub>2</sub> is decidable, since you just flip its answer. If L<sub>2</sub> is only recognizable, you can't recognize its complement, and the proof breaks. HW 7.</span></div>
-<div><q>Show L is recognizable</q><span>Write a recognizer. If you're searching or combining, dovetail. Lesson 2.</span></div>
-<div><q>Show L is undecidable</q><span>Assume a decider R for L, build S that decides A<sub>TM</sub> using a gadget M′. Lesson 4.</span></div>
-<div><q>Show A ≤<sub>m</sub> B</q><span>Define F that writes down M′, show w ∈ A ⇔ F(w) ∈ B. Lesson 5.</span></div>
-<div><q>Show L ≤<sub>m</sub> A<sub>TM</sub></q><span>This just shows L is recognizable. If R recognizes L, take f(w) = ⟨R, w⟩. Then w ∈ L ⇔ R accepts w ⇔ ⟨R, w⟩ ∈ A<sub>TM</sub>. HW 9.</span></div>
-<div><q>Is A ≤<sub>m</sub> B for any decidable A, B?</q><span>Yes whenever B ≠ ∅ and B ≠ Σ*. Pick b ∈ B and b′ ∉ B. f runs A's decider and outputs b if it accepts, b′ if it rejects. Counterexamples: B = ∅ with A ≠ ∅, and B = Σ* with A ≠ Σ*. HW 9.</span></div>
-<div><q>Show L is not recognizable</q><span><span class="ov">A</span><sub>TM</sub> ≤<sub>m</sub> L, or: L undecidable and its complement recognizable. Lesson 5.</span></div>
-<div><q>Show L ∈ NP</q><span>Name the certificate, write the verifier, give polynomial times. Lesson 7.</span></div>
-<div><q>Show L is NP-complete</q><span>L ∈ NP, then (known NP-complete) ≤<sub>p</sub> L with both directions and a time bound. Lesson 8.</span></div>
-<div><q>True or false about classes</q><span>Use the map at the top.</span></div>
+<section class="band cheat" id="cheat"><div class="wrap">
+<h2>Exam sheet: read this right before the exam</h2>
+<p class="read">Everything above, said once each. The definitions first, then every principle with no repeats. If a line doesn't make sense, go back to its lesson or toolkit.</p>
+<div class="sh">
+<div><b>Decidable</b><div class="d">some TM M accepts every w ∈ L, rejects every w ∉ L, and always halts</div><p>A decider answers yes or no on every input and never loops.</p></div>
+<div><b>Recognizable</b><div class="d">some TM M with L(M) = L</div><p>M accepts every w ∈ L. On w ∉ L it may reject or loop. A "yes" can always be confirmed.</p></div>
+<div><b>Co-recognizable</b><div class="d">the complement <span class="ov">L</span> is recognizable</div><p>A "no" can always be confirmed. On w ∈ L the machine may loop.</p></div>
+<div class="key"><b>Key theorem</b><div class="d">decidable ⇔ recognizable and co-recognizable</div><p>Run both recognizers in parallel, one step each. Every w is in L or <span class="ov">L</span>, so one of them accepts.</p></div>
+<div><b>A<sub>TM</sub></b><div class="d">{⟨M, w⟩ : M accepts w}</div><p>Recognize it by simulating M on w. Undecidable by diagonalization.</p><span class="pill">Recognizable, not decidable</span></div>
+<div><b>HALT<sub>TM</sub></b><div class="d">{⟨M, w⟩ : M halts on w}</div><p>Simulate M on w and accept once it halts, either way. Undecidable, like A<sub>TM</sub>.</p><span class="pill">Recognizable, not decidable</span></div>
+<div><b>E<sub>TM</sub></b><div class="d">{⟨M⟩ : L(M) = ∅}</div><p>Its complement, "M accepts something", is recognizable by dovetailing.</p><span class="pill">Co-recognizable, not recognizable</span></div>
+<div><b>EQ<sub>TM</sub>, REGULAR<sub>TM</sub></b><div class="d">{⟨M1, M2⟩ : L(M1) = L(M2)}, {⟨M⟩ : L(M) is regular}</div><p>Two mapping reductions from <span class="ov">A</span><sub>TM</sub>, one to L and one to <span class="ov">L</span>.</p><span class="pill">Neither</span></div>
+</div>
+
+<div class="read">
+<h3>What machines can confirm</h3>
+<ol class="pr">
+<li>A TM accepts, rejects, or loops. A decider never loops.</li>
+<li>A recognizer confirms yes. A co-recognizer confirms no. A decider confirms both.</li>
+<li>Recognizable and undecidable means the complement is not recognizable. Co-recognizable alone proves nothing, since decidable languages are both.</li>
+</ol>
+<h3>Building machines</h3>
+<ol class="pr" start="4">
+<li>In a decider, every stage is bounded. "Run M on w" is only allowed if M is a decider.</li>
+<li><b>Golden rule:</b> a recognizer can only wait for yeses. Need either of two loopers to accept, so dovetail. Need both, so run them in order.</li>
+<li>Dovetail: round i runs the first i strings for i steps each. Only the outer loop is infinite.</li>
+<li>Say where garbage input goes. It belongs to the complement side.</li>
+<li>Correctness has two halves: w ∈ L ⇒ accepts (name the round), w ∉ L ⇒ never accepts.</li>
+</ol>
+<h3>Reading the question</h3>
+<ol class="pr" start="9">
+<li>Rewrite with ∩, ∪, complement. Negate quantifiers: no ↔ at least one, every ↔ at least one fails.</li>
+<li>Closure: decidable under ∪, ∩, complement. Recognizable under ∪, ∩, not complement.</li>
+<li>"Show that" means a general construction. "Always?" with answer no means one specific example. Stock pieces are Σ*, ∅, A<sub>TM</sub> and its complement.</li>
+<li>A recognizer for the complement proves co-recognizable. Make the last line match the question.</li>
+</ol>
+<h3>Reductions</h3>
+<ol class="pr" start="13">
+<li>For A ≤ B, hard flows forward and easy flows backward. The known-hard language goes on the left.</li>
+<li>M′ ignores its input and runs M on w, so L(M′) is all or nothing. You write M′ down and never run it.</li>
+<li>Undecidable: assume a decider and decide A<sub>TM</sub>. Not recognizable: <span class="ov">A</span><sub>TM</sub> ≤<sub>m</sub> L, or undecidable plus recognizable complement.</li>
+<li>f always halts and can't ask whether M accepts w. Complements carry through ≤<sub>m</sub> with the same f.</li>
+</ol>
+<h3>Complexity</h3>
+<ol class="pr" start="17">
+<li>Numbers are binary: a loop up to n is exponential.</li>
+<li>NP: a polynomial-size certificate and a polynomial verifier. Only the yes case needs a proof.</li>
+<li>NP-complete: in NP, plus known ≤<sub>p</sub> new in polynomial time, both directions.</li>
+</ol>
 </div>
 </div></section>
 
