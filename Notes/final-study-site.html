@@ -590,6 +590,12 @@ L̄ = M accepts at least one string starting with 0   (+ garbage)</pre>
 2. L is undecidable
 If L were also recognizable, it would be decidable. Contradiction.</pre>
 <p>That's why the complement of A<sub>TM</sub> is not recognizable: A<sub>TM</sub> is recognizable <b>and</b> undecidable.</p></div>
+
+<div class="mi"><div class="mh"><span>8</span>Proving "never" when the claim is "not always"</div>
+<p>For "L<sub>1</sub> decidable, L<sub>2</sub> recognizable and not decidable: is L<sub>1</sub> \ L<sub>2</sub> decidable?" I tried to prove it is <i>never</i> decidable, for every L<sub>1</sub>. That's false: L<sub>1</sub> = ∅ gives ∅, which is decidable. My step "if I can tell w ∈ L<sub>1</sub> and w ∉ L<sub>2</sub>, I can recognize the complement of L<sub>2</sub>" only works for strings inside L<sub>1</sub>.</p>
+<p>Fix: when the answer is "it can fail", give <b>one specific example</b>. Pick L<sub>1</sub> = Σ* so the difference is the whole complement:</p>
+<pre>L1 = Σ* (decidable), L2 = A_TM (recognizable, not decidable)
+L1 \ L2 = complement of A_TM, which is not recognizable.</pre></div>
 </div></section>
 
 <section class="band practice" id="practice"><div class="wrap read">
