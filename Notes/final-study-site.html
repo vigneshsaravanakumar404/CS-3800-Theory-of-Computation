@@ -615,6 +615,8 @@ D halts because [each stage is bounded].</pre>
 <li><b>Enumerator → recognizer:</b> on w, run E and accept if it ever prints w.</li>
 <li><b>Decider → in-order enumerator:</b> run the decider on s<sub>1</sub>, s<sub>2</sub>, ... in order and print the ones it accepts.</li>
 <li><b>In-order enumerator → decider:</b> accept if it prints w, reject once it prints something after w. If L is finite, it's decidable anyway.</li>
+<li><b>States can't count to n, so the tape does.</b> If the question says so (HW 7), show the tape: it holds the last string printed, and a fixed routine edits it into the next one. For 0ⁿ1ⁿ, turn the first 1 into a 0 and write two 1s at the end. The number n lives on the tape as the length, so a few states handle every n.</li>
+<li><b>Printing is separate from the tape.</b> Printed strings go to the printer, which keeps the list. The work tape is scratch and only needs the current string (or whatever you choose to store there).</li>
 </ol>
 <p class="see">Context: <a href="#building">Lesson 2</a> (Enumerators box)</p></article>
 
@@ -928,23 +930,24 @@ If ⟨M, w⟩ ∉ <span class="ov">A</span><sub>TM</sub>, M accepts w, so M′ a
 <li>Dovetail: round i runs the first i strings for i steps each. Only the outer loop is infinite.</li>
 <li>Say where garbage input goes. It belongs to the complement side.</li>
 <li>Correctness has two halves: w ∈ L ⇒ accepts (name the round), w ∉ L ⇒ never accepts.</li>
+<li>States are finite, so anything that grows with n (a count, a list) lives on the tape. A fixed routine edits it. An enumerator's printer is separate from its work tape.</li>
 </ol>
 <h3>Reading the question</h3>
-<ol class="pr" start="9">
+<ol class="pr" start="10">
 <li>Rewrite with ∩, ∪, complement. Negate quantifiers: no ↔ at least one, every ↔ at least one fails.</li>
 <li>Closure: decidable under ∪, ∩, complement. Recognizable under ∪, ∩, not complement.</li>
 <li>"Show that" means a general construction. "Always?" with answer no means one specific example. Stock pieces are Σ*, ∅, A<sub>TM</sub> and its complement.</li>
 <li>A recognizer for the complement proves co-recognizable. Make the last line match the question.</li>
 </ol>
 <h3>Reductions</h3>
-<ol class="pr" start="13">
+<ol class="pr" start="14">
 <li>For A ≤ B, hard flows forward and easy flows backward. The known-hard language goes on the left.</li>
 <li>M′ ignores its input and runs M on w, so L(M′) is all or nothing. You write M′ down and never run it.</li>
 <li>Undecidable: assume a decider and decide A<sub>TM</sub>. Not recognizable: <span class="ov">A</span><sub>TM</sub> ≤<sub>m</sub> L, or undecidable plus recognizable complement.</li>
 <li>f always halts and can't ask whether M accepts w. Complements carry through ≤<sub>m</sub> with the same f.</li>
 </ol>
 <h3>Complexity</h3>
-<ol class="pr" start="17">
+<ol class="pr" start="18">
 <li>Numbers are binary: a loop up to n is exponential.</li>
 <li>NP: a polynomial-size certificate and a polynomial verifier. Only the yes case needs a proof.</li>
 <li>NP-complete: in NP, plus known ≤<sub>p</sub> new in polynomial time, both directions.</li>
