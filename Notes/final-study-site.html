@@ -767,6 +767,11 @@ L1 \ L2 = complement of A_TM, which is not recognizable.</pre></div>
 <p>I said halting is unrecognizable. It <b>is</b> recognizable: simulate M on w and accept once it halts. It's <b>undecidable</b>, same as A<sub>TM</sub>. So:</p>
 <pre>HALT_TM            recognizable, not co-recognizable
 complement of HALT  co-recognizable, not recognizable</pre></div>
+
+<div class="mi"><div class="mh"><span>10</span>"My method fails" is not "not recognizable"</div>
+<p>For "L<sub>1</sub> recognizable, L<sub>2</sub> co-recognizable: is L<sub>1</sub> ∩ L<sub>2</sub> always recognizable?" I picked L<sub>1</sub> = A<sub>TM</sub>, L<sub>2</sub> = <span class="ov">A</span><sub>TM</sub> and argued "I'd have to recognize <span class="ov">A</span><sub>TM</sub>, which is impossible." But A<sub>TM</sub> ∩ <span class="ov">A</span><sub>TM</sub> = ∅, which is decidable. A different machine (reject everything) recognizes it.</p>
+<p>Fix: <b>compute the actual language first</b>, then show that language isn't recognizable. Use Σ* so nothing gets cancelled:</p>
+<pre>L1 = Σ*, L2 = complement of A_TM  ⇒  L1 ∩ L2 = complement of A_TM, not recognizable.</pre></div>
 </div></section>
 
 <section class="band practice" id="practice"><div class="wrap read">
@@ -876,6 +881,21 @@ If ⟨M, w⟩ ∉ <span class="ov">A</span><sub>TM</sub>, M accepts w, so M′ a
        Run D on ⟨G, s⟩. If D rejects, accept."</pre>
 <p>Each call to D halts, so here we can go one string at a time with no dovetailing. If L(G) ≠ Σ*, some s<sub>j</sub> isn't generated, and R reaches it and accepts. If L(G) = Σ*, D accepts every s and R loops. So R recognizes the complement of ALL<sub>CFG</sub>, and ALL<sub>CFG</sub> is co-recognizable.</p>
 <ul class="rub"><li>The witness for "no" is one string G misses</li><li>Notices the inner test is a decider, so a plain loop over strings works. Compare P1, where M could loop and we had to dovetail</li></ul>
+</div></details>
+</article>
+
+<article class="pq" id="pq7">
+<div class="qh"><span class="qn">P7</span><span class="qt">Toolkit 4 · 8 pts</span></div>
+<p class="qp">Let L<sub>1</sub> be recognizable and L<sub>2</sub> be co-recognizable.<br>(a) Is L<sub>1</sub> \ L<sub>2</sub> always recognizable? (b) Is L<sub>1</sub> ∩ L<sub>2</sub> always recognizable? Prove or give a counterexample.</p>
+<textarea data-q="pq7" rows="8" placeholder="Your attempt" aria-label="Your attempt at P7"></textarea>
+<details><summary>Show the proof</summary><div>
+<p><b>(a) Yes.</b> L<sub>1</sub> \ L<sub>2</sub> = L<sub>1</sub> ∩ <span class="ov">L<sub>2</sub></span>. Let R<sub>1</sub> recognize L<sub>1</sub> and R<sub>2</sub> recognize <span class="ov">L<sub>2</sub></span> (L<sub>2</sub> is co-recognizable).</p>
+<pre>R = "On input w:
+  1. Run R1 on w. If it rejects, reject.
+  2. Run R2 on w. If it accepts, accept. Otherwise reject."</pre>
+<p>If w ∈ L<sub>1</sub> \ L<sub>2</sub>, both accept, so R accepts. Otherwise one of them never accepts, so R rejects or loops. So L(R) = L<sub>1</sub> \ L<sub>2</sub>.</p>
+<p><b>(b) No.</b> Take L<sub>1</sub> = Σ*, which is recognizable, and L<sub>2</sub> = <span class="ov">A</span><sub>TM</sub>, which is co-recognizable since A<sub>TM</sub> is recognizable. Then L<sub>1</sub> ∩ L<sub>2</sub> = <span class="ov">A</span><sub>TM</sub>. If it were recognizable, A<sub>TM</sub> would be recognizable and co-recognizable, so decidable. It isn't. So L<sub>1</sub> ∩ L<sub>2</sub> is not recognizable.</p>
+<ul class="rub"><li>(a) rewrites the difference as an intersection of two recognizable languages</li><li>(b) gives one specific pair and computes the actual intersection</li><li>Doesn't pick L<sub>1</sub> = A<sub>TM</sub>: then the intersection is ∅, which is decidable</li></ul>
 </div></details>
 </article>
 </div></section>
