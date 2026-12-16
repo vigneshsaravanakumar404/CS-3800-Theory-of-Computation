@@ -172,6 +172,8 @@ svg.g{width:100%;max-width:440px;height:auto;display:block;margin:8px 0}
 .tk .see{font-size:14px;color:var(--soft);margin:0}
 .pr{padding-left:1.6em}
 .pr li{margin-bottom:.45em}
+.memo{background:var(--box);border:1.5px solid var(--brown);border-radius:14px;padding:6px 20px 8px;margin:18px 0}
+.memo h3{margin-top:.8em}
 footer{padding:24px max(5vw,16px);font-size:14px;color:var(--soft)}
 </style>
 </head>
@@ -905,6 +907,23 @@ If ⟨M, w⟩ ∉ <span class="ov">A</span><sub>TM</sub>, M accepts w, so M′ a
 <section class="band cheat" id="cheat"><div class="wrap">
 <h2>Exam sheet: read this right before the exam</h2>
 <p class="read">Everything above, said once each. The definitions first, then every principle with no repeats. If a line doesn't make sense, go back to its lesson or toolkit.</p>
+<div class="read memo">
+<h3>Memorize: things you can't work out during the exam</h3>
+<ol class="pr">
+<li><b>TM 7-tuple:</b> (Q, Σ, Γ, δ, q<sub>0</sub>, q<sub>accept</sub>, q<sub>reject</sub>), δ : Q × Γ → Q × Γ × {L, R}. Σ ⊆ Γ, blank ∈ Γ, blank ∉ Σ, q<sub>accept</sub> ≠ q<sub>reject</sub>. Moving L on cell 0 stays put.</li>
+<li><b>NTM:</b> δ : Q × Γ → P(Q × Γ × {L, R}).</li>
+<li><b>Transition table:</b> rows are states, columns are tape symbols, entries are (new state, write, L/R). Say "missing entries go to reject".</li>
+<li><b>Configurations:</b> at most |Q| · n · |Γ|<sup>n</sup> using n cells.</li>
+<li><b>String order:</b> shorter first, then alphabetical.</li>
+<li><b>Enumerator:</b> a TM with a printer and no input. Its language is everything it prints.</li>
+<li><b>Standard languages:</b> decidable: A<sub>DFA</sub>, E<sub>DFA</sub>, EQ<sub>DFA</sub>, A<sub>CFG</sub>, E<sub>CFG</sub>, A<sub>LBA</sub>. Recognizable only: A<sub>TM</sub>, HALT<sub>TM</sub>. Co-recognizable only: E<sub>TM</sub>, ALL<sub>CFG</sub>, E<sub>LBA</sub>. Neither: EQ<sub>TM</sub>, REGULAR<sub>TM</sub>.</li>
+<li><b>Mapping reduction:</b> A ≤<sub>m</sub> B if some computable f has w ∈ A ⇔ f(w) ∈ B.</li>
+<li><b>Standard gadget:</b> M′ = "On input x: run M on w, accept if it accepts." L(M′) is Σ* or ∅.</li>
+<li><b>Rice's theorem:</b> any property of L(M) that some TMs have and some don't is undecidable. Use it to check.</li>
+<li><b>Later (NP):</b> verifier with a polynomial-size certificate. NP-complete = in NP and every NP language ≤<sub>p</sub> it. Cook–Levin: SAT is NP-complete. The chain SAT → 3SAT → CLIQUE, etc.</li>
+</ol>
+</div>
+
 <div class="sh">
 <div><b>Decidable</b><div class="d">some TM M accepts every w ∈ L, rejects every w ∉ L, and always halts</div><p>A decider answers yes or no on every input and never loops.</p></div>
 <div><b>Recognizable</b><div class="d">some TM M with L(M) = L</div><p>M accepts every w ∈ L. On w ∉ L it may reject or loop. A "yes" can always be confirmed.</p></div>
