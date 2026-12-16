@@ -936,6 +936,20 @@ If ⟨M, w⟩ ∉ <span class="ov">A</span><sub>TM</sub>, M accepts w, so M′ a
 6. M loops on w:  L(P) = ___, so ⟨P⟩ ∈ / ∉ L, D says ___, A rejects.
 7. A halts: building P is finite and D is a decider.
 8. So A decides HALT_TM, which is undecidable. Contradiction.</pre></li>
+<li><b>Common complements</b> (swap every ↔ some, none ↔ at least one, and ↔ or; "not accept" = reject <i>or loop</i>; add garbage):
+<div class="scroll"><table>
+<tr><th>L: M ...</th><th>complement: M ...</th></tr>
+<tr><td>accepts w</td><td>doesn't accept w (rejects or loops)</td></tr>
+<tr><td>halts on w</td><td>loops on w</td></tr>
+<tr><td>accepts no string</td><td>accepts at least one</td></tr>
+<tr><td>accepts every string</td><td>some string not accepted</td></tr>
+<tr><td>accepts exactly one</td><td>accepts zero or at least two</td></tr>
+<tr><td>accepts at most k</td><td>accepts at least k+1</td></tr>
+<tr><td>accepts 0 and not 1</td><td>doesn't accept 0, or accepts 1</td></tr>
+<tr><td>every accepted string starts with 0</td><td>some accepted string doesn't</td></tr>
+<tr><td>L(M) finite</td><td>L(M) infinite</td></tr>
+</table></div></li>
+<li><b>Recognizable = a yes is confirmed after finitely many steps.</b> One accepted string: yes. "Every string accepted": no, that's infinitely many yeses.</li>
 <li><b>Classifying with reductions:</b> not recognizable ⇐ <span class="ov">HALT</span><sub>TM</sub> ≤<sub>m</sub> L (loops case lands in L). Not co-recognizable ⇐ HALT<sub>TM</sub> ≤<sub>m</sub> L (halts case lands in L). <b>Neither = both reductions.</b> If one side is recognizable, skip the second reduction: recognizable + undecidable ⇒ not co-recognizable. Garbage goes on the same side of L as it is for the left language.</li>
 <li><b>Standard gadget:</b> M′ = "On input x: run M on w, accept if it accepts." L(M′) is Σ* or ∅.</li>
 <li><b>Rice's theorem:</b> any property of L(M) that some TMs have and some don't is undecidable. Use it to check.</li>
