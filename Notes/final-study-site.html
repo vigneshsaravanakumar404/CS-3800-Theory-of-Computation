@@ -776,6 +776,12 @@ complement of HALT  co-recognizable, not recognizable</pre></div>
 <p>For "L<sub>1</sub> recognizable, L<sub>2</sub> co-recognizable: is L<sub>1</sub> ∩ L<sub>2</sub> always recognizable?" I picked L<sub>1</sub> = A<sub>TM</sub>, L<sub>2</sub> = <span class="ov">A</span><sub>TM</sub> and argued "I'd have to recognize <span class="ov">A</span><sub>TM</sub>, which is impossible." But A<sub>TM</sub> ∩ <span class="ov">A</span><sub>TM</sub> = ∅, which is decidable. A different machine (reject everything) recognizes it.</p>
 <p>Fix: <b>compute the actual language first</b>, then show that language isn't recognizable. Use Σ* so nothing gets cancelled:</p>
 <pre>L1 = Σ*, L2 = complement of A_TM  ⇒  L1 ∩ L2 = complement of A_TM, not recognizable.</pre></div>
+
+<div class="mi"><div class="mh"><span>11</span>Treating an NTM like an enumerator</div>
+<p>For COMPOSITE = {⟨n⟩ : n = pq with p, q &gt; 1}, I wrote "nondeterministically choose all p and q and add the products to an output set." That builds the whole language, like an enumerator. An NTM (or any decider or recognizer) gets <b>one input</b> and answers yes or no about it.</p>
+<pre>N = "On input ⟨n⟩: guess p with 1 &lt; p &lt; n.
+     If p divides n, accept. Otherwise reject."</pre>
+<p>Ask: "what is the input, and what single fact am I checking about it?" Then guess a bounded witness for that fact.</p></div>
 </div></section>
 
 <section class="band practice" id="practice"><div class="wrap read">
