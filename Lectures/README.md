@@ -1,6 +1,6 @@
 # Lectures
 
-Lecture slides (and one in-class video) by the instructor, downloaded from the Canvas "Lecture Notes" page with their Canvas names.
+Lecture slides (and one in-class video) by the instructor, downloaded from the Canvas "Lecture Notes" page with their Canvas names (lecture numbers zero-padded so they sort in order).
 
 | Lecture | Topic |
 |---|---|

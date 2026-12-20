@@ -41,7 +41,7 @@
 | [Notes/](Notes/) | My final review notes and study sheet, plus a classmate's handwritten review notes |
 | [Homeworks/](Homeworks/) | HW01-HW10: my LaTeX write-ups, handouts and official solutions |
 | [Quizzes/](Quizzes/) | Q01-Q04 official solutions |
-| [Exams/](Exams/) | Midterm solutions and my midterm prep notes |
+| [Exams/](Exams/) | Midterm solutions and prep notes; final exam details |
 
 ## 📝 Assignments
 
@@ -59,6 +59,7 @@
 | [HW10](Homeworks/HW10-NP-Completeness/) | P, NP and NP-completeness |
 | [Quizzes](Quizzes/) | Q01-Q04 |
 | [Midterm](Exams/Midterm/) | Automata through Turing machines |
+| [Final](Exams/Final/) | Cumulative, through NP-completeness |
 
 ---
 
